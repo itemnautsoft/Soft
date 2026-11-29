@@ -87,6 +87,38 @@ body:not(.ctlOpen) #pad,body:not(.ctlOpen) #leftBar{transform:translateY(calc(10
 #peekBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 @media (max-width:700px){body:not(.ctlOpen) #hint{padding-left:calc(100px + env(safe-area-inset-left,0px))}}
+#topBar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:7}
+#drawBar{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;width:max-content;max-width:calc(100% - 92px);z-index:7}
+#drawBar>button{min-height:40px;padding:6px 14px;border:none;border-radius:20px;background:var(--panel);color:var(--fg);box-shadow:0 2px 6px var(--shadow);font-size:14px;cursor:pointer}
+.seg{display:flex;gap:2px;background:var(--panel);border-radius:20px;padding:3px;box-shadow:0 2px 6px var(--shadow)}
+.seg button{border:none;min-height:34px;padding:4px 12px;border-radius:17px;background:transparent;color:var(--fg);font-size:14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+#drPuffL{display:flex;align-items:center;gap:6px;min-height:40px;background:var(--panel);border-radius:20px;padding:0 12px;box-shadow:0 2px 6px var(--shadow);font-size:13px;color:var(--fg)}#drPuff{width:84px;accent-color:var(--accent)}
+#drawSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+#drPath{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#drawSvg.closing #drPath{fill:var(--accent2);fill-opacity:.35;stroke-dasharray:none}
+#menu{position:fixed;inset:0;background:var(--scrim);z-index:30;display:flex;justify-content:flex-end}
+#menuS{background:var(--panel);color:var(--fg);width:min(380px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 16px;box-shadow:-8px 0 30px var(--shadow);display:flex;flex-direction:column;gap:20px;font-family:system-ui,-apple-system,sans-serif}
+#menuS section{display:flex;flex-direction:column}
+.mHead{display:flex;justify-content:space-between;align-items:center}.mHead b{font-size:20px}
+#mClose{width:44px;height:44px;border-radius:50%;border:none;background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer}
+#menuS h3{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#mExp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mRow button,.mWide{min-height:48px;border:2px solid transparent;border-radius:12px;background:var(--bg);color:var(--fg);font-size:14px;cursor:pointer}
+.mRow button:hover,.mWide:hover{border-color:var(--accent2)}
+.mWide{width:100%;text-align:left;padding:0 14px}.mWide:disabled{opacity:.45;cursor:default}
+#menuS button:focus-visible,#mColors input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#mTheme{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+#mTheme button{min-height:40px;border:none;border-radius:9px;background:transparent;color:var(--fg);font-size:14px;cursor:pointer}
+#mTheme button.on{background:var(--panel);box-shadow:0 1px 4px var(--shadow);font-weight:600}
+#mColors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 10px}
+#mColors label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer}
+#mColors input{width:100%;height:40px;border:1px solid var(--muted);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.mNote{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+#mHelp{display:flex;flex-direction:column;gap:12px}
+.hItem{display:flex;gap:12px;align-items:flex-start}.hItem>div{display:flex;flex-direction:column;gap:1px}
+.hIcon{flex:none;min-width:44px;height:32px;padding:0 4px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:var(--accent);white-space:nowrap}
+.hItem b{font-size:14px}.hItem span{font-size:13px;color:var(--muted);line-height:1.35}
 @media (prefers-reduced-motion:reduce){#hint{transition:none}#padKnob{transition:none}#pad,#leftBar{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -94,25 +126,23 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <body>
 <div id="stats"></div>
 <div id="bar">
-<button class="b" id="bImp" title="Import sculpt">📂</button>
+<button class="b" id="bMenu" title="Menu: projects, export, theme, help" aria-label="Menu">☰</button>
 <button class="b" id="bHi" title="Show/hide sculpt">👁</button>
 <input type="range" id="op" min="0.1" max="1" step="0.05" value="0.85" title="Low-poly opacity">
 <button class="b" id="bSnap" title="Snap to sculpt on/off">🧲</button>
 <button class="b off" id="bMir" title="Mirror edits across the centre">🪞</button>
 <button class="b" id="bTex" title="Use sculpt texture on low-poly">🎨</button>
-<button class="b" id="bAuto" title="Auto retopology">✨</button>
-<button class="b" id="bUndo" title="Undo">↶</button>
-<button class="b" id="bExp" title="Export OBJ">⬇</button>
-<button class="b off" id="bHC" title="High contrast: yellow floor, white meshes, black shadows">◐</button>
-<button class="b" id="bHelp" title="Help">?</button>
+<button class="b" id="bDraw" title="Draw: outlines puff up into shapes, lines become tubes" aria-label="Draw mode">✏️</button>
+<button class="b" id="bExp" title="Export the low-poly mesh">⬇</button>
 </div>
+<div id="topBar"><button class="b off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo">↶</button><button class="b off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo">↷</button></div>
 <div id="expMenu" style="position:fixed;right:62px;display:none;flex-direction:column;gap:6px">
 <button class="b" style="border-radius:22px;width:auto;padding:0 14px;font-size:14px" data-f="obj">OBJ (quads)</button>
 <button class="b" style="border-radius:22px;width:auto;padding:0 14px;font-size:14px" data-f="glb">GLB</button>
 <button class="b" style="border-radius:22px;width:auto;padding:0 14px;font-size:14px" data-f="stl">STL</button>
 <button class="b" style="border-radius:22px;width:auto;padding:0 14px;font-size:14px" data-f="ply">PLY</button>
 </div>
-<input type="file" id="file" hidden>
+<input type="file" id="file" accept=".polygo,.zip,.blend,.obj,.glb,.gltf,.stl,.ply,.fbx,.dae" hidden>
 <button class="b" id="bX" title="Cancel unfinished face" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);display:none;color:var(--danger);font-size:22px">✕</button>
 <div id="ask" hidden><form id="askF"><p id="askT"></p><input id="askI" type="number" inputmode="numeric" min="10"><div class="row"><button type="button" id="askNo">Cancel</button><button type="submit" id="askYes">OK</button></div></form></div>
 <div id="autoP" hidden><form id="autoF" novalidate>
@@ -132,6 +162,22 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <div id="lassoBar" hidden><div id="lsMode"><button type="button" data-k="pts" class="on">Points</button><button type="button" data-k="faces">Faces</button></div>
 <span id="lsCount"></span><button type="button" id="lsScale" disabled title="Drag left or right to scale">⤢ Scale</button><button type="button" id="lsDel" disabled>Delete</button><button type="button" id="lsDone">Done</button></div>
 <div id="ringUI" hidden><button class="b" id="rA" title="Wrap a ring this way"><span>⟷</span></button><button class="b" id="rB" title="Wrap a ring this way"><span>⟷</span></button></div>
+<svg id="drawSvg" hidden aria-hidden="true"><path id="drPath" d=""/></svg>
+<div id="drawBar" hidden><div id="drStyle" class="seg" role="group" aria-label="Shape style"><button type="button" data-s="soft" class="on">Soft</button><button type="button" data-s="sharp">Sharp</button></div>
+<label id="drPuffL">Puff <input id="drPuff" type="range" min="0.4" max="2" step="0.05" value="1.15" aria-label="Puff and thickness"></label>
+<div id="drDetail" class="seg" role="group" aria-label="Detail"><button type="button" data-d="low">Low</button><button type="button" data-d="mid" class="on">Mid</button><button type="button" data-d="high">High</button></div>
+<button type="button" id="drDone">Done</button></div>
+<div id="menu" hidden><div id="menuS" role="dialog" aria-modal="true" aria-labelledby="mTtl">
+<div class="mHead"><b id="mTtl">Polygo</b><button type="button" id="mClose" aria-label="Close the menu">✕</button></div>
+<section><h3>Project</h3><div class="mRow"><button type="button" id="mNew">🆕 New</button><button type="button" id="mOpen">📂 Open</button><button type="button" id="mSave">💾 Save</button></div>
+<p class="mNote">Open takes Polygo projects (.polygo) and sculpts: BLEND, OBJ, GLB, STL, PLY, FBX, DAE. Save makes a .polygo file with your mesh and sculpt, to carry on later or on another device. Your work is also kept on this device as you go.</p></section>
+<section><h3>Export model</h3><div class="mRow" id="mExp"><button type="button" data-f="obj">OBJ</button><button type="button" data-f="glb">GLB</button><button type="button" data-f="stl">STL</button><button type="button" data-f="ply">PLY</button></div></section>
+<section><h3>Tools</h3><button type="button" class="mWide" id="mAuto">✨ Auto retopology (quads)</button></section>
+<section><h3>Theme</h3><div id="mTheme" role="group" aria-label="Theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="yellow">Yellow</button></div>
+<div id="mColors"></div><button type="button" class="mWide" id="mReset">Reset this theme's colours</button>
+<p class="mNote">Yellow is the high-contrast look: yellow background and floor, white meshes, hard black shadows. Colour changes are kept for each theme.</p></section>
+<section><h3>Buttons and gestures</h3><div id="mHelp"></div></section>
+</div></div>
 <button id="peekBtn" type="button" aria-controls="pad leftBar"></button>
 <div id="leftBar"><button class="b" id="bTuto" title="Tuto on or off">🏀</button><button class="b" id="bLasso" title="Lasso: Tuto ropes in points or faces">➰</button></div>
 <div id="pad"><div id="padModes" role="group" aria-label="Controller mode"><button type="button" data-m="t" class="on" title="Move (transform)">T</button><button type="button" data-m="s" title="Scale">S</button><button type="button" data-m="r" title="Rotate">R</button></div>
@@ -643,7 +689,7 @@ const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,3,4);scene.a
 const el=renderer.domElement;
 
 // ---------- state ----------
-let V=[],F=[],pend=[],hist=[],VU=[],texOn=false,texMat=null,hcOn=false;const hcSaved=new Map();
+let V=[],F=[],pend=[],hist=[],redoS=[],VU=[],texOn=false,texMat=null,hcOn=false;let SRC={kind:'demo'},SRC_NEXT=null,AFTER_LOAD=null;const hcSaved=new Map();
 let high=null, size=2, snapOn=true;
 const free=()=>!high||!snapOn;
 const grid=new THREE.GridHelper(4,20,0x999999,0xdddddd);grid.position.y=-1.3;grid.visible=false;scene.add(grid);
@@ -655,8 +701,8 @@ function ask(text,{value,ok='OK'}={}){return new Promise(res=>{const A=$('ask'),
   $('askNo').onclick=()=>done(value===undefined?false:null);
   setTimeout(()=>(value===undefined?$('askYes'):I).focus(),0)})}
 let meshVer=0;
-const save=()=>{meshVer++;hist.push(JSON.stringify([V,F]));if(hist.length>80)hist.shift()};
-const undo=()=>{meshVer++;if(!hist.length)return;[V,F]=JSON.parse(hist.pop());pend=[];rebuild()};
+const save=()=>{meshVer++;redoS=[];hist.push(JSON.stringify([V,F]));if(hist.length>80)hist.shift()};
+const undo=()=>{meshVer++;if(!hist.length)return;redoS.push(JSON.stringify([V,F]));if(redoS.length>80)redoS.shift();[V,F]=JSON.parse(hist.pop());pend=[];rebuild()};
 
 // ---------- high-res sculpt ----------
 const hiMat=new THREE.MeshStandardMaterial({color:0xb7bac2,roughness:.8,flatShading:false});
@@ -664,7 +710,7 @@ function geoMesh(g){g.computeVertexNormals();
   return new THREE.Mesh(g,g.attributes.color?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}):hiMat)}
 let highGeo=null;
 function setHigh(root){
-  meshVer++;
+  meshVer++;SRC=SRC_NEXT||{kind:'demo'};SRC_NEXT=null;
   if(high)scene.remove(high);
   root.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()});
   root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(root),c=new THREE.Vector3(),sz=new THREE.Vector3();
@@ -672,7 +718,8 @@ function setHigh(root){
   const w=new THREE.Group();w.add(root);w.scale.setScalar(k);w.position.copy(c).multiplyScalar(-k);
   w.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(w);w.updateMatrixWorld(true);high=w;highGeo=null;size=2;
-  V=[];F=[];VU=[];pend=[];hist=[];rebuild();
+  V=[];F=[];VU=[];pend=[];hist=[];redoS=[];rebuild();
+  if(AFTER_LOAD){const f=AFTER_LOAD;AFTER_LOAD=null;f()}
 }
 function getHighGeo(){if(highGeo)return highGeo;const gs=[];high.updateMatrixWorld(true);
   high.traverse(o=>{if(o.isMesh){let g=o.geometry.clone().applyMatrix4(o.matrixWorld);g=g.index?g.toNonIndexed():g;
@@ -687,7 +734,10 @@ function demo(){
 }
 function loadFile(f){
   const name=f.name.toLowerCase(),r=new FileReader();
-  if(!/\.(obj|glb|gltf|stl|ply|fbx|dae|blend)$/.test(name))return hint('That file type is not supported. Use BLEND, OBJ, GLB, STL, PLY, FBX or DAE.',5000);
+  if(name.endsWith('.polygo'))return openProject(f);
+  if(name.endsWith('.zip')){unzipFirst(f).then(loadFile).catch(()=>hint('Could not open that zip file',4000));return}
+  if(!/\.(obj|glb|gltf|stl|ply|fbx|dae|blend)$/.test(name))return hint('That file type is not supported. Open a .polygo project, or a BLEND, OBJ, GLB, STL, PLY, FBX or DAE sculpt.',5000);
+  SRC_NEXT={kind:'file',name:f.name,file:f};
   if(name.endsWith('.blend')){hint('Reading Blender file…',60000);
     f.arrayBuffer().then(blendBytes).then(u=>{const r=parseBlend(u);const g=new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.BufferAttribute(r.pos,3));g.setIndex(new THREE.BufferAttribute(r.idx,1));
@@ -1257,6 +1307,7 @@ let TG=null,G=null,touches=0,lastTap={t:0,k:null};
 el.addEventListener('pointerdown',e=>{touches++;if(!$('ringUI').hidden)hideRing();
   if(LS.on&&touches>1){if(LS.phase==='draw'){LS.phase='idle';LS.poly=null;drawPath();lsTether.setAttribute('d','')}if(LS.drag)endDrag();controls.enabled=true;return}
   if(LS.on){lsDown(e);return}
+  if(DR.on){drDown(e);return}
   if(touches>1){if(G){clearTimeout(G.lp);G=null}if(TG){if(TG.moved)TUTO.release();TG=null}controls.enabled=true;return}
   if(TUTO.hit(e.clientX,e.clientY)){TG={x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;return}
   const x=e.clientX,y=e.clientY,vi=pickV(x,y),ed=vi<0?pickE(x,y):null;
@@ -1264,7 +1315,7 @@ el.addEventListener('pointerdown',e=>{touches++;if(!$('ringUI').hidden)hideRing(
   controls.enabled=!(vi>=0||ed);
   G.lp=setTimeout(()=>{if(!G||G.moved)return;
     if(G.vi>=0)delV(G.vi);else if(G.ed)loopCut(G.ed);else holdQuad(G.x,G.y);G=null;controls.enabled=true},550)});
-el.addEventListener('pointermove',e=>{if(LS.on){lsMove(e);return}if(TG){if(!TG.moved&&Math.hypot(e.clientX-TG.x,e.clientY-TG.y)>7){TG.moved=true;TUTO.grabAt(TG.x,TG.y)}if(TG.moved)TUTO.dragTo(e.clientX,e.clientY);return}
+el.addEventListener('pointermove',e=>{if(LS.on){lsMove(e);return}if(DR.on){drMove(e);return}if(TG){if(!TG.moved&&Math.hypot(e.clientX-TG.x,e.clientY-TG.y)>7){TG.moved=true;TUTO.grabAt(TG.x,TG.y)}if(TG.moved)TUTO.dragTo(e.clientX,e.clientY);return}
 if(!G)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;
   if(!G.moved&&Math.hypot(dx,dy)>7){G.moved=true;clearTimeout(G.lp)}
   if(!G.moved||controls.enabled)return;
@@ -1277,7 +1328,7 @@ if(!G)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;
     if(mirOn&&G.me){const ab=[G.ed.a,G.ed.b];ab.forEach((i,k)=>{const m=G.me[k];if(m===i)V[i][0]=0;else if(m>=0&&!ab.includes(m))V[m]=mp(V[i])});
       if(G.me[0]===G.ed.b)V[G.ed.b]=mp(V[G.ed.a])}}
   rebuild()});
-const up=e=>{touches=Math.max(0,touches-1);if(LS.on){lsUp(e);return}if(TG){const g=TG;TG=null;if(g.moved)TUTO.release();else TUTO.poke(g.x);setTimeout(()=>controls.enabled=true,0);return}
+const up=e=>{touches=Math.max(0,touches-1);if(LS.on){lsUp(e);return}if(DR.on){drUp(e);return}if(TG){const g=TG;TG=null;if(g.moved)TUTO.release();else TUTO.poke(g.x);setTimeout(()=>controls.enabled=true,0);return}
   if(!G)return;clearTimeout(G.lp);const g=G;G=null;
   setTimeout(()=>controls.enabled=true,0);
   if(g.moved||performance.now()-g.t>400)return;
@@ -1294,7 +1345,6 @@ const controls=new OrbitControls(cam,el);controls.enableDamping=true;
 controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 
 // ---------- buttons ----------
-$('bImp').onclick=()=>$('file').click();
 $('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0]);e.target.value=''};
 $('bHi').onclick=()=>{if(!high)return;high.visible=!high.visible;$('bHi').classList.toggle('off',!high.visible)};
 $('bMir').onclick=()=>{mirOn=!mirOn;$('bMir').classList.toggle('off',!mirOn);mirPlane.visible=mirOn;
@@ -1306,11 +1356,9 @@ $('op').oninput=e=>{lowMat.opacity=+e.target.value;if(texMat)texMat.opacity=+e.t
 $('bTex').classList.add('off');
 $('bTex').onclick=()=>{texOn=!texOn;$('bTex').classList.toggle('off',!texOn);
   if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain white view');meshGeo()};
-$('bAuto').onclick=auto;$('bUndo').onclick=undo;$('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
+$('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
 document.querySelectorAll('#expMenu button').forEach(b=>b.onclick=()=>{$('expMenu').style.display='none';exportAs(b.dataset.f)});
-const HELP='◐ High contrast: yellow background and floor, white meshes, hard black shadows · Tap Tuto\'s head peeking up in the bottom-left corner: he ducks and the controller pops up (it tucks away again after about 12 s unused) · Controller: pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
-$('bHelp').onclick=()=>hint(HELP);
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
 
 // ======================= TUTO =======================
 // Tuto, from itemnautsoft/Tuto (Tuto Maker). His body, poses and dribble below are copied from that game unchanged,
@@ -2154,6 +2202,7 @@ function lassoRefresh() {
 rebuildHooks.push(lassoRefresh);
 function clearSel() { LS.sel.clear(); LS.pending = null; LS.preview = null; LS.phase = 'idle'; LS.poly = null; drawPath(); lsTether.setAttribute('d', ''); if (LS.hud) LS.hud.setMode('swing'); lassoRefresh(); }
 function lassoOn() {
+  if (DR.on) drawOff();
   LS.on = true; $('bLasso').classList.add('on'); document.body.classList.add('lassoOn'); $('lassoBar').hidden = false; $('lassoSvg').hidden = false; hideRing(); $('bX').style.display = 'none';
   if (!LS.hud) LS.hud = TUTO.makeLassoHud(hudScene);
   LS.hud.root.visible = true; LS.tutoWas = TUTO.on; if (TUTO.on) TUTO.setOn(false);
@@ -2415,8 +2464,7 @@ function hcSculpt() {   // swap the sculpt's own materials for plain white, and 
 }
 rebuildHooks.push(hcSculpt);   // a sculpt loaded while high contrast is on turns white too
 function setHC(on) {
-  hcOn = on; document.documentElement.toggleAttribute('data-hc', on); $('bHC').classList.toggle('off', !on);
-  try { localStorage.setItem('polygo.hc', on ? '1' : ''); } catch (e) {}
+  hcOn = on; document.documentElement.toggleAttribute('data-hc', on);
   sceneBg(); floorColor();
   mirror.visible = !on;                                   // flat yellow floor, no reflection
   catcher.material.opacity = on ? 1 : 0.22;               // shadows fully black
@@ -2425,11 +2473,547 @@ function setHC(on) {
   hcSculpt(); meshGeo();
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });   // recompile for the new shadow type
 }
-$('bHC').onclick = () => { setHC(!hcOn); hint(hcOn ? 'High contrast on' : 'High contrast off', 1500); };
-{ let saved = ''; try { saved = localStorage.getItem('polygo.hc') || ''; } catch (e) {} if (saved === '1') setHC(true); }
 
+// ---------- draw mode geometry: a stroke drawn in 2D becomes a 3D shape (plain maths, no three.js) ----------
+// soft():  a closed outline inflated like Teddy (Igarashi 1999). Height comes from a Poisson solve over the outline,
+//          so wide parts get fat and narrow parts thin; sqrt() of it gives round cross-sections.
+// sharp(): a closed outline cut out and given flat front and back faces, like a cookie cutter.
+// tube():  an open stroke swept into a tube, with per-point radius (pen pressure).
+// All take 2D points in drawing-plane units and return { P: [[x, y, z]], F: [[i, j, k(, l)]] }, z towards the viewer,
+// faces wound outwards.
+const DRAWG = (() => {
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+
+function strokeLength(p, closed) { let L = 0; for (let i = 1; i < p.length; i++) L += d2(p[i - 1], p[i]); return closed && p.length > 1 ? L + d2(p[p.length - 1], p[0]) : L; }
+function bbox(p) { let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; for (const q of p) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); } return { x0, y0, x1, y1, diag: Math.hypot(x1 - x0, y1 - y0) }; }
+function area(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; } return a / 2; }
+
+// even spacing along the stroke; extra values per point (pressure) are interpolated too
+function resample(pts, step, closed) {
+  const P = closed ? pts.concat([pts[0]]) : pts, out = [P[0].slice()];
+  let carry = 0;
+  for (let i = 1; i < P.length; i++) {
+    const a = P[i - 1], b = P[i], L = d2(a, b); if (L < 1e-12) continue;
+    let t = step - carry;
+    while (t <= L) { const k = t / L; out.push(a.map((v, j) => v + ((b[j] ?? v) - v) * k)); t += step; }
+    carry = L - (t - step);
+  }
+  if (!closed) { const last = P[P.length - 1]; if (d2(out[out.length - 1], last) > step * 0.35) out.push(last.slice()); else out[out.length - 1] = last.slice(); }
+  else while (out.length > 3 && d2(out[out.length - 1], out[0]) < step * 0.5) out.pop();
+  return out;
+}
+function smooth(p, closed, iters = 2, k = 0.5) {
+  let a = p.map(q => q.slice());
+  for (let it = 0; it < iters; it++) {
+    const b = a.map(q => q.slice()), n = a.length;
+    for (let i = 0; i < n; i++) {
+      if (!closed && (i === 0 || i === n - 1)) continue;
+      const u = a[(i - 1 + n) % n], w = a[(i + 1) % n];
+      b[i][0] = a[i][0] + k * ((u[0] + w[0]) / 2 - a[i][0]); b[i][1] = a[i][1] + k * ((u[1] + w[1]) / 2 - a[i][1]);
+    }
+    a = b;
+  }
+  return a;
+}
+// does a closed outline cross itself?
+function selfCrosses(p) {
+  const n = p.length, hit = (a, b, c, d) => {
+    const d1 = cross(c, d, a), d2_ = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+    return ((d1 > 0) !== (d2_ > 0)) && ((d3 > 0) !== (d4 > 0)) && d1 * d2_ < 0 && d3 * d4 < 0;
+  };
+  for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+    if (i === 0 && j === n - 1) continue;
+    if (hit(p[i], p[(i + 1) % n], p[j], p[(j + 1) % n])) return true;
+  }
+  return false;
+}
+// Douglas-Peucker for a closed outline, keeping at least 3 points
+function simplifyClosed(p, tol) {
+  const n = p.length; let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = d2(p[0], p[i]); if (d > fd) { fd = d; far = i; } }
+  const seg = (a, b) => { const keep = [];
+    const rec = (i, j) => { let best = -1, bd = tol; const A = p[i % n], B = p[j % n];
+      for (let k = i + 1; k < j; k++) { const q = p[k % n], L = d2(A, B) || 1e-12, d = Math.abs(cross(A, B, q)) / L; if (d > bd) { bd = d; best = k; } }
+      if (best >= 0) { rec(i, best); keep.push(best % n); rec(best, j); } };
+    rec(a, b); return keep; };
+  const idx = [0, ...seg(0, far), far, ...seg(far, n)];
+  const out = [...new Set(idx)].sort((x, y) => x - y).map(i => p[i]);
+  return out.length >= 3 ? out : p.slice(0, 3);
+}
+
+// ---- 2D triangulation: ear clipping, then longest-edge splits, Delaunay flips and gentle relaxing ----
+function earClip(P) {
+  const idx = P.map((_, i) => i), T = [];
+  const inside = (q, a, b, c) => cross(a, b, q) >= -1e-12 && cross(b, c, q) >= -1e-12 && cross(c, a, q) >= -1e-12;
+  let guard = 0;
+  while (idx.length > 3 && guard++ < 4 * P.length * P.length) {
+    let best = -1, bq = -1;
+    for (let i = 0; i < idx.length; i++) {
+      const ia = idx[(i + idx.length - 1) % idx.length], ib = idx[i], ic = idx[(i + 1) % idx.length], a = P[ia], b = P[ib], c = P[ic];
+      const cr = cross(a, b, c); if (cr <= 1e-14) continue;
+      let ok = true; for (const j of idx) { if (j === ia || j === ib || j === ic) continue; if (inside(P[j], a, b, c)) { ok = false; break; } }
+      if (!ok) continue;
+      const q = cr / (d2(a, b) ** 2 + d2(b, c) ** 2 + d2(c, a) ** 2);     // prefer fat ears
+      if (q > bq) { bq = q; best = i; }
+    }
+    if (best < 0) best = 0;
+    const n = idx.length; T.push([idx[(best + n - 1) % n], idx[best], idx[(best + 1) % n]]); idx.splice(best, 1);
+  }
+  if (idx.length === 3) T.push(idx.slice());
+  return T;
+}
+const ekey = (a, b) => a < b ? a + ',' + b : b + ',' + a;
+function edgeMap(T) { const m = new Map(); T.forEach((t, ti) => { for (let k = 0; k < 3; k++) { const key = ekey(t[k], t[(k + 1) % 3]); (m.get(key) || m.set(key, []).get(key)).push(ti); } }); return m; }
+function splitLong(P, T, Lmax) {
+  for (let pass = 0; pass < 40; pass++) {
+    const m = edgeMap(T), long = [];
+    for (const [key, ts] of m) { const [a, b] = key.split(',').map(Number), L = d2(P[a], P[b]); if (L > Lmax) long.push([L, a, b, ts]); }
+    if (!long.length) break;
+    long.sort((x, y) => y[0] - x[0]);
+    const touched = new Set();
+    for (const [, a, b, ts] of long) {
+      if (ts.some(t => touched.has(t))) continue;
+      const m_ = P.push([(P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2]) - 1;
+      for (const ti of ts) {
+        const t = T[ti], k = [0, 1, 2].find(k => (t[k] === a && t[(k + 1) % 3] === b) || (t[k] === b && t[(k + 1) % 3] === a));
+        const u = t[k], v = t[(k + 1) % 3], w = t[(k + 2) % 3];
+        T[ti] = [u, m_, w]; T.push([m_, v, w]); touched.add(ti); touched.add(T.length - 1);
+      }
+    }
+    flips(P, T, 3);   // stay Delaunay between passes, so only truly long edges get split
+  }
+}
+function inCircle(a, b, c, d) {
+  const ax = a[0] - d[0], ay = a[1] - d[1], bx = b[0] - d[0], by = b[1] - d[1], cx = c[0] - d[0], cy = c[1] - d[1];
+  return (ax * ax + ay * ay) * (bx * cy - cx * by) - (bx * bx + by * by) * (ax * cy - cx * ay) + (cx * cx + cy * cy) * (ax * by - bx * ay);
+}
+function flips(P, T, passes = 8) {
+  for (let pass = 0; pass < passes; pass++) {
+    let any = false; const m = edgeMap(T), done = new Set();
+    for (const [, ts] of m) {
+      if (ts.length !== 2 || done.has(ts[0]) || done.has(ts[1])) continue;
+      const [t1, t2] = ts, A = T[t1], B = T[t2];
+      const k = [0, 1, 2].find(k => B.includes(A[k]) && B.includes(A[(k + 1) % 3]));
+      if (k === undefined) continue;
+      const a = A[k], b = A[(k + 1) % 3], c = A[(k + 2) % 3], d = B.find(x => x !== a && x !== b);
+      if (inCircle(P[a], P[b], P[c], P[d]) <= 1e-12) continue;
+      if (cross(P[a], P[d], P[c]) <= 1e-12 || cross(P[d], P[b], P[c]) <= 1e-12) continue;
+      T[t1] = [a, d, c]; T[t2] = [d, b, c]; done.add(t1); done.add(t2); any = true;
+    }
+    if (!any) break;
+  }
+}
+function neighbours(n, T) { const N = Array.from({ length: n }, () => new Set()); for (const t of T) for (let k = 0; k < 3; k++) { N[t[k]].add(t[(k + 1) % 3]); N[t[k]].add(t[(k + 2) % 3]); } return N.map(s => [...s]); }
+function boundaryOf(n, T) { const m = edgeMap(T), B = new Uint8Array(n); for (const [key, ts] of m) if (ts.length === 1) for (const v of key.split(',')) B[+v] = 1; return B; }
+function relax(P, T, B, iters = 4) {
+  const N = neighbours(P.length, T), vt = Array.from({ length: P.length }, () => []);
+  T.forEach((t, ti) => t.forEach(v => vt[v].push(ti)));
+  for (let it = 0; it < iters; it++) for (let i = 0; i < P.length; i++) {
+    if (B[i] || !N[i].length) continue;
+    let x = 0, y = 0; for (const j of N[i]) { x += P[j][0]; y += P[j][1]; }
+    const old = P[i]; P[i] = [old[0] + 0.6 * (x / N[i].length - old[0]), old[1] + 0.6 * (y / N[i].length - old[1])];
+    if (vt[i].some(ti => { const t = T[ti]; return cross(P[t[0]], P[t[1]], P[t[2]]) <= 1e-12; })) P[i] = old;   // never fold a triangle
+  }
+}
+function triangulate(poly, Lmax, refine = true) {
+  const P = poly.map(q => [q[0], q[1]]), T = earClip(P);
+  if (refine) { splitLong(P, T, Lmax); flips(P, T); const B = boundaryOf(P.length, T); relax(P, T, B); flips(P, T); }
+  else flips(P, T);
+  return { P, T };
+}
+// make sure the outline runs counter-clockwise
+const ccw = p => area(p) < 0 ? p.slice().reverse() : p;
+
+// signed volume of a closed mesh; flip every face if it comes out inside-out
+function orient(P, F) {
+  let v = 0; for (const f of F) for (let i = 1; i < f.length - 1; i++) {
+    const a = P[f[0]], b = P[f[i]], c = P[f[i + 1]];
+    v += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  }
+  if (v < 0) F.forEach(f => f.reverse());
+  return { P, F };
+}
+
+// ---- soft: Teddy-style inflation ----
+function soft(outline, opt = {}) {
+  const poly = ccw(outline), bb = bbox(poly), h = opt.cell || bb.diag / 28, puff = opt.puff ?? 1;
+  const { P, T } = triangulate(poly, h * 1.15);
+  const n = P.length, B = boundaryOf(n, T), N = neighbours(n, T);
+  const rhs = new Float64Array(n); for (let i = 0; i < n; i++) { let s = 0; for (const j of N[i]) s += d2(P[i], P[j]) ** 2; rhs[i] = N[i].length ? s / N[i].length / 4 : 0; }
+  const u = new Float64Array(n), w = 1.85, tol = 1e-7 * bb.diag * bb.diag;
+  for (let it = 0; it < 4000; it++) {
+    let mx = 0;
+    for (let i = 0; i < n; i++) { if (B[i] || !N[i].length) continue; let s = 0; for (const j of N[i]) s += u[j];
+      const nu = s / N[i].length + rhs[i], d = w * (nu - u[i]); u[i] += d; if (Math.abs(d) > mx) mx = Math.abs(d); }
+    if (mx < tol) break;
+  }
+  const out = [], back = new Int32Array(n).fill(-1);
+  for (let i = 0; i < n; i++) out.push([P[i][0], P[i][1], B[i] ? 0 : puff * Math.sqrt(Math.max(0, 2 * u[i]))]);
+  for (let i = 0; i < n; i++) if (!B[i]) back[i] = out.push([P[i][0], P[i][1], -out[i][2]]) - 1;
+  const F = [];
+  for (const t of T) { F.push(t.slice()); F.push([t[2], t[1], t[0]].map(i => B[i] ? i : back[i])); }
+  return orient(out, F);
+}
+
+// ---- sharp: flat-faced cut-out ----
+function sharp(outline, opt = {}) {
+  let poly = ccw(outline); const bb = bbox(poly), depth = opt.depth ?? bb.diag * 0.08;
+  poly = simplifyClosed(poly, opt.tol ?? bb.diag * 0.012); if (area(poly) < 0) poly = poly.reverse();
+  const { P, T } = triangulate(poly, 0, false), n = poly.length;   // no new points: caps stay as few faces as possible
+  const out = [], F = [];
+  for (const q of P) out.push([q[0], q[1], depth]);
+  for (const q of P) out.push([q[0], q[1], -depth]);
+  for (const t of T) { F.push(t.slice()); F.push([t[2] + n, t[1] + n, t[0] + n]); }
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; F.push([i, i + n, j + n, j]); }
+  return orient(out, F);
+}
+
+// ---- tube: an open stroke swept into a round tube with low-poly caps ----
+// path: [[x, y, r]], r the radius at each point
+function tube(path, opt = {}) {
+  const seg = opt.seg || 8, P = [], F = [], rings = [];
+  const n = path.length; if (n < 2) return { P, F };
+  const tan = i => { const a = path[Math.max(0, i - 1)], b = path[Math.min(n - 1, i + 1)], L = d2(a, b) || 1; return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; };
+  const ring = (c, t, r) => { const s = P.length; for (let k = 0; k < seg; k++) { const th = 2 * Math.PI * k / seg, nx = -t[1], ny = t[0];
+    P.push([c[0] + r * Math.cos(th) * nx, c[1] + r * Math.cos(th) * ny, r * Math.sin(th)]); } return s; };
+  const t0 = tan(0), tn = tan(n - 1), r0 = path[0][2], rn = path[n - 1][2];
+  rings.push(ring([path[0][0] - t0[0] * r0 * 0.45, path[0][1] - t0[1] * r0 * 0.45], t0, r0 * 0.72));
+  for (let i = 0; i < n; i++) rings.push(ring(path[i], tan(i), path[i][2]));
+  rings.push(ring([path[n - 1][0] + tn[0] * rn * 0.45, path[n - 1][1] + tn[1] * rn * 0.45], tn, rn * 0.72));
+  for (let i = 0; i + 1 < rings.length; i++) for (let k = 0; k < seg; k++) {
+    const a = rings[i] + k, b = rings[i] + (k + 1) % seg, c = rings[i + 1] + (k + 1) % seg, d = rings[i + 1] + k; F.push([a, b, c, d]);
+  }
+  F.push([...Array(seg).keys()].map(k => rings[0] + k).reverse());
+  F.push([...Array(seg).keys()].map(k => rings[rings.length - 1] + k));
+  return orient(P, F);
+}
+
+return { resample, smooth, strokeLength, bbox, area, selfCrosses, simplifyClosed, earClip, triangulate, soft, sharp, tube, orient };
+})();
+if (typeof module !== 'undefined') module.exports = DRAWG;
+// ---------- draw mode (✏️): draw an outline to puff up a shape, or a line to make a tube ----------
+// One finger, a stylus or Apple Pencil draws. Once a pen has touched the screen, fingers only turn the view
+// (pen draws, hand steers) and a resting palm is ignored. Two fingers always turn and zoom.
+// A closed outline becomes a soft (puffed, Teddy-style) or sharp (cut-out) shape, an open line becomes a tube.
+// Soft shapes are turned into clean quads by the same quad maker as auto retopology, in a background worker.
+const DR = { on: false, style: 'soft', puff: 1.15, detail: 'mid', stroke: null, pen: false, busy: false, preview: null };
+const drPath = $('drPath');
+const drRay = new THREE.Raycaster(), _dv = new THREE.Vector3();
+function drPathSet() {
+  const s = DR.stroke; if (!s || s.pts.length < 2) { drPath.setAttribute('d', ''); $('drawSvg').classList.remove('closing'); return; }
+  drPath.setAttribute('d', 'M' + s.pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L'));
+  $('drawSvg').classList.toggle('closing', strokeCloses(s.pts));
+}
+function strokeCloses(pts) {
+  if (pts.length < 8) return false;
+  const bb = DRAWG.bbox(pts), a = pts[0], b = pts[pts.length - 1], gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return bb.diag > 30 && gap < Math.max(28, 0.18 * bb.diag) && DRAWG.strokeLength(pts, false) > 3 * gap;
+}
+function drawOn() {
+  if (LS.on) lassoOff();
+  DR.on = true; $('bDraw').classList.add('on'); $('drawBar').hidden = false; $('drawSvg').hidden = false; document.body.classList.add('drawOn');
+  hideRing(); pend = []; rebuild();
+  hint('Draw an outline to puff up a shape, or a line for a tube. Two fingers turn the view', 5000);
+}
+function drawOff() {
+  DR.on = false; DR.stroke = null; drPathSet(); $('bDraw').classList.remove('on'); $('drawBar').hidden = true; $('drawSvg').hidden = true;
+  document.body.classList.remove('drawOn'); controls.enabled = true;
+}
+$('bDraw').onclick = () => DR.on ? drawOff() : drawOn();
+$('drDone').onclick = drawOff;
+document.querySelectorAll('#drStyle button').forEach(b => b.onclick = () => { DR.style = b.dataset.s;
+  document.querySelectorAll('#drStyle button').forEach(x => x.classList.toggle('on', x === b));
+  hint(DR.style === 'soft' ? 'Soft: outlines puff up into rounded shapes' : 'Sharp: outlines become flat cut-outs with crisp edges', 2500); });
+document.querySelectorAll('#drDetail button').forEach(b => b.onclick = () => { DR.detail = b.dataset.d;
+  document.querySelectorAll('#drDetail button').forEach(x => x.classList.toggle('on', x === b)); });
+$('drPuff').oninput = e => { DR.puff = +e.target.value; };
+const pressureOf = e => e.pointerType === 'pen' ? (e.pressure > 0 ? e.pressure : 0.5) : 0.5;
+function drDown(e) {
+  if (e.pointerType === 'pen') DR.pen = true;
+  if (DR.stroke && DR.stroke.pen) { controls.enabled = false; return; }            // pen is drawing: ignore palms and fingers
+  const draws = DR.pen ? e.pointerType !== 'touch' : true;
+  if (touches > 1 || !draws || DR.busy) {
+    if (DR.stroke) { DR.stroke = null; drPathSet(); }                              // a second finger: turn the view instead
+    controls.enabled = true; return;
+  }
+  controls.enabled = false;
+  DR.stroke = { id: e.pointerId, pen: e.pointerType === 'pen', pts: [[e.clientX, e.clientY, pressureOf(e)]] }; drPathSet();
+}
+function drMove(e) {
+  const s = DR.stroke; if (!s || e.pointerId !== s.id) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const c of (evs.length ? evs : [e])) { const l = s.pts[s.pts.length - 1];
+    if (Math.hypot(c.clientX - l[0], c.clientY - l[1]) > 2) s.pts.push([c.clientX, c.clientY, pressureOf(c)]); }
+  drPathSet();
+}
+function drUp(e) {
+  const s = DR.stroke; if (!s || e.pointerId !== s.id) { if (!DR.stroke) setTimeout(() => controls.enabled = true, 0); return; }
+  DR.stroke = null; setTimeout(() => controls.enabled = true, 0);
+  const pts = s.pts; drPathSet();
+  if (pts.length < 3 || DRAWG.strokeLength(pts, false) < 24) return;
+  try { buildShape(pts, strokeCloses(pts), s.pen); } catch (err) { console.error(err); hint('That shape could not be made. Try drawing it again', 4000); }
+}
+// the drawing plane: faces the camera and passes through the sculpt or mesh under the stroke, or the orbit centre
+function drawPlane(sx, sy) {
+  drRay.setFromCamera(new THREE.Vector2(sx / innerWidth * 2 - 1, -sy / innerHeight * 2 + 1), cam);
+  const objs = [lowMesh]; if (high && high.visible) objs.push(high);
+  const h = drRay.intersectObjects(objs, true)[0];
+  const W = h ? h.point.clone() : controls.target.clone();
+  cam.updateMatrixWorld(); const e = cam.matrixWorld.elements;
+  const u = new THREE.Vector3(e[0], e[1], e[2]).normalize(), v = new THREE.Vector3(e[4], e[5], e[6]).normalize(), n = new THREE.Vector3(e[8], e[9], e[10]).normalize();
+  const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, W);
+  const to2 = (x, y) => { drRay.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1), cam);
+    if (!drRay.ray.intersectPlane(plane, _dv)) return null; _dv.sub(W); return [_dv.dot(u), _dv.dot(v)]; };
+  const to3 = p => [W.x + u.x * p[0] + v.x * p[1] + n.x * p[2], W.y + u.y * p[0] + v.y * p[1] + n.y * p[2], W.z + u.z * p[0] + v.z * p[1] + n.z * p[2]];
+  return { to2, to3, hit: !!h };
+}
+function buildShape(spts, closed, pen) {
+  const mx = spts.reduce((a, p) => a + p[0], 0) / spts.length, my = spts.reduce((a, p) => a + p[1], 0) / spts.length;
+  let pl = drawPlane(...(closed ? [mx, my] : [spts[0][0], spts[0][1]]));
+  if (!pl.hit) { const p2 = drawPlane(mx, my); if (p2.hit) pl = p2; }
+  const pts = []; for (const p of spts) { const q = pl.to2(p[0], p[1]); if (q) pts.push([q[0], q[1], p[2]]); }
+  if (pts.length < 3) return;
+  const a = pl.to2(innerWidth / 2, innerHeight / 2), b = pl.to2(innerWidth / 2 + 1, innerHeight / 2), perPx = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0.004;
+  if (closed) {
+    const L = DRAWG.strokeLength(pts, true);
+    let out = DRAWG.smooth(DRAWG.resample(pts, L / Math.max(48, Math.min(140, L / perPx / 6)), true), true, 2);
+    out = out.map(p => [p[0], p[1]]);
+    if (DRAWG.selfCrosses(out)) return hint('That outline crosses itself. Draw it again without crossing over', 4000);
+    if (DR.style === 'sharp') { const r = DRAWG.sharp(out, { depth: DRAWG.bbox(out).diag * 0.07 * DR.puff }); addShape(r.P.map(pl.to3), r.F, 'Cut-out added'); return; }
+    softShape(out, pl);
+  } else {
+    const base = 9 * perPx * DR.puff, step = Math.max(base * 1.3, DRAWG.strokeLength(pts, false) / 80);
+    const path = DRAWG.smooth(DRAWG.resample(pts, step, false), false, 2).map(p => [p[0], p[1], base * (pen ? 0.35 + 1.3 * (p[2] ?? 0.5) : 1)]);
+    if (path.length < 2) return;
+    const r = DRAWG.tube(path, { seg: 8 }); addShape(r.P.map(pl.to3), r.F, 'Tube added');
+  }
+}
+const DETAIL = { low: 7, mid: 10, high: 15 };
+function softShape(out, pl) {
+  const dense = DRAWG.soft(out, { puff: DR.puff }), P = dense.P.map(pl.to3), bb = DRAWG.bbox(out);
+  let A = 0; for (const f of dense.F) { const p = dense.P[f[0]], q = dense.P[f[1]], r = dense.P[f[2]];
+    const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+    A += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2; }
+  const e = bb.diag / DETAIL[DR.detail], target = Math.max(40, Math.min(2000, Math.round(A / (e * e))));
+  // show the puffed shape straight away while the quads are worked out
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setIndex(dense.F.flat()); g.computeVertexNormals();
+  if (DR.preview) { scene.remove(DR.preview); DR.preview.geometry.dispose(); }
+  DR.preview = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: getComputedStyle(document.documentElement).getPropertyValue('--accent2').trim() || '#ffc20e', transparent: true, opacity: 0.7, roughness: 0.6 }));
+  scene.add(DR.preview); DR.busy = true; hint('Shaping…', 20000);
+  const done = (Vq, Fq, msg) => { DR.busy = false; if (DR.preview) { scene.remove(DR.preview); DR.preview.geometry.dispose(); DR.preview = null; } addShape(Vq, Fq, msg); };
+  const fallback = () => { const c = DRAWG.soft(out, { puff: DR.puff, cell: bb.diag / DETAIL[DR.detail] }); done(c.P.map(pl.to3), c.F, 'Shape added (triangles)'); };
+  let url, w;
+  try { url = URL.createObjectURL(new Blob([$('qremeshSrc').textContent], { type: 'text/javascript' })); w = new Worker(url); }
+  catch (err) { if (url) URL.revokeObjectURL(url); return fallback(); }
+  const pos = new Float32Array(P.flat()), idx = new Uint32Array(dense.F.flat());
+  w.onmessage = ev => { const d = ev.data; if (d.type === 'progress') return; URL.revokeObjectURL(url); w.terminate();
+    if (d.type !== 'done' || !d.F.length) return fallback();
+    const q = d.F.filter(f => f.length === 4).length; done(d.V, d.F, 'Shape added: ' + d.F.length + ' faces, ' + Math.round(100 * q / d.F.length) + '% quads'); };
+  w.onerror = () => { URL.revokeObjectURL(url); w.terminate(); fallback(); };
+  w.postMessage({ pos, idx, opt: { target, smooth: 0.5, symmetric: false } }, [pos.buffer, idx.buffer]);
+}
+// append a shape to the low-poly mesh, with a mirrored twin when mirror is on
+function addShape(P, Fs, msg) {
+  if (!P.length || !Fs.length) return;
+  save(); const base = V.length; P.forEach(p => V.push(p.slice())); Fs.forEach(f => F.push(f.map(i => i + base)));
+  let note = '';
+  if (mirOn) {
+    let x0 = 1e9, x1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
+    if (x0 < -CT() && x1 > CT()) note = '. It crosses the centre line, so it was not mirrored';
+    else { const b2 = V.length; P.forEach(p => V.push(mp(p))); Fs.forEach(f => F.push(f.map(i => i + b2).reverse())); note = ', mirrored'; }
+  }
+  pend = []; rebuild(); hint(msg + note, 3500);
+}
+// ---------- undo / redo: buttons at the top, two-finger tap undoes, three-finger tap redoes ----------
+function redo() { meshVer++; if (!redoS.length) return; hist.push(JSON.stringify([V, F])); [V, F] = JSON.parse(redoS.pop()); pend = []; rebuild(); }
+function undoRedoState() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
+rebuildHooks.push(undoRedoState);
+$('bUndo').onclick = () => { if (!hist.length) return hint('Nothing to undo', 1200); undo(); };
+$('bRedo').onclick = () => { if (!redoS.length) return hint('Nothing to redo', 1200); redo(); };
+const TAPG = { pts: new Map(), max: 0, t0: 0, moved: false };
+el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return;
+  if (!TAPG.pts.size) { TAPG.max = 0; TAPG.t0 = performance.now(); TAPG.moved = false; }
+  TAPG.pts.set(e.pointerId, [e.clientX, e.clientY]); TAPG.max = Math.max(TAPG.max, TAPG.pts.size); }, true);
+el.addEventListener('pointermove', e => { const p = TAPG.pts.get(e.pointerId); if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18) TAPG.moved = true; }, true);
+const mtUp = e => { if (!TAPG.pts.delete(e.pointerId) || TAPG.pts.size) return;
+  if (TAPG.moved || TAPG.max < 2 || performance.now() - TAPG.t0 > 350) return;
+  if (TAPG.max === 2) { if (hist.length) { undo(); hint('Undo', 900); } else hint('Nothing to undo', 1200); }
+  else { if (redoS.length) { redo(); hint('Redo', 900); } else hint('Nothing to redo', 1200); } };
+el.addEventListener('pointerup', mtUp, true); el.addEventListener('pointercancel', mtUp, true);
+
+// ---------- the menu (☰): project files, export, auto retopology, theme and colours, and what every button does ----------
+function menuOpen() { $('menu').hidden = false; syncThemeUI(); setTimeout(() => $('mClose').focus(), 0); }
+function menuClose() { $('menu').hidden = true; }
+$('bMenu').onclick = menuOpen; $('mClose').onclick = menuClose;
+$('menu').addEventListener('pointerdown', e => { if (e.target === $('menu')) menuClose(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('menu').hidden) menuClose(); });
+$('mOpen').onclick = () => { menuClose(); $('file').click(); };
+$('mAuto').onclick = () => { menuClose(); auto(); };
+$('mSave').onclick = () => { menuClose(); saveProject(); };
+$('mNew').onclick = async () => { menuClose(); if (await ask('Start a new project? Your current mesh and sculpt will be cleared (save first if you want to keep them).', { ok: 'Start new' })) newProject(); };
+document.querySelectorAll('#mExp button').forEach(b => b.onclick = () => { menuClose(); exportAs(b.dataset.f); });
+
+// theme: Auto (follows the device), Light, Dark or Yellow (high contrast), each with its own colour overrides
+const THEME_VARS = [['--accent', 'Accent'], ['--accent2', 'Highlight'], ['--scene', 'Background'], ['--panel', 'Panels'], ['--bg', 'Page'], ['--fg', 'Text']];
+let theme = 'auto', custom = {};
+try { theme = localStorage.getItem('polygo.theme') || (localStorage.getItem('polygo.hc') === '1' ? 'yellow' : 'auto'); custom = JSON.parse(localStorage.getItem('polygo.colors') || '{}') || {}; } catch (e) {}
+const _cc = document.createElement('canvas').getContext('2d');
+const toHex = c => { _cc.fillStyle = '#000'; _cc.fillStyle = c; const s = _cc.fillStyle; return /^#[0-9a-f]{6}$/i.test(s) ? s : '#000000'; };
+const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function threeColors() {
+  const a = toHex(cssVar('--accent')), b = toHex(cssVar('--accent2'));
+  lines.material.color.set(a); pts.material.color.set(a);
+  pendL.material.color.set(b); mirPlane.material.color.set(b); mirPlane.children.forEach(c => c.material && c.material.color.set(b));
+  selPts.material.color.set(b); selFaces.material.color.set(b);
+}
+function applyTheme(t) {
+  theme = t; const r = document.documentElement;
+  if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+  setHC(t === 'yellow');
+  for (const [v] of THEME_VARS) r.style.removeProperty(v);
+  const c = custom[t] || {}; for (const v in c) r.style.setProperty(v, c[v]);
+  sceneBg(); floorColor(); threeColors(); syncThemeUI();
+  try { localStorage.setItem('polygo.theme', t); } catch (e) {}
+}
+function syncThemeUI() {
+  document.querySelectorAll('#mTheme button').forEach(b => { const on = b.dataset.t === theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  for (const [v] of THEME_VARS) { const i = document.querySelector('#mColors input[data-v="' + v + '"]'); if (i) i.value = toHex(cssVar(v)); }
+  $('mReset').disabled = !custom[theme] || !Object.keys(custom[theme]).length;
+}
+$('mColors').innerHTML = THEME_VARS.map(([v, n]) => `<label><input type="color" data-v="${v}"><span>${n}</span></label>`).join('');
+document.querySelectorAll('#mColors input').forEach(i => i.oninput = () => {
+  (custom[theme] = custom[theme] || {})[i.dataset.v] = i.value; document.documentElement.style.setProperty(i.dataset.v, i.value);
+  sceneBg(); floorColor(); threeColors(); $('mReset').disabled = false;
+  try { localStorage.setItem('polygo.colors', JSON.stringify(custom)); } catch (e) {} });
+document.querySelectorAll('#mTheme button').forEach(b => b.onclick = () => applyTheme(b.dataset.t));
+$('mReset').onclick = () => { delete custom[theme]; try { localStorage.setItem('polygo.colors', JSON.stringify(custom)); } catch (e) {} applyTheme(theme); };
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') applyTheme('auto'); }); } catch (e) {}
+
+// every button and gesture, with its name and what it does
+const HELP_ITEMS = [
+  ['☰', 'Menu', 'Projects, export, auto retopology, theme and this list'],
+  ['↶', 'Undo', 'Step back. Or tap the screen with two fingers'],
+  ['↷', 'Redo', 'Step forward again. Or tap with three fingers'],
+  ['👁', 'Sculpt', 'Show or hide the imported sculpt'],
+  ['▮', 'See-through', 'The slider under 👁 sets how solid the low-poly mesh looks'],
+  ['🧲', 'Snap', 'On: points stick to the sculpt. Off: free modelling on a plane facing you'],
+  ['🪞', 'Mirror', 'Copies every edit across the centre line'],
+  ['🎨', 'Texture', 'Puts the sculpt\'s own texture on the low-poly mesh'],
+  ['✏️', 'Draw', 'Draw an outline to puff up a shape (Soft) or cut one out (Sharp), or a line for a tube. With a pen, fingers only turn the view'],
+  ['⬇', 'Export', 'Download the low-poly mesh as OBJ, GLB, STL or PLY'],
+  ['💾', 'Save project', 'A .polygo file with your mesh and sculpt, to carry on later or on another device'],
+  ['📂', 'Open', 'Open a .polygo project, or import a sculpt (BLEND, OBJ, GLB, STL, PLY, FBX, DAE)'],
+  ['✨', 'Auto retopology', 'Covers the sculpt in quads (or quick triangles) for you'],
+  ['🙂', 'Tuto peeking', 'Tap his head in the bottom-left corner: he ducks and the controller pops up'],
+  ['T S R', 'Controller', 'Pick move, scale or rotate, then drag on the pad. Works on the lasso catch, or the whole mesh'],
+  ['🏀', 'Tuto', 'Let Tuto play on your model, or send him away'],
+  ['➰', 'Lasso', 'Draw a loop and Tuto ropes in the points or faces inside'],
+  ['✕', 'Cancel', 'Drops an unfinished face'],
+  ['⚠', 'Problems', 'Faces that overlap or fold. Tap to jump to each one'],
+  ['👆', 'Tap', 'On the sculpt: drop a point. 4 points make a quad, or tap the first again for a triangle'],
+  ['↔', 'Drag', 'A point or an edge to move it. One finger on empty space turns the view, two fingers zoom and pan'],
+  ['⇉', 'Double-tap an edge', 'Extrude it'],
+  ['⏱', 'Hold', 'An edge: edge loop. A point: delete it. A quad: ring tool'],
+];
+$('mHelp').innerHTML = HELP_ITEMS.map(([i, n, d]) => `<div class="hItem"><span class="hIcon" aria-hidden="true">${i}</span><div><b>${n}</b><span>${d}</span></div></div>`).join('');
+
+// ---------- projects: save and open a .polygo file, and keep the work on this device as you go ----------
+// A .polygo file is gzip of: "POLYGO01", the settings and mesh as JSON (length-prefixed), then the sculpt file's bytes.
+async function gz(blob, how) { return new Blob([await new Response(blob.stream().pipeThrough(how === 'in' ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer()]); }
+function projectMeta() {
+  return { app: 'polygo', version: 1, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, mirOn, snapOn, texOn,
+    sculptShown: high ? high.visible : true, opacity: lowMat.opacity, cam: [...cam.position.toArray(), ...controls.target.toArray()],
+    sculpt: SRC.kind === 'file' ? { name: SRC.name } : SRC.kind };
+}
+async function saveProject() {
+  try {
+    hint('Saving…', 20000);
+    const js = new TextEncoder().encode(JSON.stringify(projectMeta()));
+    const sb = SRC.kind === 'file' ? new Uint8Array(await SRC.file.arrayBuffer()) : new Uint8Array(0);
+    const head = new Uint8Array(16); head.set(new TextEncoder().encode('POLYGO01')); const dv = new DataView(head.buffer); dv.setUint32(8, js.length, true); dv.setUint32(12, sb.length, true);
+    const out = typeof CompressionStream === 'function' ? await gz(new Blob([head, js, sb]), 'out') : new Blob([head, js, sb]);
+    const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
+    await dl_(out, 'polygo-' + stamp + '.polygo');
+  } catch (e) { console.error(e); hint('Could not save the project', 4000); }
+}
+async function openProject(file) {
+  try {
+    let u = new Uint8Array(await file.arrayBuffer());
+    if (u[0] === 0x1f && u[1] === 0x8b) u = new Uint8Array(await (await gz(new Blob([u]), 'in')).arrayBuffer());
+    if (new TextDecoder().decode(u.subarray(0, 8)) !== 'POLYGO01') return hint('That is not a Polygo project file', 4000);
+    const dv = new DataView(u.buffer, u.byteOffset), jl = dv.getUint32(8, true), sl = dv.getUint32(12, true);
+    const meta = JSON.parse(new TextDecoder().decode(u.subarray(16, 16 + jl)));
+    const sculpt = sl ? new Blob([u.subarray(16 + jl, 16 + jl + sl)]) : null;
+    restoreProject(meta, sculpt, 'Opened ' + file.name);
+  } catch (e) { console.error(e); hint('Could not open that project', 4000); }
+}
+function restoreProject(meta, sculptBlob, msg, fromDevice) {
+  const apply = () => {
+    V = meta.V || []; F = meta.F || []; hist = []; redoS = []; pend = []; VU = [];
+    mirOn = !!meta.mirOn; $('bMir').classList.toggle('off', !mirOn); mirPlane.visible = mirOn;
+    snapOn = meta.snapOn !== false; $('bSnap').classList.toggle('off', !snapOn); grid.visible = free();
+    if (high) { high.visible = meta.sculptShown !== false; $('bHi').classList.toggle('off', !high.visible); }
+    if (meta.opacity) { lowMat.opacity = meta.opacity; if (texMat) texMat.opacity = meta.opacity; $('op').value = meta.opacity; }
+    texOn = !!meta.texOn && !!high; $('bTex').classList.toggle('off', !texOn); if (texOn) sampleAll();
+    if (meta.cam && meta.cam.length === 6) { cam.position.fromArray(meta.cam, 0); controls.target.fromArray(meta.cam, 3); controls.update(); }
+    if (fromDevice && SRC.kind === 'file') SRC.stored = true;
+    rebuild(); AS.ready = true; setTimeout(() => hint(msg, 4000), 60);
+  };
+  AFTER_LOAD = apply;
+  if (meta.sculpt && meta.sculpt.name && sculptBlob) loadFile(new File([sculptBlob], meta.sculpt.name));
+  else demo();
+}
+function newProject() {
+  AFTER_LOAD = () => { V = []; F = []; hist = []; redoS = []; pend = []; texOn = false; $('bTex').classList.add('off');
+    cam.position.set(0, 0.6, 4); controls.target.set(0, 0, 0); controls.update(); rebuild(); setTimeout(() => hint('New project', 2500), 60); };
+  demo();
+}
+// zipped files (claude.ai saves arrive as .zip): open what's inside
+async function unzipFirst(file) {
+  const u = new Uint8Array(await file.arrayBuffer()), dv = new DataView(u.buffer);
+  let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (name.endsWith('/') || name.startsWith('__MACOSX')) continue;
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(ds, ds + csz);
+    const bytes = method === 0 ? data : method === 8 ? new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : null;
+    if (bytes) return new File([bytes], name.split('/').pop());
+  }
+  throw new Error('zip');
+}
+// autosave: the mesh and settings after each change, the sculpt file once, in this device's storage
+const AS = { ready: false, t: 0, p: null };
+function idb() { return AS.p || (AS.p = new Promise((res, rej) => { const r = indexedDB.open('polygo', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
+async function idbDo(mode, fn) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', mode), st = tx.objectStore('kv'); const q = fn(st);
+  tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }); }
+async function autosaveNow() {
+  clearTimeout(AS.t); AS.t = 0; if (!AS.ready) return;
+  try {
+    if (SRC.kind === 'file' && !SRC.stored) { await idbDo('readwrite', st => st.put({ name: SRC.name, blob: SRC.file }, 'sculpt')); SRC.stored = true; }
+    const meta = projectMeta(); await idbDo('readwrite', st => st.put(meta, 'meta'));
+  } catch (e) { /* storage may be off or full: the Save button still works */ }
+}
+function autosaveSoon() { if (!AS.ready) return; clearTimeout(AS.t); AS.t = setTimeout(autosaveNow, 1500); }
+rebuildHooks.push(autosaveSoon);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && AS.t) autosaveNow(); });
+async function restoreAutosave() {
+  try {
+    const meta = await idbDo('readonly', st => st.get('meta'));
+    const hasSculpt = meta && meta.sculpt && meta.sculpt.name;
+    if (!meta || (!(meta.V && meta.V.length) && !hasSculpt)) { AS.ready = true; return false; }
+    const sc = hasSculpt ? await idbDo('readonly', st => st.get('sculpt')) : null;
+    restoreProject(meta, sc && sc.blob, 'Picked up where you left off. ☰ → New starts fresh', true);
+    return true;
+  } catch (e) { AS.ready = true; return false; }
+}
 function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();demo();TUTO.setOn(true);hint(HELP);
+addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);
+restoreAutosave().then(r=>{if(!r)hint('Tap ☰ for the menu and a list of every button',4500)});
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=clock.getDelta();controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
   if(LS.on){lassoFrame(dt);if(PK.hud)PK.hud.root.visible=false}else peekFrame(dt);

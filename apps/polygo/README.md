@@ -11,6 +11,13 @@ the old address `apps/retopo-studio/` redirects here.
   texture on the low-poly (🎨) or run a rough automatic pass (✨) that makes triangles to clean up by hand.
 - **Free modelling:** turn snapping off (🧲) to place points on a plane facing the camera.
 - **Mirror (🪞):** copies every edit across the centre line (x = 0).
+- **Draw (✏️):** draw with a finger, stylus or Apple Pencil instead of placing points one by one.
+  - A closed outline puffs up into a rounded shape (*Soft*, the Teddy method: wide parts fat, narrow parts thin) or becomes a flat cut-out with crisp edges (*Sharp*).
+  - An open line becomes a tube. Pen pressure sets its thickness as you go.
+  - *Puff* sets how fat shapes and tubes are; *Low / Mid / High* sets how many faces soft shapes get.
+  - Soft shapes come out as clean quads (the same quad maker as auto retopology), so they stay editable with every other tool.
+  - Shapes sit at the depth of whatever is under the stroke, so drawing on the sculpt adds parts to it. With mirror on, each shape gets a mirrored twin.
+  - Once a pen has touched the screen, fingers only turn the view, and a resting palm is ignored.
 
 ## Retopology helpers
 - **Auto retopology (✨):** choose *Quads that follow the shape* or *Quick triangles*, a face count (slider from 100 to
@@ -42,7 +49,8 @@ the old address `apps/retopo-studio/` redirects here.
   background. The main light casts real shadows from the sculpt, the low-poly faces and Tuto (onto the floor and onto
   the sculpt). Wires, points and highlights aren't reflected. The floor follows the lowest point of the model.
 - **Peeking Tuto:** the T/S/R controller and the 🏀 / ➰ buttons stay tucked away. Tuto's head peeks up from the bottom-left corner (from the eyes up). Tap him: he ducks out of sight and the controls pop up in his place. After about 12 seconds without a touch on them they drop away and Tuto pops back up.
-- **High contrast (◐):** yellow background and floor, white sculpt and low-poly, hard solid-black shadows, no reflection. The choice is remembered on the device.
+- **Menu (☰):** projects (New, Open, Save), export, auto retopology, the theme, and a list of every button and gesture with its name.
+- **Themes:** Auto (follows the device), Light, Dark or Yellow (high contrast: yellow background and floor, white sculpt and low-poly, hard solid-black shadows, no reflection). Each theme's accent, highlight, background, panel, page and text colours can be changed, and the choices are remembered on the device.
 - **Look:** red, white and yellow, after itemnaut's reference board (RX-78 Gundam, Sakura, Sailor Moon, the Playskool
   tape player), with the poster's deep navy for dark mode. Tuto wears the sketched outfit: white body, yellow shoulder
   pads, a red V across the chest, navy trousers, red boots, gloves and joystick (only this app's copy of him).
@@ -60,9 +68,11 @@ hangs on no longer; drag him to carry him somewhere else. 🏀 turns him on or o
 - Double-tap an edge to extrude it.
 - Hold an edge to add an edge loop. Hold a point to delete it.
 - Drag one finger on empty space to orbit. Use two fingers to zoom and pan.
+- Undo (↶) and redo (↷) sit at the top. Tap the screen with two fingers to undo, three fingers to redo.
 - ✕ cancels an unfinished face.
 
 ## Files
+- **Projects:** *Save* makes a `.polygo` file (gzip) holding the mesh, the settings, the camera and the original sculpt file, so work can carry on later or on another device. *Open* takes it back (zipped saves from the claude.ai version open too). Work is also kept on the device as you go, so reopening the app picks up where you left off; *New* starts fresh.
 - **Export (⬇):** OBJ (keeps quads), GLB, STL or PLY. On this site they download directly. In the
   claude.ai version they arrive as a .zip, because artifacts can only save certain file types.
 - **.blend import:** reads mesh geometry and object placement from Blender 2.6 to 5.x files, including
