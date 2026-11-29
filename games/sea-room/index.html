@@ -729,6 +729,44 @@ function buildSkin(parts, B, H, nBones) {
   geo.setIndex(idx);
   return { geo, sdf };
 }
+// painted eyes: a white patch and a pupil layer cut from the skin itself, so they follow the face
+function surfAt(sdf, x, y) { let z = 1; for (let i = 0; i < 80; i++) z -= sdf(x, y, z) * .9; return new V3(x, y, z); }
+function sdfNormal(sdf, p) { const e = .002; return new V3(sdf(p.x + e, p.y, p.z) - sdf(p.x - e, p.y, p.z), sdf(p.x, p.y + e, p.z) - sdf(p.x, p.y - e, p.z), sdf(p.x, p.y, p.z + e) - sdf(p.x, p.y, p.z - e)).normalize(); }
+function faceDecal(geo, c, n, rx, ry, pad) {
+  const pos = geo.attributes.position.array, nrm = geo.attributes.normal.array, idx = geo.index.array;
+  const z = n.clone().normalize(), y = new V3(0, 1, 0).addScaledVector(z, -z.y).normalize(), x = new V3().crossVectors(y, z);
+  const R = Math.max(rx, ry) * 1.5, out = [], uv = [], nn = [], v = new V3();
+  for (let t = 0; t < idx.length; t += 3) {
+    let ok = true;
+    for (let k = 0; k < 3 && ok; k++) { const i = idx[t + k] * 3; v.set(pos[i] - c.x, pos[i + 1] - c.y, pos[i + 2] - c.z); if (v.length() > R || nrm[i] * z.x + nrm[i + 1] * z.y + nrm[i + 2] * z.z < .3) ok = false; }
+    if (!ok) continue;
+    for (let k = 0; k < 3; k++) {
+      const i = idx[t + k] * 3; v.set(pos[i] - c.x, pos[i + 1] - c.y, pos[i + 2] - c.z);
+      out.push(pos[i] + nrm[i] * pad, pos[i + 1] + nrm[i + 1] * pad, pos[i + 2] + nrm[i + 2] * pad); nn.push(nrm[i], nrm[i + 1], nrm[i + 2]);
+      uv.push(v.dot(x) / (2 * rx) + .5, v.dot(y) / (2 * ry) + .5);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+function paintEyes(r, sdf, geo, o) { // o: {x, y, rx, ry, prx, pry, ink, range}
+  const HP = r.sp.headPiv;
+  const white = canvasTex(128, 128, x => { x.fillStyle = '#fff'; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill(); });
+  const pupil = canvasTex(128, 128, x => { x.fillStyle = o.ink; x.beginPath(); x.ellipse(64, 64, 60 * o.prx / o.rx, 60 * o.pry / o.ry, 0, 0, 7); x.fill(); });
+  const mW = new THREE.MeshStandardMaterial({ map: white, transparent: true, depthWrite: false, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const mP = new THREE.MeshStandardMaterial({ map: pupil, transparent: true, depthWrite: false, roughness: .5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  r.eyesG = new THREE.Group(); r.eyesG.position.set(0, o.y - HP[1], 0); r.headG.add(r.eyesG);
+  let zs = 0;
+  for (const s of [-1, 1]) {
+    const c = surfAt(sdf, s * o.x, o.y), n = sdfNormal(sdf, c); zs += c.z / 2;
+    for (const [m, pad, ord] of [[mW, .0025, 1], [mP, .004, 2]]) {
+      const g = faceDecal(geo, c, n, o.rx, o.ry, pad); g.translate(-HP[0], -o.y, -HP[2]);
+      const d = new THREE.Mesh(g, m); d.renderOrder = ord; r.eyesG.add(d);
+    }
+  }
+  r.pupilTex = pupil; r.eyeMid = new V3(0, 0, zs - HP[2]); r.pupilRange = o.range;
+}
 function catmull(pts, n = 5) {
   const P = [pts[0], ...pts, pts[pts.length - 1]], out = [];
   for (let i = 1; i < P.length - 2; i++) {
@@ -758,13 +796,10 @@ const SPECIES = {
       p.push(P_.ell(0, .79, .06, .14, .11, .13, .06, -1), P_.ell(0, .94, .05, .215, .215, .2, .045, 1));
       return p;
     },
-    extras(r) {
+    extras(r, sdf, geo) {
       const HP = this.headPiv;
-      r.eyesG = new THREE.Group(); r.eyesG.position.set(0, 1.0 - HP[1], 0); r.headG.add(r.eyesG);
+      paintEyes(r, sdf, geo, { x: .064, y: 1.0, rx: .052, ry: .069, prx: .024, pry: .033, ink: '#2b2d70', range: { x: .15, y: .09 } });
       for (const s of [-1, 1]) {
-        const e = ellM(.052, .069, .03, mWhite, 20); e.position.set(s * .064, 0, .23 - HP[2]); r.eyesG.add(e);
-        const p = ellM(.024, .033, .013, mNavy, 16); p.position.set(s * .064, -.008, .256 - HP[2]); r.eyesG.add(p);
-        r.pupils.push({ m: p, c: new V3(s * .064, -.008, .256 - HP[2]), rx: .016, ry: .012 });
         const piv = new THREE.Group(); piv.position.set(s * .2, 1.0 - HP[1], .05 - HP[2]); r.headG.add(piv);
         const ear = ellM(.06, .18, .09, mNavy); ear.position.set(s * .055, -.16, 0); ear.rotation.z = s * .3; piv.add(ear);
         r.ears.push({ piv, s });
@@ -787,14 +822,9 @@ const SPECIES = {
       for (const s of [-1, 1]) p.push(P_.cone([s * .068, .995, .015], 0, -s * .12, 0, .066, .066, .013, .03, 1));
       return p;
     },
-    extras(r, sdf) {
+    extras(r, sdf, geo) {
       const HP = this.headPiv;
-      r.eyesG = new THREE.Group(); r.eyesG.position.set(0, .86 - HP[1], 0); r.headG.add(r.eyesG);
-      for (const s of [-1, 1]) {
-        const e = ellM(.05, .052, .04, mWhite, 20); e.position.set(s * .056, 0, .175 - HP[2]); r.eyesG.add(e);
-        const p = ellM(.016, .018, .008, mBlack, 14); p.position.set(s * .056 + .02, .003, .213 - HP[2]); r.eyesG.add(p);
-        r.pupils.push({ m: p, c: new V3(s * .056, 0, .213 - HP[2]), rx: .028, ry: .026 });
-      }
+      paintEyes(r, sdf, geo, { x: .056, y: .86, rx: .05, ry: .052, prx: .016, pry: .018, ink: '#17171f', range: { x: .24, y: .2 } });
       // face lines on the round body: nose to mouth, the two smile curves, two whiskers each side
       const surfZ = (x, y) => { let z = 1; for (let i = 0; i < 70; i++) z -= sdf(x, y, z) * .9; return z; };
       const dense = (pts, n = 4) => { const o = []; for (let i = 0; i < pts.length - 1; i++) for (let s = 0; s < n; s++) { const t = s / n; o.push([lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)]); } o.push(pts[pts.length - 1]); return o; };
@@ -839,7 +869,7 @@ function buildRig(kind) {
   r.content.add(r.skin);
   r.content.updateMatrixWorld(true);
   r.skin.bind(new THREE.Skeleton(bones));
-  sp.extras(r, sdf);
+  sp.extras(r, sdf, geo);
   r.meshes = []; r.content.traverse(o => { if (o.isMesh) r.meshes.push(o); });
   return r;
 }
@@ -2069,13 +2099,11 @@ function applyPose(p, dt, t) {
   }
   p.blinkT -= dt; if (p.blinkT < 0) { p.blink = 0; if (p.blinkT < -.12) { p.blink = 1; p.blinkT = rnd(2, 5) * (dogp ? 1 : 1.6); } }
   r.eyesG.scale.y = Math.max(.06, P.eyes * p.blink);
-  if (p.look) { // pupils follow
+  if (p.look && r.pupilTex) { // pupils slide inside the painted eye toward what's interesting
     r.eyesG.updateMatrixWorld();
     r.eyesG.worldToLocal(_lv.copy(p.look));
-    for (const pu of r.pupils) {
-      const dx = _lv.x - pu.c.x, dy = _lv.y - pu.c.y, dz = Math.max(.05, _lv.z - pu.c.z), L = Math.hypot(dx, dy, dz);
-      pu.m.position.set(pu.c.x + clamp(dx / L * 2.2, -1, 1) * pu.rx, pu.c.y + clamp(dy / L * 2.2, -1, 1) * pu.ry, pu.c.z);
-    }
+    const c = r.eyeMid, dx = _lv.x - c.x, dy = _lv.y - c.y, dz = Math.max(.05, _lv.z - c.z), L = Math.hypot(dx, dy, dz);
+    r.pupilTex.offset.set(-clamp(dx / L * 2.2, -1, 1) * r.pupilRange.x, -clamp(dy / L * 2.2, -1, 1) * r.pupilRange.y);
   }
   if (r.tongueG) {
     const pant = 1 + Math.sin(t * (p.speed > 1 ? 18 : 9)) * .15;
