@@ -54,6 +54,9 @@
   .act:active{background:#efe9dd}
   .act.on{background:#fff6c2}
   .rot{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);font-size:18px;padding:0;margin-bottom:9px}
+  /* the interface stays put; what's inside each button turns to stay upright */
+  .ib,.rot{transform:rotate(var(--ia,0deg));transition:transform .35s ease}
+  .act .ui{display:flex;flex-direction:column;align-items:center;gap:3px;transform:rotate(var(--ia,0deg));transition:transform .35s ease}
   #viewTag{position:absolute;left:var(--m);bottom:84px;font-size:11px;font-weight:800;color:var(--paper);text-shadow:0 1px 2px rgba(0,0,0,.6)}
   /* talk chips (on-screen commands, like the mic) */
   #talk{position:absolute;left:0;right:0;bottom:84px;display:none;gap:6px;padding:0 var(--m);overflow-x:auto;pointer-events:auto;scrollbar-width:none}
@@ -61,14 +64,14 @@
   #talk button{flex:none;background:var(--paper);border:1.5px solid var(--ink);border-radius:18px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap}
   #talk button.who{background:var(--yel)}
   /* pets' speech */
-  .bubble{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:3px 10px;font-size:16px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .2s}
+  .bubble{position:absolute;left:0;top:0;transform-origin:0 0;transform:rotate(var(--ia,0deg)) translate(-50%,-100%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:3px 10px;font-size:16px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .2s}
   .bubble:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink);border-bottom:0}
   .bubble.on{opacity:1}
   .bubble.cat{border-color:#4b6355;color:#3d5245;font-weight:500}
   .bubble.cat:after{border-top-color:#4b6355}
   .float{position:absolute;font-size:24px;pointer-events:none;animation:up 1.3s ease-out forwards}
   @keyframes up{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{transform:translate(calc(-50% + var(--dx)),-90px) scale(.9);opacity:0}}
-  #toast{position:absolute;left:50%;top:118px;transform:translateX(-50%);background:rgba(29,29,36,.9);color:var(--paper);padding:8px 14px;border-radius:var(--r);font-size:14px;text-align:center;max-width:80%;opacity:0;transition:opacity .3s;display:flex;align-items:center;gap:10px}
+  #toast{position:absolute;left:50%;top:118px;transform:translateX(-50%) rotate(var(--ia,0deg));transition:opacity .3s,transform .35s ease;background:rgba(29,29,36,.9);color:var(--paper);padding:8px 14px;border-radius:var(--r);font-size:14px;text-align:center;max-width:80%;opacity:0;transition:opacity .3s;display:flex;align-items:center;gap:10px}
   #toast img{width:44px;height:44px;border-radius:6px;border:1.5px solid var(--paper)}
   #toast.on{opacity:1}
   /* overlays */
@@ -93,7 +96,7 @@
   #diary .empty{font-size:14px;color:#77736a;line-height:1.5;max-width:320px}
   #renameBox{position:absolute;inset:0;background:rgba(29,29,36,.45);display:none;align-items:center;justify-content:center}
   #renameBox.on{display:flex}
-  #renameBox div{background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
+  #renameBox div{transform:rotate(var(--ia,0deg));background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
   #renameBox input{font:inherit;font-size:18px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;width:210px;background:#fff}
   #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px}
   /* camera roll (cameraman) */
@@ -136,10 +139,10 @@
     <div id="talk"></div>
     <div id="bottom">
       <button class="rot" id="rotL" aria-label="Turn view left">⟲</button>
-      <button class="act" id="feed" style="--c:var(--org)">🍖<small>Feed</small></button>
-      <button class="act" id="throw" style="--c:var(--yel)">🎾<small>Ball</small></button>
-      <button class="act" id="nap" style="--c:var(--blu)">🌙<small>Nap</small></button>
-      <button class="act" id="talkBtn" style="--c:var(--grn)">💬<small>Talk</small></button>
+      <button class="act" id="feed" style="--c:var(--org)"><span class="ui">🍖<small>Feed</small></span></button>
+      <button class="act" id="throw" style="--c:var(--yel)"><span class="ui">🎾<small>Ball</small></span></button>
+      <button class="act" id="nap" style="--c:var(--blu)"><span class="ui">🌙<small>Nap</small></span></button>
+      <button class="act" id="talkBtn" style="--c:var(--grn)"><span class="ui">💬<small>Talk</small></span></button>
       <button class="rot" id="rotR" aria-label="Turn view right">⟳</button>
     </div>
   </div>
@@ -901,11 +904,17 @@ function layoutHud() {
   stage.style.width = sw + 'px'; stage.style.height = sh + 'px';
   stage.style.transform = `translate(-50%,-50%) rotate(${hudRot}deg)`;
 }
-let hudPending = null;
-function setHudRot(r) {
-  if (r === hudRot || hudPending === r) return;
-  hudPending = r; stage.style.opacity = 0;
-  setTimeout(() => { hudRot = hudPending; hudPending = null; layoutHud(); stage.style.opacity = 1; }, 180);
+// The HUD stays where it is on the phone (it only cancels the phone's own screen flip).
+// Inside it, icons, bubbles and full-screen pages turn so they read upright.
+const norm180 = a => { a = norm360(a); return a > 180 ? a - 360 : a; };
+let ia = 0, upScreen = 0, sheetKey = '';
+function setHudRot(r) { if (r === hudRot) return; hudRot = r; layoutHud(); }
+function layoutSheets() {
+  const els = document.querySelectorAll('.sheet, .cmr');
+  const key = ia + '|' + sw + '|' + sh + '|' + els.length;
+  if (key === sheetKey) return; sheetKey = key;
+  const swap = Math.abs(norm180(ia)) === 90, w = swap ? sh : sw, h = swap ? sw : sh;
+  els.forEach(el => Object.assign(el.style, { inset: 'auto', left: (sw - w) / 2 + 'px', top: (sh - h) / 2 + 'px', width: w + 'px', height: h + 'px', transform: `rotate(${ia}deg)` }));
 }
 function updateFov() {
   const s2 = Math.sin(thetaCur * DEG) ** 2;
@@ -961,7 +970,7 @@ function camSpot(p) {
   else if (view === 90) { x = -.2; z = camZ; } else { x = .2; z = camZ; }
   return safeSpot(p, x + rx * side + rnd(-.2, .2), z + rz * side + rnd(-.2, .2));
 }
-let started = false;
+let started = false, rotTipShown = false;
 function updateOrientation(dt, instant) {
   const A = screenAngle();
   const k = instant ? 1 : 1 - Math.exp(-4.2 * dt);
@@ -971,16 +980,17 @@ function updateOrientation(dt, instant) {
     if (dc != null) devS += angD(devS, dc) * (instant ? 1 : 1 - Math.exp(-14 * dt));
     thetaCur = devS + manualAnim;
     rho = norm360(-(devS + A)); if (rho > 180) rho -= 360;
-    const near = Math.round(rho / 90) * 90;
-    if (Math.abs(angD(hudRot, rho)) > 55 || instant) {
-      const nr = norm360(near) > 180 ? norm360(near) - 360 : norm360(near);
-      if (instant) { hudRot = nr; layoutHud(); } else setHudRot(nr);
-    }
+    if (Math.abs(angD(upScreen, rho)) > 55 || instant) upScreen = norm180(Math.round(rho / 90) * 90);
   } else {
     thetaCur += angD(thetaCur, -A + manualOff) * k;
-    rho = 0; if (hudRot !== 0) setHudRot(0);
+    rho = 0; upScreen = 0;
   }
   thetaCur = norm360(thetaCur);
+  setHudRot(norm180(-A));
+  const iaT = norm180(upScreen - hudRot), dIa = angD(ia, iaT);
+  if (dIa !== 0) { ia += dIa; stage.style.setProperty('--ia', ia + 'deg'); }
+  layoutSheets();
+  if (A !== 0 && sensorOn && started && !rotTipShown) { rotTipShown = true; toast('Tip: switch on your phone’s rotation lock so the room turns smoothly.', 5); }
   viewEl.style.transform = `translate(-50%,-50%) rotate(${rho}deg)`;
   if (Math.abs(angD(view, thetaCur)) > 50 || instant) {
     const nv = norm360(Math.round(thetaCur / 90) * 90);
@@ -1566,10 +1576,52 @@ function floorAt() {
   return { x: clamp(hit.x, -HX + .3, HX - .3), z: clamp(hit.z, BENCH_Z + .3, HZ - .3) };
 }
 let pDown = false, pPet = null, pMoved = 0, pStart = [0, 0], holdTimer = 0, calling = false;
+// a soft hand-shaped shadow on the pet under your finger, so you can see the petting
+const handTex = canvasTex(128, 128, (x) => {
+  x.shadowColor = '#000'; x.shadowBlur = 9; x.shadowOffsetX = 1000; x.fillStyle = '#000';
+  const o = 64 - 1000;
+  x.beginPath(); x.ellipse(o, 82, 29, 25, 0, 0, 7); x.fill();
+  for (const [dx, len] of [[-21, 30], [-7, 36], [7, 36], [21, 30]]) { x.beginPath(); x.ellipse(o + dx, 56 - len * .55, 6.5, len * .55, 0, 0, 7); x.fill(); }
+  x.beginPath(); x.ellipse(o + 33, 88, 6.5, 16, -.9, 0, 7); x.fill();
+});
+const handDecal = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: handTex, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+handDecal.visible = false; handDecal.renderOrder = 5; scene.add(handDecal);
+let handPet = null, handOp = 0, handT = 0, lastPtr = [0, 0];
+const handLocal = new V3(), handLocalN = new V3(), _hp = new V3(), _hn = new V3(), _hc = new V3();
+function aimHand() { // raycast at most ~15 times a second; the spot then rides along with the pet
+  if (!pPet || pPet.ballMode) { handPet = null; return; }
+  castAt(lastPtr[0], lastPtr[1]);
+  const h = ray.intersectObjects(pPet.rig.meshes, false)[0];
+  if (!h) return;
+  const p = pPet; _hc.set(p.x, p.y + p.H * .45, p.z);
+  _hn.copy(h.point).sub(_hc).normalize().addScaledVector(_hp.copy(camera.position).sub(h.point).normalize(), .8).normalize();
+  // remember the spot in the pet's own (turning) frame so it rides along
+  handLocal.copy(h.point); p.rig.yawG.worldToLocal(handLocal);
+  handLocalN.copy(_hn).applyAxisAngle(_hp.set(0, 1, 0), -p.yaw);
+  handPet = p;
+}
+function updateHand(dt) {
+  handT -= dt;
+  if (pDown && pPet && handT <= 0) { handT = .066; aimHand(); }
+  const show = pDown && handPet === pPet && handPet && !handPet.ballMode;
+  if (handPet) {
+    const p = handPet;
+    _hp.copy(handLocal); p.rig.yawG.localToWorld(_hp);
+    _hn.copy(handLocalN).applyAxisAngle(_hc.set(0, 1, 0), p.yaw);
+    handDecal.position.copy(_hp).addScaledVector(_hn, .035);
+    handDecal.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    handDecal.lookAt(_hc.copy(handDecal.position).add(_hn));
+    const sc = (p.kind === 'dog' ? .44 : .33) * (1 + Math.sin(performance.now() / 90) * .03 * (pMoved > 12 ? 1 : 0));
+    handDecal.scale.set(sc, sc, sc);
+  }
+  handOp = damp(handOp, show ? .4 : 0, show ? 20 : 7, dt);
+  handDecal.material.opacity = handOp; handDecal.visible = handOp > .01;
+  if (!show && handOp < .01) handPet = null;
+}
 const canvas = renderer.domElement;
 canvas.addEventListener('pointerdown', e => {
   if (!started) return; initAudio();
-  pDown = true; pMoved = 0; pStart = [e.clientX, e.clientY];
+  pDown = true; pMoved = 0; pStart = [e.clientX, e.clientY]; lastPtr = [e.clientX, e.clientY]; handT = 0;
   castAt(e.clientX, e.clientY);
   pPet = petAt();
   if (pPet) { pet(pPet, false); if ($('#talk').classList.contains('on')) { selected = pPet; renderTalk(); updateBars(); } return; }
@@ -1578,7 +1630,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   if (!pDown) return;
-  pMoved = Math.hypot(e.clientX - pStart[0], e.clientY - pStart[1]);
+  pMoved = Math.hypot(e.clientX - pStart[0], e.clientY - pStart[1]); lastPtr = [e.clientX, e.clientY];
   if (calling) { castAt(e.clientX, e.clientY); const f = floorAt(); if (f) moveCall(f); return; }
   if (pPet && pMoved > 12) { castAt(e.clientX, e.clientY); if (petAt() === pPet && pPet.rubT <= 0) { pet(pPet, true); pPet.rubT = .22; } }
 });
@@ -2051,6 +2103,7 @@ function tick() {
     if (p.bubbleT <= 0 || q.behind) p.bubble.classList.remove('on');
   }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.classList.remove('on'); }
+  updateHand(dt);
   srBefore(dt);
   renderer.render(scene, camera);
   srAfter();
@@ -2062,7 +2115,14 @@ function tick() {
 layout(); updateOrientation(0, true); camZ = clamp(dog.z * .55 + cat.z * .45, -3, 3); updateCamera(); updateBars();
 for (const p of pets) applyPose(p, 0, 0);
 requestAnimationFrame(tick);
+async function lockPortrait() {
+  const so = screen.orientation;
+  if (!so || typeof so.lock !== 'function') return false;
+  try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+  try { await so.lock('portrait-primary'); return true; } catch (e) { return false; }
+}
 $('#go').onclick = async () => {
+  lockPortrait();
   initAudio();
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission().catch(() => {});
