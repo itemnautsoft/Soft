@@ -18,6 +18,7 @@
 :root{--bg:#f3f4f6;--scene:#eceef2;--panel:#ffffff;--fg:#14213d;--muted:#5c6478;--accent:#e0182d;--accent2:#ffc20e;--danger:#c8102e;--shadow:rgba(20,33,61,.18);--scrim:rgba(11,20,48,.45)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b1430;--scene:#0f1b3d;--panel:#1a2850;--fg:#f4f5f8;--muted:#a9b2c8;--accent:#ff3347;--accent2:#ffc20e;--danger:#ff4d5e;--shadow:rgba(0,0,0,.55);--scrim:rgba(0,0,0,.6);color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0b1430;--scene:#0f1b3d;--panel:#1a2850;--fg:#f4f5f8;--muted:#a9b2c8;--accent:#ff3347;--accent2:#ffc20e;--danger:#ff4d5e;--shadow:rgba(0,0,0,.55);--scrim:rgba(0,0,0,.6);color-scheme:dark}
+:root[data-hc]{--scene:#ffc20e}
 html,body{height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 canvas{display:block;position:fixed;inset:0}
@@ -96,6 +97,7 @@ body.lassoOn #hint{bottom:calc(170px + env(safe-area-inset-bottom,0px))}   /* cl
 <button class="b" id="bAuto" title="Auto retopology">✨</button>
 <button class="b" id="bUndo" title="Undo">↶</button>
 <button class="b" id="bExp" title="Export OBJ">⬇</button>
+<button class="b off" id="bHC" title="High contrast: yellow floor, white meshes, black shadows">◐</button>
 <button class="b" id="bHelp" title="Help">?</button>
 </div>
 <div id="expMenu" style="position:fixed;right:62px;display:none;flex-direction:column;gap:6px">
@@ -634,7 +636,7 @@ const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,3,4);scene.a
 const el=renderer.domElement;
 
 // ---------- state ----------
-let V=[],F=[],pend=[],hist=[],VU=[],texOn=false,texMat=null;
+let V=[],F=[],pend=[],hist=[],VU=[],texOn=false,texMat=null,hcOn=false;const hcSaved=new Map();
 let high=null, size=2, snapOn=true;
 const free=()=>!high||!snapOn;
 const grid=new THREE.GridHelper(4,20,0x999999,0xdddddd);grid.position.y=-1.3;grid.visible=false;scene.add(grid);
@@ -867,7 +869,7 @@ function fnorm(f){const a=new THREE.Vector3(...V[f[0]]),b=new THREE.Vector3(...V
 function vnorm(i){const n=new THREE.Vector3();F.forEach(f=>{if(f.includes(i))n.add(new THREE.Vector3(...fnorm(f)))});
   if(n.lengthSq()<1e-9)n.copy(cam.position).sub(new THREE.Vector3(...V[i]));return n.normalize().toArray()}
 function sampleAll(){const cnt=new Map();
-  VU=V.map((p,i)=>{const h=snapHit(p,vnorm(i));if(!h)return [0,0];let m=h.object.material;
+  VU=V.map((p,i)=>{const h=snapHit(p,vnorm(i));if(!h)return [0,0];let m=hcSaved.get(h.object)||h.object.material;
     if(Array.isArray(m))m=m[h.face.materialIndex]||m[0];cnt.set(m,(cnt.get(m)||0)+1);return h.uv?[h.uv.x,h.uv.y]:[0,0]});
   let best=null,bc=0;cnt.forEach((c,m)=>{if(c>bc){bc=c;best=m}});
   if(best&&(!texMat||texMat.userData.src!==best)){texMat=best.clone();texMat.userData.src=best;
@@ -878,7 +880,7 @@ function meshGeo(){const useU=texOn&&texMat&&VU.length===V.length,tp=[],tu=[];tr
   F.forEach((f,fi)=>{for(let i=1;i<f.length-1;i++){triFace.push(fi);for(const j of [f[0],f[i],f[i+1]]){tp.push(...V[j]);if(useU)tu.push(...VU[j])}}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tp,3));
   if(useU)g.setAttribute('uv',new THREE.Float32BufferAttribute(tu,2));g.computeVertexNormals();
-  lowMesh.geometry.dispose();lowMesh.geometry=g;lowMesh.material=useU?texMat:lowMat}
+  lowMesh.geometry.dispose();lowMesh.geometry=g;lowMesh.material=useU&&!hcOn?texMat:lowMat}
 const rebuildHooks=[];
 function rebuild(){meshGeo();
   if(texOn&&high){clearTimeout(rebuild.t);rebuild.t=setTimeout(()=>{sampleAll();meshGeo()},250)}
@@ -1234,7 +1236,7 @@ async function dl_(blob,n){
   const z=zip1(n,new Uint8Array(await blob.arrayBuffer()));
   try{await d.save({filename:n+'.zip',data:z});hint('Saved '+n+'.zip. Unzip it to get your '+n.split('.').pop().toUpperCase()+' file')}
   catch(e){hint(e&&e.code==='declined'?'Save cancelled':'Could not save the file'+(e&&e.code?' ('+e.code+')':''))}}
-function lowObj(){let mt=new THREE.MeshStandardMaterial({color:0xffffff});if(lowMesh.material===texMat){mt=texMat.clone();Object.assign(mt,{transparent:false,opacity:1,depthWrite:true,polygonOffset:false})}
+function lowObj(){let mt=new THREE.MeshStandardMaterial({color:0xffffff});if(texOn&&texMat&&VU.length===V.length){mt=texMat.clone();Object.assign(mt,{transparent:false,opacity:1,depthWrite:true,polygonOffset:false})}
   const m=new THREE.Mesh(lowMesh.geometry.clone(),mt);m.name='polygo';return m}
 function exportAs(fmt){if(!F.length)return hint('Nothing to export yet');
   if(fmt==='obj')return exportOBJ();
@@ -1296,10 +1298,10 @@ $('bX').onclick=()=>{pend=[];rebuild();hint('Cancelled')};
 $('op').oninput=e=>{lowMat.opacity=+e.target.value;if(texMat)texMat.opacity=+e.target.value};
 $('bTex').classList.add('off');
 $('bTex').onclick=()=>{texOn=!texOn;$('bTex').classList.toggle('off',!texOn);
-  if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain blue view');meshGeo()};
+  if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain white view');meshGeo()};
 $('bAuto').onclick=auto;$('bUndo').onclick=undo;$('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
 document.querySelectorAll('#expMenu button').forEach(b=>b.onclick=()=>{$('expMenu').style.display='none';exportAs(b.dataset.f)});
-const HELP='Controller (bottom left): pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
+const HELP='◐ High contrast: yellow background and floor, white meshes, hard black shadows · Controller (bottom left): pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
 $('bHelp').onclick=()=>hint(HELP);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
 
@@ -2301,7 +2303,8 @@ const mirror = new Reflector(new THREE.CircleGeometry(1, 72), { clipBias: 0.003,
 mirror.rotation.x = -Math.PI / 2; floorG.add(mirror);
 const fade = document.createElement('canvas'); fade.width = fade.height = 256;
 { const g = fade.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  r.addColorStop(0, 'rgb(230,230,230)'); r.addColorStop(0.35, 'rgb(234,234,234)');   // ~10% reflection in the middle (halved) r.addColorStop(0.85, 'rgb(255,255,255)'); r.addColorStop(1, 'rgb(255,255,255)');
+  // ~10% reflection in the middle (halved on 2026-11-27)
+  r.addColorStop(0, 'rgb(230,230,230)'); r.addColorStop(0.35, 'rgb(234,234,234)'); r.addColorStop(0.85, 'rgb(255,255,255)'); r.addColorStop(1, 'rgb(255,255,255)');
   g.fillStyle = r; g.fillRect(0, 0, 256, 256); }
 const floorTint = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ transparent: true, alphaMap: new THREE.CanvasTexture(fade), depthWrite: false }));
 floorTint.rotation.x = -Math.PI / 2; floorTint.position.y = 0.0015; floorTint.renderOrder = 1; floorG.add(floorTint);
@@ -2329,6 +2332,31 @@ grid.position.y += 0.004;   // keep the free-modelling grid just above the floor
 for (const o of [lines, pts, pendL, mirPlane, grid, badMesh, selPts, selFaces]) noReflect(o);
 lowMesh.castShadow = true;
 placeFloor();
+
+// ---------- high contrast: yellow background and floor, white meshes, hard solid-black shadows ----------
+// hcOn and hcSaved live with the state up top, because meshGeo() and sampleAll() read them before this runs.
+const hcHi = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+function hcSculpt() {   // swap the sculpt's own materials for plain white, and back
+  if (!high) return;
+  high.traverse(o => { if (!o.isMesh) return;
+    if (hcOn) { if (!hcSaved.has(o)) hcSaved.set(o, o.material); o.material = hcHi; }
+    else if (hcSaved.has(o)) o.material = hcSaved.get(o); });
+  if (!hcOn) hcSaved.clear();
+}
+rebuildHooks.push(hcSculpt);   // a sculpt loaded while high contrast is on turns white too
+function setHC(on) {
+  hcOn = on; document.documentElement.toggleAttribute('data-hc', on); $('bHC').classList.toggle('off', !on);
+  try { localStorage.setItem('polygo.hc', on ? '1' : ''); } catch (e) {}
+  sceneBg(); floorColor();
+  mirror.visible = !on;                                   // flat yellow floor, no reflection
+  catcher.material.opacity = on ? 1 : 0.22;               // shadows fully black
+  renderer.shadowMap.type = on ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;   // hard edges
+  dl.shadow.mapSize.setScalar(on ? 2048 : 1536); if (dl.shadow.map) { dl.shadow.map.dispose(); dl.shadow.map = null; }
+  hcSculpt(); meshGeo();
+  scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });   // recompile for the new shadow type
+}
+$('bHC').onclick = () => { setHC(!hcOn); hint(hcOn ? 'High contrast on' : 'High contrast off', 1500); };
+{ let saved = ''; try { saved = localStorage.getItem('polygo.hc') || ''; } catch (e) {} if (saved === '1') setHC(true); }
 
 function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();demo();TUTO.setOn(true);hint(HELP);

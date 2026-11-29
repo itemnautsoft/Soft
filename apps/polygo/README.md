@@ -41,6 +41,7 @@ the old address `apps/retopo-studio/` redirects here.
   about a tenth of the reflection through in the middle and fades it out at the rim, so the floor melts into the
   background. The main light casts real shadows from the sculpt, the low-poly faces and Tuto (onto the floor and onto
   the sculpt). Wires, points and highlights aren't reflected. The floor follows the lowest point of the model.
+- **High contrast (◐):** yellow background and floor, white sculpt and low-poly, hard solid-black shadows, no reflection. The choice is remembered on the device.
 - **Look:** red, white and yellow, after itemnaut's reference board (RX-78 Gundam, Sakura, Sailor Moon, the Playskool
   tape player), with the poster's deep navy for dark mode. Tuto wears the sketched outfit: white body, yellow shoulder
   pads, a red V across the chest, navy trousers, red boots, gloves and joystick (only this app's copy of him).
