@@ -70,8 +70,8 @@ canvas{display:block;position:fixed;inset:0}
 #autoF #aGo{background:var(--accent);color:#fff;font-weight:600}#autoF #aGo:disabled{opacity:.5}
 #warn{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(30px + env(safe-area-inset-top,0px));border:none;border-radius:16px;min-height:32px;padding:6px 12px;background:var(--danger);color:#fff;font-size:13px;font-weight:600;box-shadow:0 2px 6px var(--shadow);cursor:pointer;max-width:calc(100% - 90px);text-align:left}
 #ringUI .b{position:fixed;z-index:15;background:var(--accent);color:#fff;font-size:22px}#ringUI .b span{display:inline-block}
-#leftBar{transition:transform .3s cubic-bezier(.2,.9,.3,1.15),opacity .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(188px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:7}
-#pad{transition:transform .3s cubic-bezier(.2,.9,.3,1.15),opacity .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:7;width:132px}
+#leftBar{transition:transform .32s cubic-bezier(.2,.9,.3,1.25) .2s,opacity .2s .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(188px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:7}
+#pad{transition:transform .32s cubic-bezier(.2,.9,.3,1.25) .2s,opacity .2s .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:7;width:132px}
 #padModes{display:flex;gap:6px}
 #padModes button{width:40px;height:40px;border-radius:12px;border:2px solid var(--accent2);background:var(--panel);color:var(--accent);font:700 17px/1 system-ui,-apple-system,sans-serif;box-shadow:0 2px 6px var(--shadow);cursor:pointer}
 #padModes button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -85,8 +85,8 @@ body.lassoOn #hint{bottom:calc(170px + env(safe-area-inset-bottom,0px))}   /* cl
 body:not(.ctlOpen) #pad,body:not(.ctlOpen) #leftBar{transform:translateY(calc(100% + 240px));opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s ease-in,opacity .2s,visibility 0s .22s}
 #peekBtn{position:fixed;z-index:8;left:0;bottom:0;width:0;height:0;padding:0;margin:0;border:0;background:transparent;border-radius:50% 50% 8px 8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #peekBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-body.lassoOn #peekBtn{display:none}
-@media (max-width:700px){body:not(.ctlOpen) #hint{padding-left:calc(100px + env(safe-area-inset-left,0px))}body.ctlOpen:not(.lassoOn) #hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
+@media (max-width:700px){body:not(.ctlOpen) #hint{padding-left:calc(100px + env(safe-area-inset-left,0px))}}
 @media (prefers-reduced-motion:reduce){#hint{transition:none}#padKnob{transition:none}#pad,#leftBar{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
@@ -1308,7 +1308,7 @@ $('bTex').onclick=()=>{texOn=!texOn;$('bTex').classList.toggle('off',!texOn);
   if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain white view');meshGeo()};
 $('bAuto').onclick=auto;$('bUndo').onclick=undo;$('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
 document.querySelectorAll('#expMenu button').forEach(b=>b.onclick=()=>{$('expMenu').style.display='none';exportAs(b.dataset.f)});
-const HELP='◐ High contrast: yellow background and floor, white meshes, hard black shadows · Tap Tuto\'s head peeking up in the bottom-left corner to show or hide the controller · Controller: pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
+const HELP='◐ High contrast: yellow background and floor, white meshes, hard black shadows · Tap Tuto\'s head peeking up in the bottom-left corner: he ducks and the controller pops up (it tucks away again after about 12 s unused) · Controller: pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
 $('bHelp').onclick=()=>hint(HELP);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
 
@@ -2318,31 +2318,42 @@ const padEnd = e => { if (e.pointerId !== PAD.id) return; PAD.id = null; $('padK
 $('padRing').addEventListener('pointerup', padEnd); $('padRing').addEventListener('pointercancel', padEnd);
 
 // ---------- peek: the controller and the 🏀 / ➰ buttons stay tucked away until Tuto's head, peeking up from the
-// bottom-left corner, is tapped. Tap him again (he then peeks beside the pad) to tuck them away. ----------
-const PK = { hud: null, open: false, x: -1, btn: $('peekBtn'), sb: 0, sl: 0, box: '' };
+// bottom-left corner, is tapped. Then he ducks down out of sight and the controls pop up in his place. After about
+// 12 s with no touches on them (and not while the lasso is on) they drop away again and Tuto pops back up. ----------
+const PK = { hud: null, open: false, t: 9, last: 0, btn: $('peekBtn'), sb: 0, sl: 0, box: '' };
+const PEEK_IDLE = 12000;
 function peekInsets() { const d = document.createElement('div');
   d.style.cssText = 'position:fixed;left:0;bottom:0;width:env(safe-area-inset-left,0px);height:env(safe-area-inset-bottom,0px);visibility:hidden';
   document.body.appendChild(d); PK.sl = d.offsetWidth; PK.sb = d.offsetHeight; d.remove(); }
 peekInsets(); addEventListener('resize', peekInsets);
 const peekK = () => Math.max(46, Math.min(70, innerHeight * 0.065));
 function setPeek(open) {
-  PK.open = open; document.body.classList.toggle('ctlOpen', open);
-  PK.btn.setAttribute('aria-expanded', String(open)); PK.btn.setAttribute('aria-label', open ? 'Hide the controller' : 'Show the controller');
-  PK.btn.title = open ? 'Tap Tuto to tuck the controller away' : 'Tap Tuto for the controller';
-  if (PK.hud) PK.hud.pop();
+  if (open === PK.open) return;
+  PK.open = open; PK.t = 0; PK.last = performance.now(); document.body.classList.toggle('ctlOpen', open);
+  PK.btn.setAttribute('aria-expanded', String(open));
 }
-PK.btn.onclick = () => setPeek(!PK.open);
-setPeek(false);
+PK.btn.setAttribute('aria-expanded', 'false'); PK.btn.setAttribute('aria-label', 'Show the controller'); PK.btn.title = 'Tap Tuto for the controller';
+PK.btn.onclick = () => setPeek(true);
+for (const id of ['pad', 'leftBar', 'lassoBar']) $(id).addEventListener('pointerdown', () => { PK.last = performance.now(); }, true);
+const easeOut = u => 1 - Math.pow(1 - u, 3), backOut = u => 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2);
+function peekDip() {          // 0: peeking, 1: ducked fully out of sight
+  const t = PK.t;
+  if (PK.open) { if (t < 0.07) return -0.12 * (t / 0.07);                        // a little hop, then down he goes
+    return Math.min(1, -0.12 + 1.12 * easeOut(Math.min(1, (t - 0.07) / 0.18))); }
+  const u = (t - 0.22) / 0.32;                                                     // wait for the controls to drop, then pop up
+  return u <= 0 ? 1 : u >= 1 ? 0 : 1 - backOut(u);
+}
 function peekFrame(dt) {
   if (!PK.hud) PK.hud = TUTO.makePeekHud(hudScene);
-  const H = PK.hud, k = peekK(), half = 0.75 * k;
-  const tx = PK.open ? padRight() + half + 4 : 14 + PK.sl + half;    // corner when tucked away, beside the pad when open
-  PK.x = PK.x < 0 ? tx : PK.x + (tx - PK.x) * Math.min(1, dt * 9);
+  PK.t += dt;
+  if (PK.open && !LS.on && performance.now() - PK.last > PEEK_IDLE) setPeek(false);
+  if (LS.on) PK.last = performance.now();
+  const H = PK.hud, k = peekK(), dip = peekDip();
   H.update(dt);
-  H.root.visible = true; H.root.scale.setScalar(k); H.root.rotation.y = 0.3;
-  const base = 4 + PK.sb - k * H.eyeY;                                // eyes sit just above the bottom edge
-  H.root.position.set(PK.x, base + k * H.lift, 0);
-  const w = Math.round(1.5 * k), ht = Math.round(base + k * H.topY), l = Math.round(PK.x - w / 2), box = l + ',' + w + ',' + ht;
+  const x = 14 + PK.sl + 0.75 * k, base = 4 + PK.sb - k * H.eyeY, hide = (H.topY - H.eyeY + 0.25) * k;
+  H.root.visible = dip < 0.999; H.root.scale.setScalar(k); H.root.rotation.y = 0.3;
+  H.root.position.set(x, base - hide * dip + k * H.lift, 0);
+  const w = Math.round(1.5 * k), ht = Math.round(base + k * H.topY), l = Math.round(x - w / 2), box = l + ',' + w + ',' + ht;
   if (box !== PK.box) { PK.box = box; Object.assign(PK.btn.style, { left: l + 'px', width: w + 'px', height: ht + 'px' }); }
 }
 try { if (!localStorage.getItem('polygo.peekSeen')) { localStorage.setItem('polygo.peekSeen', '1'); setTimeout(() => hint("Tap Tuto's head in the bottom-left corner for the controller", 5000), 6000); } } catch (e) {}

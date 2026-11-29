@@ -41,7 +41,7 @@ the old address `apps/retopo-studio/` redirects here.
   about a tenth of the reflection through in the middle and fades it out at the rim, so the floor melts into the
   background. The main light casts real shadows from the sculpt, the low-poly faces and Tuto (onto the floor and onto
   the sculpt). Wires, points and highlights aren't reflected. The floor follows the lowest point of the model.
-- **Peeking Tuto:** the T/S/R controller and the 🏀 / ➰ buttons stay tucked away. Tuto's head peeks up from the bottom-left corner (from the eyes up); tap it to bring them out, and tap him again (he then peeks beside the pad) to tuck them away.
+- **Peeking Tuto:** the T/S/R controller and the 🏀 / ➰ buttons stay tucked away. Tuto's head peeks up from the bottom-left corner (from the eyes up). Tap him: he ducks out of sight and the controls pop up in his place. After about 12 seconds without a touch on them they drop away and Tuto pops back up.
 - **High contrast (◐):** yellow background and floor, white sculpt and low-poly, hard solid-black shadows, no reflection. The choice is remembered on the device.
 - **Look:** red, white and yellow, after itemnaut's reference board (RX-78 Gundam, Sakura, Sailor Moon, the Playskool
   tape player), with the poster's deep navy for dark mode. Tuto wears the sketched outfit: white body, yellow shoulder
