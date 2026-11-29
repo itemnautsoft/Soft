@@ -98,6 +98,24 @@
   #renameBox.on{display:flex}
   #renameBox div{transform:rotate(var(--ia,0deg));background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px}
   #renameBox input{font:inherit;font-size:18px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;width:210px;background:#fff}
+  /* AR */
+  .ib.ar{font-size:12px;font-weight:800}
+  .arVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;background:#000}
+  #view{z-index:1}
+  #stage{z-index:2}
+  #arUI{position:fixed;inset:0;z-index:5;display:none;color:var(--ink)}
+  #arUI.on{display:block}
+  #arTouch{position:absolute;inset:0;touch-action:none}
+  #arUI .chip{position:relative;background:var(--paper);border:1.5px solid var(--ink);border-radius:18px;padding:8px 13px;font:800 14px 'M PLUS Rounded 1c',system-ui,sans-serif;color:var(--ink)}
+  #arUI .chip.on{background:var(--yel)}
+  #arUI .mode{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .arTop{position:absolute;left:var(--m);right:var(--m);top:calc(var(--m) + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none}
+  .arTop>*{pointer-events:auto}.arTop #rulerBtn{margin-left:auto}
+  .arBottom{position:absolute;left:var(--m);right:var(--m);bottom:calc(var(--m) + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+  .arBottom>*{pointer-events:auto}
+  #arUI p{margin:0;background:rgba(251,248,241,.92);border:1.5px solid var(--ink);border-radius:var(--r);padding:8px 12px;font-size:13px;line-height:1.4;max-width:420px}
+  #arNote{font-size:11px!important}
+  #arUI .bubble{z-index:2;pointer-events:none}
   #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px}
   /* camera roll (cameraman) */
   .cmr{position:absolute;inset:0;background:var(--paper);display:none;flex-direction:column;box-sizing:border-box;padding:22px 18px 0;z-index:30}
@@ -130,7 +148,7 @@
   <div id="hud">
     <div id="top">
       <div id="cards"></div>
-      <div class="icons"><button class="ib" id="snap" aria-label="Take a photo for the diary">📷</button><button class="ib" id="book" aria-label="Open the diary">📖</button><button class="ib" id="roll" aria-label="Camera roll">🎞️</button><button class="ib" id="mic" aria-label="Voice commands">🎤</button><button class="ib" id="mute" aria-label="Sound on or off">🔊</button></div>
+      <div class="icons"><button class="ib" id="snap" aria-label="Take a photo for the diary">📷</button><button class="ib" id="book" aria-label="Open the diary">📖</button><button class="ib" id="roll" aria-label="Camera roll">🎞️</button><button class="ib ar" id="arBtn" aria-label="See them in your room (AR)">AR</button><button class="ib" id="mic" aria-label="Voice commands">🎤</button><button class="ib" id="mute" aria-label="Sound on or off">🔊</button></div>
     </div>
     <div id="panel"></div>
     <div id="floats"></div>
@@ -164,6 +182,11 @@
   </div>
   <div id="err"></div>
 </div>
+<div id="arUI">
+  <div id="arTouch"></div>
+  <div class="arTop"><button id="arExit" class="chip">← Room</button><span id="arMode" class="chip mode">AR</span><button id="rulerBtn" class="chip">📏 Ruler</button></div>
+  <div class="arBottom"><button id="arHeight" class="chip">📱 at chest</button><p id="arNote">Camera view: sizes and measurements are estimates. Set how high you hold your phone.</p><p id="arHint"></p></div>
+</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -184,7 +207,8 @@ const RW = 5, RL = 14, RH = 4.2, HX = RW / 2, HZ = RL / 2;
 
 /* ---------- renderer / stage ---------- */
 const stage = $('#stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setClearColor(0x0b3550, 1);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2063,6 +2087,7 @@ function applyPose(p, dt, t) {
 const clock = new THREE.Clock();
 let saveT = 0;
 function tick() {
+  if (typeof ar !== 'undefined' && ar.on) return;
   const dt = Math.min(.05, clock.getDelta()), t = clock.elapsedTime;
   oceanMat.uniforms.uTime.value = t;
   updateOrientation(dt);
@@ -2111,6 +2136,430 @@ function tick() {
   requestAnimationFrame(tick);
 }
 
+/* ---------- AR: the pets in your room, and the ruler ---------- */
+// Two ways in: true AR with WebXR (Android Chrome: real floor and walls, real measuring), or a
+// camera view (iPhone): the live camera behind the pets, the phone's tilt aims the view, and the
+// floor is placed from an assumed phone height, so measurements are estimates.
+// Units here are metres. Dog 2.5 ft (0.762 m) tall, cat 1.5 ft (0.457 m).
+const AR_H = { dog: .762, cat: .457 };
+const arScene = new THREE.Scene();
+const arCam = new THREE.PerspectiveCamera(66, 1, .01, 60);
+arScene.add(new THREE.HemisphereLight(0xffffff, 0xd8c8b0, 1.6));
+const arSun = new THREE.DirectionalLight(0xffffff, 1.6); arSun.castShadow = true;
+arSun.shadow.mapSize.set(1024, 1024); Object.assign(arSun.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: .1, far: 12 });
+arSun.shadow.bias = -.0008; arScene.add(arSun); arScene.add(arSun.target);
+const arShadow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: .28 }));
+arShadow.rotation.x = -Math.PI / 2; arShadow.receiveShadow = true; arScene.add(arShadow);
+const reticle = new THREE.Mesh(new THREE.RingGeometry(.09, .12, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+reticle.visible = false; reticle.matrixAutoUpdate = false; arScene.add(reticle);
+// the cat's tape-measure tongue: a pink tube with inch ticks, and a round tip
+const tongueTex = canvasTex(32, 64, (x, w, h) => { x.fillStyle = '#f27aa8'; x.fillRect(0, 0, w, h); x.fillStyle = '#b8336e'; x.fillRect(0, 0, w, 5); x.fillRect(0, h / 2 - 1, w, 2); });
+tongueTex.wrapT = THREE.RepeatWrapping;
+const tape = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 12, 1, true), new THREE.MeshStandardMaterial({ map: tongueTex, roughness: .7 }));
+tape.visible = false; arScene.add(tape);
+const tapeTip = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mPink); tapeTip.visible = false; arScene.add(tapeTip);
+// a short tongue the cat sticks out while clinging
+for (const p of pets) if (p.kind === 'cat') {
+  const tg = ellM(.05, .07, .025, mPink, 16); tg.position.set(0, .34, .3); tg.rotation.x = .5; tg.visible = false;
+  p.rig.rootBone.add(tg); p.rig.catTongue = tg;
+}
+
+const ar = {
+  on: false, kind: null, session: null, ref: null, viewerSrc: null, touchSrc: null, placed: false, floorY: 0,
+  ruler: false, video: null, stream: null, camH: 1.3, q: new THREE.Quaternion(), qT: new THREE.Quaternion(),
+  finger: null, ptr: null, mode: null, downT: 0, holdTimer: 0, last: 0
+};
+const arEl = $('#arUI'), arTouch = $('#arTouch');
+const arBub = {};
+for (const p of pets) { const b = document.createElement('div'); b.className = 'bubble ' + p.kind; arEl.appendChild(b); arBub[p.kind] = b; }
+const HEIGHTS = [['Waist', 1.0], ['Chest', 1.3], ['Eyes', 1.55]];
+function arHint(t) { $('#arHint').textContent = t; }
+function fmtLen(m) {
+  const inch = m / .0254;
+  if (inch < 12) return (Math.round(inch * 2) / 2).toString().replace('.5', '½') + ' in';
+  let ft = Math.floor(inch / 12), r = Math.round(inch - ft * 12); if (r === 12) { ft++; r = 0; }
+  return ft + ' ft' + (r ? ' ' + r + ' in' : '');
+}
+function arSay(p, t, dur = 2) { const b = arBub[p.kind]; b.textContent = t; b.classList.add('on'); p.arBubT = dur; }
+
+/* entering and leaving */
+$('#arBtn').onclick = async () => {
+  if (!started || ar.on) return; initAudio();
+  let xrOk = false;
+  try { xrOk = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) {}
+  if (xrOk) return startXR();
+  startCamView();
+};
+function arEnterCommon(kind) {
+  ar.on = true; ar.kind = kind; ar.placed = false; ar.ruler = false; ar.mode = null;
+  $('#rulerBtn').classList.remove('on');
+  for (const p of pets) {
+    p._room = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, state: p.state };
+    if (p.holding) dropBall(p, false);
+    scene.remove(p.rig.root); arScene.add(p.rig.root);
+    p.rig.yawG.scale.setScalar(AR_H[p.kind] / p.sp.top);
+    p.ar = { st: 'idle', t: 0, target: null, stretch: 1, dir: new V3(0, 1, 0), spring: 0, springV: 0, anchor: null, normal: null, end: null, vy: 0 };
+    p.target = null; p.ballMode = false; p.perched = false; p.speed = 0; p.state = 'arIdle';
+    p.rig.root.visible = false;
+  }
+  stage.style.display = 'none'; arEl.classList.add('on');
+  $('#arMode').textContent = kind === 'xr' ? 'AR' : 'Camera view';
+  $('#arHeight').style.display = kind === 'cam' ? '' : 'none';
+  $('#arNote').style.display = kind === 'cam' ? '' : 'none';
+  viewEl.style.transform = 'translate(-50%,-50%)';
+}
+function arExit() {
+  if (!ar.on) return;
+  ar.on = false;
+  if (ar.session) { const s = ar.session; ar.session = null; s.end().catch(() => {}); }
+  if (ar.stream) { ar.stream.getTracks().forEach(t => t.stop()); ar.stream = null; }
+  if (ar.video) { ar.video.remove(); ar.video = null; }
+  renderer.setAnimationLoop(null); renderer.xr.enabled = false;
+  renderer.setClearColor(0x0b3550, 1);
+  tape.visible = tapeTip.visible = reticle.visible = false;
+  for (const p of pets) {
+    arScene.remove(p.rig.root); scene.add(p.rig.root); p.rig.root.visible = true;
+    const r = p.rig; r.yawG.scale.setScalar(p.sp.scale); r.yawG.quaternion.identity(); r.poseG.scale.set(1, 1, 1); r.poseG.quaternion.identity();
+    if (r.catTongue) r.catTongue.visible = false;
+    Object.assign(p, { x: p._room.x, y: p._room.y, z: p._room.z, yaw: p._room.yaw, speed: 0, vx: 0, vz: 0 });
+    setState(p, 'idle', 1); arBub[p.kind].classList.remove('on');
+  }
+  arEl.classList.remove('on'); stage.style.display = '';
+  layout(); updateOrientation(0, true); clock.getDelta();
+  requestAnimationFrame(tick);
+}
+$('#arExit').onclick = arExit;
+$('#rulerBtn').onclick = () => {
+  ar.ruler = !ar.ruler; $('#rulerBtn').classList.toggle('on', ar.ruler);
+  if (!ar.ruler) for (const p of pets) arReset(p, true);
+  arHint(ar.ruler ? 'Drag up from the pup’s head to measure. Hold the cat and drop her on a surface, then pull her tongue.' : 'Tap the floor to call them. Tap a pet to pet it.');
+};
+$('#arHeight').onclick = () => {
+  const i = (HEIGHTS.findIndex(h => h[1] === ar.camH) + 1) % HEIGHTS.length; ar.camH = HEIGHTS[i][1];
+  $('#arHeight').textContent = '📱 at ' + HEIGHTS[i][0].toLowerCase();
+};
+
+/* iPhone camera view */
+async function startCamView() {
+  if (!navigator.mediaDevices?.getUserMedia) { toast('AR needs the camera. Open the game on your Itemnaut site.', 4); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+  catch (e) { toast('The camera is blocked here. Open the game on your Itemnaut site and allow the camera.', 4.5); return; }
+  arEnterCommon('cam');
+  ar.stream = stream;
+  const v = document.createElement('video'); v.playsInline = true; v.muted = true; v.autoplay = true; v.srcObject = stream; v.className = 'arVideo';
+  document.body.prepend(v); ar.video = v; v.play().catch(() => {});
+  renderer.setClearColor(0x000000, 0);
+  const W = innerWidth, H = innerHeight;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H);
+  viewEl.style.width = W + 'px'; viewEl.style.height = H + 'px';
+  arCam.aspect = W / H; arCam.fov = W < H ? 64 : 50; arCam.updateProjectionMatrix();
+  camOrient(true);
+  // put them on the floor a step and a half in front of you
+  const f = new V3(0, 0, -1).applyQuaternion(ar.q); f.y = 0; if (f.lengthSq() < 1e-4) f.set(0, 0, -1); f.normalize();
+  const rgt = new V3(-f.z, 0, f.x);
+  arPlace(f.clone().multiplyScalar(1.7).addScaledVector(rgt, -.25), rgt, 0);
+  if (!sensorOn) arHint('Tilt sensors aren’t on, so the view can’t follow your phone here.');
+  ar.last = performance.now();
+  renderer.setAnimationLoop(arFrame);
+}
+const _ze = new V3(0, 0, 1), _e2 = new THREE.Euler(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5));
+let devA = 0, devB = 90, devG = 0;
+window.addEventListener('deviceorientation', e => { if (e.alpha != null) { devA = e.alpha; devB = e.beta; devG = e.gamma; } });
+function camOrient(snap) {
+  _e2.set(devB * DEG, devA * DEG, -devG * DEG, 'YXZ');
+  ar.qT.setFromEuler(_e2).multiply(_q1).multiply(_q0.setFromAxisAngle(_ze, -screenAngle() * DEG));
+  if (snap) ar.q.copy(ar.qT); else ar.q.slerp(ar.qT, .35);
+  arCam.quaternion.copy(ar.q); arCam.position.set(0, ar.camH, 0); arCam.updateMatrixWorld();
+}
+
+/* Android true AR (WebXR) */
+async function startXR() {
+  let session;
+  try {
+    session = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: { root: arEl } });
+  } catch (e) { toast('Couldn’t start AR here. Trying the camera view instead.', 3); return startCamView(); }
+  arEnterCommon('xr');
+  ar.session = session;
+  renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+  renderer.setClearColor(0x000000, 0);
+  await renderer.xr.setSession(session);
+  ar.ref = renderer.xr.getReferenceSpace();
+  const viewer = await session.requestReferenceSpace('viewer');
+  try { ar.viewerSrc = await session.requestHitTestSource({ space: viewer, entityTypes: ['plane', 'point'] }); } catch (e) { ar.viewerSrc = await session.requestHitTestSource({ space: viewer }); }
+  try { ar.touchSrc = await session.requestHitTestSourceForTransientInput({ profile: 'generic-touchscreen', entityTypes: ['plane', 'point'] }); }
+  catch (e) { try { ar.touchSrc = await session.requestHitTestSourceForTransientInput({ profile: 'generic-touchscreen' }); } catch (e2) {} }
+  session.addEventListener('end', () => { if (ar.on) { ar.session = null; arExit(); } });
+  arHint('Point at the floor and tap to bring them in.');
+  ar.last = performance.now();
+  renderer.setAnimationLoop(arFrame);
+}
+const _m4 = new THREE.Matrix4(), _p = new V3(), _n = new V3(), _qq = new THREE.Quaternion(), _sc = new V3();
+function poseToHit(pose) {
+  _m4.fromArray(pose.transform.matrix); _m4.decompose(_p, _qq, _sc);
+  const n = new V3(0, 1, 0).applyQuaternion(_qq);
+  return { point: _p.clone(), normal: n, wall: Math.abs(n.y) < .55 };
+}
+function arPlace(pos, right, floorY) {
+  ar.placed = true; ar.floorY = floorY; arShadow.position.y = floorY + .001;
+  const tc = activeCam();
+  for (const p of pets) {
+    const off = p.kind === 'dog' ? 0 : .7;
+    p.x = pos.x + right.x * off; p.z = pos.z + right.z * off; p.y = floorY;
+    p.yaw = Math.atan2(tc.position.x - p.x, tc.position.z - p.z);
+    p.rig.root.visible = true;
+  }
+  sBark(); setTimeout(() => sMeow('mrrp'), 300);
+  arSay(dog, 'WOOF! WHERE ARE WE?', 1.8); setTimeout(() => arSay(cat, 'mrrp.', 1.4), 500);
+  arHint('Tap the floor to call them. Tap 📏 to measure.');
+}
+function activeCam() {
+  if (ar.kind === 'xr' && renderer.xr.isPresenting) { const c = renderer.xr.getCamera(); return c.cameras && c.cameras.length ? c.cameras[0] : c; }
+  return arCam;
+}
+
+/* where the finger points: a surface hit (AR) or the floor / a stand-in wall (camera view) */
+const arRay = new THREE.Raycaster(), _nd = new THREE.Vector2();
+function rayAt(cx, cy) { _nd.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); arRay.setFromCamera(_nd, activeCam()); return arRay.ray; }
+function fingerPoint(cx, cy) {
+  if (ar.kind === 'xr' && ar.finger) return ar.finger;
+  const r = rayAt(cx, cy), fy = ar.floorY;
+  if (r.direction.y < -.02) {
+    const t = (fy - r.origin.y) / r.direction.y;
+    if (t > 0 && t < 9) return { point: r.origin.clone().addScaledVector(r.direction, t), normal: new V3(0, 1, 0), wall: false };
+  }
+  // no floor under the finger: use an upright "wall" 1.8 m away, facing you
+  const fwd = r.direction.clone(); fwd.y = 0; fwd.normalize();
+  const wallP = r.origin.clone().addScaledVector(fwd, 1.8);
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(fwd.clone().negate(), wallP);
+  const hit = new V3(); if (!r.intersectPlane(pl, hit)) return null;
+  return { point: hit, normal: fwd.clone().negate(), wall: true };
+}
+function petUnder(cx, cy) {
+  const r = rayAt(cx, cy); arRay.ray.copy(r);
+  let best = null, bd = 1e9, pt = null;
+  for (const p of pets) { if (!p.rig.root.visible) continue; const h = arRay.intersectObjects(p.rig.meshes, false)[0]; if (h && h.distance < bd) { bd = h.distance; best = p; pt = h.point; } }
+  return best ? { p: best, point: pt } : null;
+}
+function toScreen(v) { _v.copy(v).project(activeCam()); return { x: (_v.x + 1) / 2 * innerWidth, y: (1 - _v.y) / 2 * innerHeight, behind: _v.z > 1 }; }
+
+/* touch: tap floor = come, tap pet = pet / un-measure, drag dog head = stretch, hold cat = carry, drag tongue = tape */
+arTouch.addEventListener('pointerdown', e => {
+  if (!ar.on) return; initAudio();
+  ar.ptr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: 0, down: true };
+  ar.mode = null; ar.finger = null; ar.downT = performance.now();
+  if (!ar.placed) return;
+  const c = cat;
+  if (ar.ruler && c.ar.st === 'cling' && c.ar.end) { // grab the tongue tip
+    const s = toScreen(c.ar.end); if (Math.hypot(s.x - e.clientX, s.y - e.clientY) < 46) { ar.mode = 'tongue'; return; }
+  }
+  const hit = petUnder(e.clientX, e.clientY);
+  ar.downPet = hit ? hit.p : null;
+  if (ar.ruler && hit && hit.p === cat && c.ar.st !== 'cling') {
+    clearTimeout(ar.holdTimer);
+    ar.holdTimer = setTimeout(() => { if (ar.ptr?.down && ar.ptr.moved < 18) { ar.mode = 'carry'; c.ar.st = 'held'; sMeow('meow'); arSay(c, 'MRAOW?!', 1.2); } }, 300);
+  }
+});
+arTouch.addEventListener('pointermove', e => {
+  if (!ar.ptr?.down) return;
+  ar.ptr.x = e.clientX; ar.ptr.y = e.clientY; ar.ptr.moved = Math.hypot(e.clientX - ar.ptr.x0, e.clientY - ar.ptr.y0);
+  if (!ar.mode && ar.ruler && ar.downPet === dog && ar.ptr.moved > 12 && dog.ar.st !== 'walk') { ar.mode = 'stretch'; dog.ar.st = 'stretch'; dog.ar.spring = 0; }
+});
+const arUp = e => {
+  if (!ar.ptr?.down) return; ar.ptr.down = false; clearTimeout(ar.holdTimer);
+  const tap = ar.ptr.moved < 14 && performance.now() - ar.downT < 450;
+  if (!ar.placed) {
+    if (ar.kind === 'xr' && reticle.visible) { const pos = new V3().setFromMatrixPosition(reticle.matrix); const c = activeCam(); const f = new V3().subVectors(pos, c.position); f.y = 0; f.normalize(); arPlace(pos, new V3(-f.z, 0, f.x), pos.y); }
+    return;
+  }
+  const m = ar.mode; ar.mode = null;
+  if (m === 'stretch') { dog.ar.st = 'stretched'; const L = dog.ar.len || 0; arSay(dog, 'That’s ' + fmtLen(L) + '!', 4); sBark(1); return; }
+  if (m === 'carry') { const f = fingerPoint(ar.ptr.x, ar.ptr.y); catCling(f); return; }
+  if (m === 'tongue') { const L = cat.ar.len || 0; arSay(cat, fmtLen(L) + '. You’re welcome.', 4); sMeow('mrrp'); return; }
+  if (!tap) return;
+  const p = ar.downPet;
+  if (p) {
+    if (p === dog && dog.ar.st === 'stretched') return arBoing(dog, dog.ar.stretch);
+    if (p === cat && cat.ar.st === 'cling') return catDrop();
+    p.S.love = Math.min(100, p.S.love + 5); if (isDog(p)) { sBark(1); arSay(p, '💚 !!!', 1.2); } else { p.purrT = 2; arSay(p, 'prrr ♡', 1.2); }
+    return;
+  }
+  const f = fingerPoint(ar.ptr.x, ar.ptr.y); if (!f || f.wall) return;
+  const who = ar.ruler ? [dog] : pets;
+  for (const q of who) {
+    if (q.ar.st === 'stretched') arBoing(q, q.ar.stretch);
+    if (q.ar.st === 'cling') continue;
+    const side = who.length > 1 && q === cat ? .55 : 0;
+    q.ar.target = { x: f.point.x + side, z: f.point.z }; q.ar.st = 'walk';
+  }
+  sBark(1);
+};
+arTouch.addEventListener('pointerup', arUp); arTouch.addEventListener('pointercancel', arUp);
+arEl.querySelectorAll('button').forEach(b => b.addEventListener('beforexrselect', e => e.preventDefault()));
+
+/* measuring poses */
+function arReset(p, quiet) {
+  if (p.ar.st === 'stretched' || p.ar.st === 'stretch') arBoing(p, p.ar.stretch, quiet);
+  if (p.ar.st === 'cling' || p.ar.st === 'held') catDrop(quiet);
+}
+function arBoing(p, from, quiet) { // squash-and-stretch back to normal
+  p.ar.st = 'boing'; p.ar.t = 0; p.ar.spring = from - 1; p.ar.springV = 0; p.ar.dirFrom = p.ar.dir.clone();
+  if (!quiet) { sBoing(); arSay(p, 'BOING!', 1); }
+}
+function catCling(f) {
+  const c = cat;
+  if (!f) { catDrop(); return; }
+  c.ar.anchor = f.point.clone(); c.ar.normal = f.normal.clone().normalize(); c.ar.st = 'cling'; c.ar.end = null; c.ar.len = 0;
+  sNoise(1800, .12, .2); arSay(c, ['*splat*', 'I meant to do that.', 'mlem.'][(Math.random() * 3) | 0], 1.6);
+}
+function catDrop(quiet) {
+  const c = cat; if (c.ar.st !== 'cling' && c.ar.st !== 'held') return;
+  c.ar.st = 'fall'; c.ar.vy = 0; c.ar.end = null; tape.visible = tapeTip.visible = false;
+  if (c.rig.catTongue) c.rig.catTongue.visible = false;
+  const wp = c.rig.root.position.clone();
+  if (c.ar.normal && Math.abs(c.ar.normal.y) < .55) wp.addScaledVector(new V3(c.ar.normal.x, 0, c.ar.normal.z).normalize(), .25);
+  c.x = wp.x; c.z = wp.z; c.y = wp.y;
+  const cam = activeCam(); c.yaw = Math.atan2(cam.position.x - c.x, cam.position.z - c.z);
+  if (!quiet) { sMeow('meow'); arSay(c, 'mrrp!', 1); }
+}
+
+/* per-frame */
+const _up = new V3(0, 1, 0), _d = new V3(), _b = new V3(), _x = new V3(), _y = new V3(), _z = new V3(), _mb = new THREE.Matrix4();
+function arFrame(time, frame) {
+  if (!ar.on) return;
+  const now = performance.now(), dt = Math.min(.05, (now - ar.last) / 1000); ar.last = now;
+  const t = now / 1000;
+  if (ar.kind === 'cam') camOrient(false);
+  if (frame && ar.ref) {
+    if (!ar.placed && ar.viewerSrc) {
+      const hs = frame.getHitTestResults(ar.viewerSrc);
+      if (hs.length) { const pose = hs[0].getPose(ar.ref); reticle.visible = true; reticle.matrix.fromArray(pose.transform.matrix); } else reticle.visible = false;
+    } else reticle.visible = false;
+    ar.finger = null;
+    if (ar.touchSrc && ar.ptr?.down) {
+      const rs = frame.getHitTestResultsForTransientInput(ar.touchSrc);
+      if (rs.length && rs[0].results.length) ar.finger = poseToHit(rs[0].results[0].getPose(ar.ref));
+    }
+  }
+  const cam = activeCam();
+  if (ar.placed) {
+    if (ar.mode === 'stretch') stretchTo(ar.ptr.x, ar.ptr.y);
+    if (ar.mode === 'carry') { const f = fingerPoint(ar.ptr.x, ar.ptr.y); if (f) { const c = cat; c.x = f.point.x + f.normal.x * .2; c.z = f.point.z + f.normal.z * .2; c.y = f.point.y + Math.max(.12, f.normal.y * .2); c.yaw = Math.atan2(cam.position.x - c.x, cam.position.z - c.z); } }
+    if (ar.mode === 'tongue') { const f = tongueTarget(ar.ptr.x, ar.ptr.y); if (f) { cat.ar.end = f; cat.ar.len = f.distanceTo(cat.ar.anchor); arSay(cat, fmtLen(cat.ar.len), .4); if (Math.random() < .08) sTone('sine', 600 + cat.ar.len * 300, 500, .04, .05); } }
+    for (const p of pets) arStep(p, dt, t, cam);
+    // shadow light follows them
+    const mx = (dog.x + cat.x) / 2, mz = (dog.z + cat.z) / 2;
+    arSun.position.set(mx + 1.2, ar.floorY + 4, mz + 1.6); arSun.target.position.set(mx, ar.floorY, mz);
+  }
+  for (const p of pets) {
+    const b = arBub[p.kind];
+    if (p.arBubT > 0) {
+      p.arBubT -= dt;
+      const top = p.kind === 'dog' && p.ar.st.startsWith('stretch') && p.ar.tip ? p.ar.tip : p.kind === 'cat' && p.ar.st === 'cling' && p.ar.end ? p.ar.end : _b.set(p.x, p.y + AR_H[p.kind] * 1.05, p.z);
+      const s = toScreen(top);
+      b.style.left = clamp(s.x, 70, innerWidth - 70) + 'px'; b.style.top = clamp(s.y - 10, 90, innerHeight - 120) + 'px';
+      if (p.arBubT <= 0 || s.behind) b.classList.remove('on');
+    }
+  }
+  renderer.render(arScene, arCam);
+}
+function stretchTo(cx, cy) {
+  const d = dog, base = _b.set(d.x, d.y, d.z);
+  // measure in the upright plane through the pup that faces you; snap to a real surface nearby in AR
+  const cam = activeCam(), r = rayAt(cx, cy);
+  const toCam = new V3(cam.position.x - d.x, 0, cam.position.z - d.z).normalize();
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(toCam, base);
+  let tgt = new V3(); if (!r.intersectPlane(pl, tgt)) return;
+  if (ar.kind === 'xr' && ar.finger && ar.finger.point.distanceTo(tgt) < 1) tgt = ar.finger.point.clone();
+  _d.subVectors(tgt, base); let L = _d.length();
+  const H = AR_H.dog; L = clamp(L, H * .25, 8);
+  if (_d.y < -.05) _d.y = Math.abs(_d.y);   // no stretching into the floor
+  d.ar.dir.copy(_d.normalize()); d.ar.stretch = L / H; d.ar.len = L; d.ar.tip = base.clone().addScaledVector(d.ar.dir, L);
+  arSay(d, fmtLen(L), .5);
+  if (Math.random() < .1) sTone('sine', 300 + L * 220, 260, .05, .05);
+}
+function tongueTarget(cx, cy) {
+  const c = cat;
+  if (ar.kind === 'xr' && ar.finger) return ar.finger.point.clone();
+  const f = fingerPoint(cx, cy);
+  if (f && !f.wall) return f.point;
+  // otherwise along the surface she's stuck to
+  const r = rayAt(cx, cy), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(c.ar.normal, c.ar.anchor), h = new V3();
+  return r.intersectPlane(pl, h) ? h : f?.point;
+}
+function arStep(p, dt, t, cam) {
+  const A = p.ar, r = p.rig, H = AR_H[p.kind], s = H / p.sp.top;
+  A.t += dt;
+  Object.assign(p.PT, BASE_POSE); p.PT.tongue = isDog(p) ? 1 : 0;
+  let wag = isDog(p) ? .6 : .2;
+  p.look = cam.position; p.speed = 0;
+  if (A.st === 'walk' && A.target) {
+    const dx = A.target.x - p.x, dz = A.target.z - p.z, dd = Math.hypot(dx, dz);
+    if (dd < .05) { A.st = 'idle'; A.target = null; p.yaw = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); }
+    else {
+      const want = Math.atan2(dx, dz); p.yaw += clamp(angDiff(p.yaw, want), -dt * 6, dt * 6);
+      const sp = Math.min(isDog(p) ? .9 : .6, dd * 2);
+      p.x += Math.sin(p.yaw) * sp * dt; p.z += Math.cos(p.yaw) * sp * dt; p.speed = sp / s * p.sp.scale * .5; wag = 1;
+    }
+  } else if (A.st === 'idle') {
+    p.yaw += clamp(angDiff(p.yaw, Math.atan2(cam.position.x - p.x, cam.position.z - p.z)), -dt * 2, dt * 2);
+    p.PT.headTilt = Math.sin(t * .8 + (isDog(p) ? 0 : 2)) * .15;
+  } else if (A.st === 'held') { p.PT.eyes = 1.15; p.PT.tailUp = -1; wag = 0; }
+  else if (A.st === 'cling') { p.PT.eyes = 1.1; wag = 0; }
+  else if (A.st === 'fall') {
+    A.vy -= 9.8 * dt; p.y += A.vy * dt;
+    if (p.y <= ar.floorY) { p.y = ar.floorY; A.st = 'boing'; A.t = 0; A.spring = -.38; A.springV = 0; A.dir.set(0, 1, 0); A.dirFrom = A.dir.clone(); sPop(); }
+  }
+  const P = p.P; for (const k in p.PT) P[k] = damp(P[k], p.PT[k], 8, dt);
+  p.wag = damp(p.wag, wag, 3, dt); p.swish = damp(p.swish, .2, 3, dt);
+  if (p.purrT > 0) p.purrT -= dt;
+  p.state = A.st === 'walk' ? 'walk' : 'arIdle';
+  applyPose(p, dt, t);
+  // measuring overrides on top of the normal pose
+  r.poseG.scale.set(1, 1, 1); r.poseG.quaternion.identity(); r.yawG.quaternion.setFromAxisAngle(_up, p.yaw);
+  if (p.kind === 'dog' && (A.st === 'stretch' || A.st === 'stretched' || A.st === 'boing')) {
+    let k = A.stretch, dir = A.dir;
+    if (A.st === 'boing') {
+      A.springV += (-120 * A.spring - 9 * A.springV) * dt; A.spring += A.springV * dt; k = 1 + A.spring;
+      dir = _d.copy(A.dirFrom).lerp(_up, clamp(A.t * 5, 0, 1)).normalize();
+      if (A.t > 1.2) { A.st = 'idle'; k = 1; }
+    }
+    const local = _z.copy(dir).applyAxisAngle(_up, -p.yaw);
+    r.poseG.quaternion.setFromUnitVectors(_up, local);
+    const thin = 1 / Math.sqrt(Math.max(.3, k));
+    r.poseG.scale.set(clamp(thin, .45, 1.6), k, clamp(thin, .45, 1.6));
+  }
+  if (p.kind === 'cat') {
+    const tg = r.catTongue;
+    if (A.st === 'cling') {
+      const N = A.normal, upS = _y.copy(_up);
+      if (Math.abs(N.y) > .7) { upS.set(cam.position.x - A.anchor.x, 0, cam.position.z - A.anchor.z).negate(); if (upS.lengthSq() < 1e-6) upS.set(0, 0, -1); }
+      upS.addScaledVector(N, -upS.dot(N)).normalize();
+      _x.crossVectors(upS, N).normalize();
+      _mb.makeBasis(_x, upS, N); r.yawG.quaternion.setFromRotationMatrix(_mb);
+      r.root.position.copy(A.anchor).addScaledVector(N, .29 * s).addScaledVector(upS, -.455 * s);
+      for (const L of r.legs) { L.piv.rotation.x = 0; L.piv.rotation.z = L.side * (L.front ? 2.2 : .95); L.piv.scale.y = 1; }
+      r.tailG.rotation.z = Math.sin(t * 3) * .4; r.headG.rotation.set(-.1, 0, Math.sin(t * 1.4) * .08);
+      tg.visible = !A.end;
+      if (A.end) { // the tape: from her mouth to where you pulled it
+        tg.getWorldPosition(_b); _d.subVectors(A.end, _b); const L = _d.length();
+        tape.visible = tapeTip.visible = L > .02;
+        tape.position.copy(_b).addScaledVector(_d, .5); tape.quaternion.setFromUnitVectors(_up, _d.normalize());
+        tape.scale.set(.012, L, .012); tongueTex.repeat.set(1, L / .0254);
+        tapeTip.position.copy(A.end); tapeTip.scale.set(.02, .02, .02);
+      } else tape.visible = tapeTip.visible = false;
+    } else { tg.visible = false; tape.visible = tapeTip.visible = false; }
+    if (A.st === 'held') { for (const L of r.legs) { L.piv.rotation.x = Math.sin(t * 9 + L.lx * 20) * .25; } r.tailG.rotation.z = Math.sin(t * 6) * .6; }
+    if (A.st === 'fall') { r.yawG.quaternion.setFromAxisAngle(_up, p.yaw); }
+    if (A.st === 'boing') {
+      A.springV += (-140 * A.spring - 10 * A.springV) * dt; A.spring += A.springV * dt; const k = 1 + A.spring;
+      const thin = 1 / Math.sqrt(Math.max(.3, k)); r.poseG.scale.set(thin, k, thin);
+      if (A.t > 1.1) A.st = 'idle';
+    }
+  }
+}
+
+window.__ar = { ar, catCling, catDrop, arBoing, fingerPoint, arExit, fmtLen };
 /* ---------- start ---------- */
 layout(); updateOrientation(0, true); camZ = clamp(dog.z * .55 + cat.z * .45, -3, 3); updateCamera(); updateBars();
 for (const p of pets) applyPose(p, 0, 0);
