@@ -52,7 +52,7 @@ body.ed #demoCard{display:none!important}
 #heads::-webkit-scrollbar{display:none}
 .hb{flex:none;width:70px;display:grid;justify-items:center;gap:4px;scroll-snap-align:center;font-size:12px;font-weight:700;color:var(--dim)}
 .hb .f{width:58px;height:58px;border-radius:20px;background:#0f2f31;border:2px solid var(--line);display:grid;place-items:center;overflow:hidden;position:relative;transition:transform .15s}
-.hb .f img{width:100%;height:100%;object-fit:cover}
+.hb .f img{width:100%;height:100%;object-fit:contain}
 .hb .f b{font:800 22px Unbounded}
 .hb.cur{color:var(--ink)}.hb.cur .f{border-color:var(--coral);transform:scale(1.08);box-shadow:0 0 0 3px #ff6a4d44}
 .hb .a{position:absolute;right:3px;top:3px;font:800 9px/1 Manrope;background:var(--mint);color:#06201c;border-radius:6px;padding:2px 4px}
@@ -61,6 +61,7 @@ body.ed #demoCard{display:none!important}
 .dock .l{display:flex;gap:10px;align-items:center}.dock .r{display:flex;gap:10px;justify-content:flex-end;align-items:center}
 #gal{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:#0f2f31 center/cover;overflow:hidden}
 #gal img{width:100%;height:100%;object-fit:cover;display:block}
+#bFit.on{background:var(--coral);border-color:var(--coral);color:#fff}
 .modes{display:flex;justify-content:center;gap:4px;margin:0 0 8px}
 .modes button{padding:6px 14px;border-radius:99px;font-weight:800;font-size:13px;color:var(--dim);min-height:32px}
 .modes button.on{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
@@ -129,6 +130,22 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-rad
 #viewer .strip button{flex:none;width:56px;height:56px;border-radius:12px;overflow:hidden;border:2px solid var(--line)}
 #viewer .strip button.on{border-color:var(--coral)}
 #viewer .strip img{width:100%;height:100%;object-fit:cover}
+#adj{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + var(--safeT));z-index:6;width:min(460px,calc(100vw - 20px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;display:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.adj #adj{display:block}body.adj #autoChip,body.adj #demoCard{display:none!important}
+#adj .r1{display:flex;gap:8px;align-items:center}#adj .r1 select{flex:1;min-height:40px}
+#adj .chips{margin:8px 0 4px;gap:5px}#adj .chip{flex:none;min-height:36px}
+#adjVals{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px;font-weight:700}
+#adj #adjUndo,#adj #adjReset{background:transparent;padding:6px 8px;display:grid;place-items:center}#adj .chip{padding:6px 9px}
+#imp{display:none;align-items:start;overflow-y:auto}
+.impc{max-width:520px;width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px;margin:auto 0}
+.impc h2{font:800 22px/1.15 Unbounded,sans-serif;margin:0 0 10px}
+.seg{display:flex;background:#0b2224;border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin:6px 0 10px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:800;font-size:14px;color:var(--dim)}
+.seg button.on{background:var(--mint);color:#06201c}
+.irow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px;margin:8px 0;background:#0e2b2d}
+.irow .th{width:56px;height:56px;border-radius:10px;background:#0b2224 center/contain no-repeat;display:grid;place-items:center;font:800 14px Unbounded;color:var(--mint);background-image:linear-gradient(45deg,#123 25%,transparent 25%,transparent 75%,#123 75%),linear-gradient(45deg,#123 25%,#0b2224 25%,#0b2224 75%,#123 75%);background-size:12px 12px;background-position:0 0,6px 6px}
+.irow .th img{width:100%;height:100%;object-fit:contain}
+.irow .fl{display:grid;gap:6px}.irow input,.irow select{min-height:36px;padding:6px 8px}
 #toast{position:absolute;left:50%;bottom:calc(190px + var(--safeB));transform:translateX(-50%);z-index:30;background:#eafff7;color:#06201c;font-weight:800;padding:10px 14px;border-radius:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.show{opacity:1}
 .hide{display:none!important}
@@ -148,6 +165,11 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-rad
 
   <button id="autoChip" aria-pressed="true"><span class="sw"></span><span>Auto switch</span></button>
   <div id="rec">● 0:00</div>
+  <div id="adj" aria-label="Adjust fit">
+    <div class="r1"><select id="adjT" aria-label="What to adjust"></select><button class="btn sm" id="adjGhost" aria-pressed="false">See-through</button><button class="btn sm pri" id="adjDone">Done</button></div>
+    <div class="chips" id="adjTools"><button class="chip on" data-t="move">Move</button><button class="chip" data-t="size">Size</button><button class="chip" data-t="stretch">Stretch</button><button class="chip" data-t="depth">Depth</button><button class="chip" data-t="tilt">Tilt</button><button class="chip" id="adjUndo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button class="chip" id="adjReset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+    <div id="adjVals"></div>
+  </div>
   <div id="count"></div>
   <div id="flash"></div>
 
@@ -159,7 +181,7 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-rad
     <nav id="heads" aria-label="Heads"></nav>
     <div class="modes"><button id="mPhoto" class="on">Photo</button><button id="mVid">Video</button></div>
     <div class="dock">
-      <div class="l"><button id="gal" aria-label="Gallery"></button></div>
+      <div class="l"><button id="gal" aria-label="Gallery"></button><button class="ib" id="bFit" title="Adjust and stretch the mask" aria-label="Adjust and stretch the mask" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path d="M9 12h6M12 9v6"/></svg></button></div>
       <button id="shut" aria-label="Take photo"><i></i></button>
       <div class="r"><button class="ib" id="bTimer" title="Timer" aria-label="Timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></button><button class="ib" id="bEdit" title="Edit masks" aria-label="Edit masks"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button></div>
     </div>
@@ -187,8 +209,18 @@ input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-rad
     <div class="row"><button class="btn pri" id="vSave">Save</button><button class="btn" id="vShare">Share</button><button class="btn warn" id="vDel">Delete</button><span style="flex:1"></span><button class="btn" id="vClose">Close</button></div>
   </div></div>
 
+  <div class="overlay" id="imp"><div class="impc">
+    <h2>Import overlays</h2>
+    <p class="note" style="margin-top:0">3D meshes (.glb, .gltf, .obj) or 2D drawings (.png, .jpg, .webp, .svg). Pick what each file is for: one overlay for every head, or one face per expression.</p>
+    <div class="seg" id="impDest"><button data-d="new">New mask</button><button data-d="this">Add to this mask</button></div>
+    <label class="f" id="impNameL">Mask name<input type="text" id="impName" maxlength="30"></label>
+    <div id="impRows"></div>
+    <label class="toggle"><input type="checkbox" id="impCurve" checked> Wrap 2D drawings around the head (off: flat card)</label>
+    <div class="row"><button class="btn" id="impMore">Add more files</button><span style="flex:1"></span><button class="btn" id="impCancel">Cancel</button><button class="btn pri" id="impGo">Add</button></div>
+  </div></div>
+
   <div id="toast"></div>
-  <input type="file" id="fGlb" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
+  <input type="file" id="fImp" accept=".glb,.gltf,.obj,.png,.jpg,.jpeg,.webp,.gif,.svg,image/*,model/gltf-binary" multiple hidden>
   <input type="file" id="fVid" accept="video/*" hidden>
 </div>
 
@@ -299,7 +331,7 @@ function makeScreen(kind,ink,bg){
  return{tex,draw,st}}
 const iconCache={};
 function headIcon(m,h){
- const kind=m.body==='astro'?'astro':m.body==='box'?'box':m.body==='fox'?'fox':null;if(!kind)return null;
+ const kind=m.body==='astro'?'astro':m.body==='box'?'box':m.body==='fox'?'fox':null;if(!kind){const t=(h.parts||[]).find(p=>p.thumb)||m.parts.find(p=>p.thumb);return t?t.thumb:null}
  const key=m.id+JSON.stringify(h.expr)+m.screen+m.color;if(iconCache[key])return iconCache[key];
  const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
  x.fillStyle=kind==='fox'?m.color:kind==='box'?'#1a1f24':'#0d1416';x.fillRect(0,0,96,96);
@@ -382,15 +414,37 @@ function buildBody(m){
  return out}
 
 /* parts */
-let GLTFLoader=null,DRACO=null;
-async function loadGLB(assetId){
- if(memAssets[assetId])return memAssets[assetId];
- const rec=memRaw[assetId]||await idb.get(assetId).catch(()=>null);if(!rec)throw new Error('missing asset');
- if(!GLTFLoader){const m=await import('three/addons/loaders/GLTFLoader.js');GLTFLoader=new m.GLTFLoader();try{const d=await import('three/addons/loaders/DRACOLoader.js');DRACO=new d.DRACOLoader();DRACO.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');GLTFLoader.setDRACOLoader(DRACO)}catch(e){}}
- const gltf=await new Promise((ok,no)=>GLTFLoader.parse(rec.buf,'',ok,no));
- const sc=gltf.scene,box=new THREE.Box3().setFromObject(sc),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=24/Math.max(sz.x,sz.y,sz.z,1e-6);
+let GLTFLoader=null,DRACO=null,OBJL=null;
+const IMG_RE=/\.(png|jpe?g|webp|gif|svg|avif|bmp)$/i;
+const assetType=n=>IMG_RE.test(n)?'img':/\.obj$/i.test(n)?'obj':'glb';
+async function loadAsset(id,key){
+ const ck=id+(key?':'+key:'');if(memAssets[ck])return memAssets[ck];
+ const rec=memRaw[id]||await idb.get(id).catch(()=>null);if(!rec)throw new Error('missing asset');
+ const type=rec.type||'glb';
+ if(type==='img')return memAssets[ck]=await loadImg(rec,key);
+ let sc;
+ if(type==='obj'){if(!OBJL){const m=await import('three/addons/loaders/OBJLoader.js');OBJL=new m.OBJLoader()}
+  sc=OBJL.parse(new TextDecoder().decode(rec.buf));sc.traverse(n=>{if(n.isMesh){if(!n.geometry.attributes.normal)n.geometry.computeVertexNormals();n.material=std(0xe9e4dc,{roughness:.6})}})}
+ else{if(!GLTFLoader){const m=await import('three/addons/loaders/GLTFLoader.js');GLTFLoader=new m.GLTFLoader();try{const d=await import('three/addons/loaders/DRACOLoader.js');DRACO=new d.DRACOLoader();DRACO.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');GLTFLoader.setDRACOLoader(DRACO)}catch(e){}}
+  sc=(await new Promise((ok,no)=>GLTFLoader.parse(rec.buf,'',ok,no))).scene}
+ const box=new THREE.Box3().setFromObject(sc),sz=box.getSize(new THREE.Vector3()),ct=box.getCenter(new THREE.Vector3()),k=24/Math.max(sz.x,sz.y,sz.z,1e-6);
  const norm=new THREE.Group();sc.position.sub(ct);norm.add(sc);norm.scale.setScalar(k);
- return memAssets[assetId]=norm}
+ return memAssets[ck]={kind:'model',obj:norm}}
+async function imgCanvas(rec,max=1536){
+ const url=URL.createObjectURL(new Blob([rec.buf],{type:rec.mime||'image/png'}));const img=new Image();img.src=url;
+ try{await img.decode()}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ let w=img.naturalWidth||1024,h=img.naturalHeight||1024;const k=Math.min(max/Math.max(w,h),/svg/.test(rec.mime||'')?4:1);w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);return c}
+// knock out a paper-white background: auto = only when the drawing has no transparency and its corners are near white
+function keyWhite(c,mode){const x=c.getContext('2d',{willReadFrequently:true}),im=x.getImageData(0,0,c.width,c.height),d=im.data,W=c.width,H=c.height;
+ if(mode==='off')return false;
+ if(mode!=='on'){for(let i=3;i<d.length;i+=4*97)if(d[i]<250)return false;
+  for(const[px,py]of[[1,1],[W-2,1],[1,H-2],[W-2,H-2]]){const o=(py*W+px)*4;if(d[o]+d[o+1]+d[o+2]<3*215)return false}}
+ for(let i=0;i<d.length;i+=4){const m=Math.min(d[i],d[i+1],d[i+2]),l=(d[i]+d[i+1]+d[i+2])/3;if(l>200&&m>185){const a=clamp((255-l)/55);d[i+3]=Math.round(d[i+3]*a)}}
+ x.putImageData(im,0,0);return true}
+async function loadImg(rec,key){const c=await imgCanvas(rec);keyWhite(c,key||'auto');
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;return{kind:'img',tex,aspect:c.width/c.height}}
+async function thumbOf(rec){try{const c=await imgCanvas(rec,96);keyWhite(c,'auto');return c.toDataURL('image/png')}catch(e){return null}}
 function buildPartObj(pt){
  const g=new THREE.Group(),c=new THREE.Color(pt.color||'#ffffff'),m=std(c);
  const add=(geo,mat=m,pos=[0,0,0],rot=[0,0,0],sc=[1,1,1])=>{const o=new THREE.Mesh(geo,mat);o.position.set(...pos);o.rotation.set(...rot);o.scale.set(...sc);g.add(o);return o};
@@ -407,28 +461,35 @@ function buildPartObj(pt){
   case'shades':{const lens=std(c,{roughness:.08,metalness:.3}),fr=std(0x0a0a0c);for(const s of[-1,1]){add(new THREE.CylinderGeometry(2.4,2.4,.5,28),lens,[s*3.4,0,0],[Math.PI/2,0,0],[1.15,1,.85]);add(new THREE.BoxGeometry(.5,.6,10),fr,[s*7.3,.4,-5],[0,s*.07,0])}add(new THREE.BoxGeometry(2,.5,.5),fr,[0,.6,.1]);break}
   case'mustache':for(const s of[-1,1])add(bentCone(1.2,5.5,-1.8),m,[s*2.6,0,0],[0,0,s*Math.PI/2.1],[1,1,.7]);add(new THREE.SphereGeometry(1.1,12,8),m,[0,.1,0],[0,0,0],[1.3,.9,.8]);break;
   case'bow':for(const s of[-1,1])add(new THREE.ConeGeometry(2.4,4.5,12),m,[s*2.1,0,0],[0,0,s*Math.PI/2],[1,1,.55]);add(new THREE.SphereGeometry(1.2,12,8),m);break;
-  case'glb':{const ph=add(new THREE.BoxGeometry(4,4,4),new THREE.MeshBasicMaterial({color:0x7fe8c8,wireframe:true}));
-   loadGLB(pt.asset).then(src=>{g.remove(ph);const o=src.clone(true);g.add(o);const ms=[];o.traverse(n=>{if(n.isMesh&&n.morphTargetDictionary)ms.push(n)});g.userData.morph=pt.morph===false?[]:ms}).catch(e=>{toast('Could not load '+(pt.name||'model'))});break}
+  case'glb':case'model':{const ph=add(new THREE.BoxGeometry(4,4,4),new THREE.MeshBasicMaterial({color:0x7fe8c8,wireframe:true}));
+   loadAsset(pt.asset).then(a=>{g.remove(ph);const o=a.obj.clone(true);g.add(o);const ms=[];o.traverse(n=>{if(n.isMesh&&n.morphTargetDictionary)ms.push(n)});g.userData.morph=pt.morph===false?[]:ms;if(ghost)ghostify(g,true)}).catch(e=>{console.warn(e);toast('Could not load '+(pt.name||'model'))});break}
+  case'img':{const ph=add(new THREE.BoxGeometry(4,4,.5),new THREE.MeshBasicMaterial({color:0x7fe8c8,wireframe:true}),[0,0,12]);
+   loadAsset(pt.asset,pt.key||'auto').then(a=>{g.remove(ph);const Hh=24,Ww=Hh*a.aspect;let geo;
+    if(pt.shape==='flat'){geo=new THREE.PlaneGeometry(Ww,Hh);geo.translate(0,0,12.5)}else{const R=12.5,len=Math.min(Ww/R,Math.PI*1.75);geo=new THREE.CylinderGeometry(R,R,Hh,64,1,true,-len/2,len)}
+    const me=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:a.tex,transparent:true,alphaTest:.03,side:THREE.DoubleSide}));me.renderOrder=3;g.add(me);if(ghost)ghostify(g,true)}).catch(e=>{console.warn(e);toast('Could not load '+(pt.name||'drawing'))});break}
  }
  return g}
-function placePart(o,pt){o.position.set(...pt.p);o.rotation.set(...(pt.r||[0,0,0]).map(v=>v*D2R));o.scale.setScalar(pt.s||1);o.userData.base=pt.p}
+function placePart(o,pt){o.position.set(...pt.p);o.rotation.set(...(pt.r||[0,0,0]).map(v=>v*D2R));const st=pt.st||[1,1,1],k=pt.s||1;o.scale.set(k*st[0],k*st[1],k*st[2]);o.userData.base=pt.p}
 
 /* mask instance */
 let MI=null;// {root, body, shared, heads:{id:group}, objs:{partId:obj}}
 let curHead=null, trans=0;
+let ghost=false;
+function ghostify(o,on){o.traverse(n=>{if(!n.material||n.material===occMat)return;for(const m of[].concat(n.material)){if(m.userData.g0===undefined)m.userData.g0=[m.transparent,m.opacity,m.depthWrite];
+ if(on){m.transparent=true;m.opacity=Math.min(m.userData.g0[1],.45);m.depthWrite=false}else{[m.transparent,m.opacity,m.depthWrite]=m.userData.g0}m.needsUpdate=true}})}
 function rebuild(){
  if(MI){anchor.remove(MI.root);MI.root.traverse(n=>{if(n.geometry)n.geometry.dispose()})}
- const m=mask(),root=new THREE.Group(),body=buildBody(m);root.add(body.group);const objs={},heads={};
- const shared=new THREE.Group();root.add(shared);
+ const m=mask(),root=new THREE.Group(),inner=new THREE.Group(),body=buildBody(m);root.add(inner);inner.add(body.group);const objs={},heads={};
+ const shared=new THREE.Group();inner.add(shared);
  for(const pt of m.parts){const o=buildPartObj(pt);placePart(o,pt);shared.add(o);objs[pt.id]=o}
- for(const h of m.heads){const hg=new THREE.Group();for(const pt of h.parts){const o=buildPartObj(pt);placePart(o,pt);hg.add(o);objs[pt.id]=o}root.add(hg);heads[h.id]=hg;hg.visible=false}
- MI={root,body,shared,heads,objs};anchor.add(root);fitMask();occ.visible=occNeck.visible=m.occlude;
+ for(const h of m.heads){const hg=new THREE.Group();for(const pt of h.parts){const o=buildPartObj(pt);placePart(o,pt);hg.add(o);objs[pt.id]=o}inner.add(hg);heads[h.id]=hg;hg.visible=false}
+ MI={root,inner,body,shared,heads,objs};anchor.add(root);fitMask();occ.visible=occNeck.visible=m.occlude;
  if(!m.heads.find(h=>h.id===curHead))curHead=m.def;setHead(curHead,true)}
-function fitMask(){const f=mask().fit;MI.root.position.set(f.x,f.y,f.z);MI.root.scale.setScalar(f.s);
- // scale about head centre
- MI.root.position.x+=HC[0]*(1-f.s);MI.root.position.y+=HC[1]*(1-f.s);MI.root.position.z+=HC[2]*(1-f.s)}
+function fitMask(){const f=mask().fit;// pivot at the head centre: move, tilt, size and stretch about it
+ MI.root.position.set(HC[0]+f.x,HC[1]+f.y,HC[2]+f.z);MI.root.rotation.set((f.rx||0)*D2R,0,(f.rz||0)*D2R);
+ MI.root.scale.set(f.s*(f.sx??1),f.s*(f.sy??1),f.s*(f.sz??1));MI.inner.position.set(-HC[0],-HC[1],-HC[2]);if(ghost)ghostify(MI.root,true)}
 function setHead(id,silent){const m=mask(),h=m.heads.find(x=>x.id===id)||m.heads[0];if(!h)return;const changed=curHead!==h.id;curHead=h.id;
- for(const k in MI.heads)MI.heads[k].visible=k===h.id;if(changed&&!silent)trans=1;renderStrip()}
+ for(const k in MI.heads)MI.heads[k].visible=k===h.id;if(changed&&!silent)trans=1;renderStrip();if(changed&&adjOn)adjRender()}
 const headObj=()=>mask().heads.find(h=>h.id===curHead)||mask().heads[0];
 
 /* ---------- tracking ---------- */
@@ -496,7 +557,7 @@ function demoTick(now){
  feedBS(bs,now);
  const [eL,eR]=demo.userData.eyes;eR.scale.y=1.2*Math.max(.08,1-DEMO.blinkL);eL.scale.y=1.2*Math.max(.08,1-DEMO.blinkR);
  const mo=demo.userData.mouth;mo.scale.set(2.4+DEMO.smile*1.1-DEMO.pucker*1.3,.4+DEMO.jaw*2.2,.6)}
-{let drag=null;stage.addEventListener('pointerdown',e=>{if(mode!=='demo')return;drag={x:e.clientX,y:e.clientY,a:DEMO.dyaw,b:DEMO.dpitch};stage.setPointerCapture(e.pointerId)});
+{let drag=null;stage.addEventListener('pointerdown',e=>{if(mode!=='demo'||adjOn)return;drag={x:e.clientX,y:e.clientY,a:DEMO.dyaw,b:DEMO.dpitch};stage.setPointerCapture(e.pointerId)});
  stage.addEventListener('pointermove',e=>{if(!drag)return;DEMO.dyaw=clamp(drag.a+(e.clientX-drag.x)/250,-.9,.9);DEMO.dpitch=clamp(drag.b+(e.clientY-drag.y)/300,-.5,.5)});
  const end=()=>{drag=null};stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end)}
 
@@ -634,7 +695,7 @@ function syncAuto(){$('#autoChip').classList.toggle('on',S.auto);$('#autoChip').
 $('#autoChip').onclick=()=>{S.auto=!S.auto;save();syncAuto();if(!S.auto)return;for(const k in RS)delete RS[k]};
 addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;const m=mask();
  if(/^[1-9]$/.test(e.key)){const h=m.heads[+e.key-1];if(h){S.auto=false;syncAuto();setHead(h.id)}}
- else if(e.key===' '){e.preventDefault();$('#shut').click()}else if(e.key==='a'){$('#autoChip').click()}});
+ else if(e.key===' '){e.preventDefault();$('#shut').click()}else if(e.key==='a'){$('#autoChip').click()}else if(e.key==='f'){$('#bFit').click()}});
 
 /* ---------- editor ---------- */
 let sheetOpen=false,curTab='masks',selPart=null,openHead=null;
@@ -650,14 +711,14 @@ function changed(full){save();if(full)rebuild();renderStrip()}
 
 function rMasks(){const m=mask();
  sb.innerHTML=`<h3>Your masks</h3><div class="grid">${S.masks.map(x=>{const ic=headIcon(x,x.heads[0]||{expr:ex('dot','none')});return`<button class="card ${x.id===m.id?'on':''}" data-m="${x.id}">${ic?`<img alt="" src="${ic}">`:`<span class="ph">${esc(x.name[0]||'?')}</span>`}${esc(x.name)}</button>`}).join('')}</div>
- <div class="row"><button class="btn pri" id="mNew">New blank mask</button><button class="btn" id="mDup">Duplicate</button></div>
+ <div class="row"><button class="btn pri" id="mNew">New blank mask</button><button class="btn" id="mDup">Duplicate</button><button class="btn" id="mImp">New mask from files</button></div>
  <h3>This mask</h3><label class="f">Name<input type="text" id="mName" value="${esc(m.name)}" maxlength="30"></label>
  <label class="f">Body<select id="mBody">${opts(['','astro','fox','box'],m.body||'',['None (parts only)','Astronaut helmet','Fox head','Boxbot'])}</select></label>
  ${m.body?`<div class="row"><label class="f" style="margin:0">Body colour <input type="color" id="mCol" value="${m.color}"></label><label class="f" style="margin:0">${m.body==='fox'?'Eye colour':'Screen colour'} <input type="color" id="mScr" value="${m.screen}"></label></div>`:''}
  <label class="f">Switch animation<select id="mTr">${opts(['cut','pop','spin'],m.transition,['Cut','Pop','Spin'])}</select></label>
  <div class="row"><button class="btn warn" id="mDel">Delete mask</button>${['astro','fox','bot','blank'].includes(m.id)?'<button class="btn" id="mReset">Reset to original</button>':''}</div>`;
  sb.onclick=e=>{const c=e.target.closest('[data-m]');if(c){S.cur=c.dataset.m;curHead=null;for(const k in RS)delete RS[k];changed(true);rMasks();return}
-  const id=e.target.id;
+  const id=e.target.id;if(id==='mImp'){pickImport('masks');return}
   if(id==='mNew'){const n={id:uid(),name:'My mask',body:null,color:'#ffffff',screen:'#7fe8c8',fit:{x:0,y:0,z:0,s:1},occlude:true,transition:'pop',release:250,parts:[],heads:[H('Rest',ex('dot','smile'))]};n.def=n.heads[0].id;S.masks.push(n);S.cur=n.id;curHead=null;changed(true);rMasks();toast('Add parts or import a .glb in Parts')}
   if(id==='mDup'){const n=JSON.parse(JSON.stringify(m));n.id=uid();n.name=m.name+' copy';const map={};n.heads.forEach(h=>{const o=h.id;h.id=uid();map[o]=h.id;h.parts.forEach(p=>p.id=uid())});n.parts.forEach(p=>p.id=uid());n.def=map[m.def]||n.heads[0].id;S.masks.push(n);S.cur=n.id;curHead=null;changed(true);rMasks()}
   if(id==='mDel'){if(S.masks.length<2){toast('Keep at least one mask');return}if(e.target.dataset.sure){S.masks=S.masks.filter(x=>x!==m);S.cur=S.masks[0].id;curHead=null;changed(true);rMasks()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}}
@@ -677,9 +738,9 @@ function rHeads(){const m=mask();
    ${isDef?'<p class="note">This is the resting head. It shows whenever no trigger is active.</p>':`<label class="toggle"><input type="checkbox" data-a="ron" ${h.rule.on?'checked':''}> Switch to this head automatically</label>
    ${h.rule.on?h.rule.conds.map((c,ci)=>condHTML(h,ci,c)).join('')+`<div class="row">${h.rule.conds.length<3?'<button class="btn sm" data-a="addc">Add condition (and)</button>':''}</div>${sl('hold','Hold for',h.rule.hold,0,1500,10,x=>x+' ms')}`:''}`}
    <div class="row">${isDef?'':'<button class="btn sm" data-a="def">Make default</button>'}<button class="btn sm" data-a="up" ${i?'':'disabled'}>Move up</button><button class="btn sm" data-a="down" ${i<m.heads.length-1?'':'disabled'}>Move down</button><button class="btn sm" data-a="parts">Parts (${h.parts.length})</button><button class="btn sm warn" data-a="del">Delete</button></div></div>`:''}</div>`}).join('')}
- <div class="row"><button class="btn pri" id="hAdd">Add a head</button></div>
+ <div class="row"><button class="btn pri" id="hAdd">Add a head</button><button class="btn" id="hImp">Import a face per expression</button></div>
  ${sl('release','Return after',m.release,0,1500,10,x=>x+' ms')}`;
- sb.onclick=e=>{if(e.target.id==='hAdd'){const src=headObj(),n=JSON.parse(JSON.stringify(src));n.id=uid();n.name='Head '+(m.heads.length+1);n.parts.forEach(p=>p.id=uid());n.rule={on:true,conds:[{sig:'browsUp',op:'>',th:.5}],hold:120};m.heads.push(n);openHead=n.id;changed(true);setHead(n.id);rHeads();return}
+ sb.onclick=e=>{if(e.target.id==='hImp'){pickImport('heads');return}if(e.target.id==='hAdd'){const src=headObj(),n=JSON.parse(JSON.stringify(src));n.id=uid();n.name='Head '+(m.heads.length+1);n.parts.forEach(p=>p.id=uid());n.rule={on:true,conds:[{sig:'browsUp',op:'>',th:.5}],hold:120};m.heads.push(n);openHead=n.id;changed(true);setHead(n.id);rHeads();return}
   const it=e.target.closest('[data-h]'),a=e.target.closest('[data-a],[data-c]');if(!it||!a)return;const h=m.heads.find(x=>x.id===it.dataset.h),i=m.heads.indexOf(h),act=a.dataset.a||a.dataset.c;
   if(act==='open'){openHead=openHead===h.id?null:h.id;if(openHead&&!S.auto)setHead(h.id);rHeads()}
   else if(act==='def'){m.def=h.id;changed();rHeads()}
@@ -709,38 +770,34 @@ function rParts(){const m=mask();if(partsFor!=='shared'&&!m.heads.find(h=>h.id==
  const list=partsFor==='shared'?m.parts:m.heads.find(h=>h.id===partsFor).parts;const sp=list.find(p=>p.id===selPart);
  sb.innerHTML=`<label class="f">Parts on<select id="pFor"><option value="shared">Every head</option>${m.heads.map(h=>`<option value="${h.id}" ${h.id===partsFor?'selected':''}>Only “${esc(h.name)}”</option>`).join('')}</select></label>
  <p class="note">${partsFor==='shared'?'These parts show on every head of this mask.':'These parts only show while this head is on. Use this to give each expression its own sculpt: import a different .glb per head.'}</p>
- ${list.map(p=>`<div class="item ${p.id===selPart?'sel':''}" data-p="${p.id}"><button class="hd" data-a="sel"><span class="ph" style="color:${esc(p.color||'#fff')}">${esc((p.name||PARTS[p.kind]||'?')[0])}</span><span class="t">${esc(p.name||PARTS[p.kind]||p.kind)}<small>${p.kind==='glb'?'Imported model':'Built-in'}</small></span></button>
-  ${p.id===selPart?`<div class="bd">${sl('px','Left/right',p.p[0],-25,25,.1)}${sl('py','Up/down',p.p[1],-25,30,.1)}${sl('pz','Back/front',p.p[2],-25,25,.1)}${sl('rx','Tilt',p.r[0],-180,180,1,x=>x+'°')}${sl('ry','Turn',p.r[1],-180,180,1,x=>x+'°')}${sl('rz','Roll',p.r[2],-180,180,1,x=>x+'°')}${sl('s','Scale',p.s,.1,4,.01,x=>(+x).toFixed(2))}
-   ${p.kind!=='glb'?`<label class="f" style="display:flex;align-items:center;gap:10px">Colour <input type="color" data-a="col" value="${esc(p.color)}"></label>`:`<label class="toggle"><input type="checkbox" data-a="morph" ${p.morph!==false?'checked':''}> Animate shape keys named like ARKit blendshapes (jawOpen, eyeBlinkLeft…)</label>`}
-   <div class="row"><button class="btn sm" data-a="mirror">Mirror left/right</button><button class="btn sm" data-a="dup">Duplicate</button>${m.heads.length>1?`<button class="btn sm" data-a="move">${partsFor==='shared'?'Only on current head':'Show on every head'}</button>`:''}<button class="btn sm warn" data-a="del">Remove</button></div></div>`:''}</div>`).join('')||'<p class="note">No parts yet.</p>'}
+ ${list.map(p=>`<div class="item ${p.id===selPart?'sel':''}" data-p="${p.id}"><button class="hd" data-a="sel">${p.thumb?`<img alt="" src="${esc(p.thumb)}">`:`<span class="ph" style="color:${esc(p.color||'#fff')}">${esc((p.name||PARTS[p.kind]||'?')[0])}</span>`}<span class="t">${esc(p.name||PARTS[p.kind]||p.kind)}<small>${p.kind==='img'?'2D drawing':p.kind==='glb'||p.kind==='model'?'3D model':'Built-in'}</small></span></button>
+  ${p.id===selPart?`<div class="bd">${sl('px','Left/right',p.p[0],-25,25,.1)}${sl('py','Up/down',p.p[1],-25,30,.1)}${sl('pz','Back/front',p.p[2],-25,25,.1)}${sl('rx','Tilt',p.r[0],-180,180,1,x=>x+'°')}${sl('ry','Turn',p.r[1],-180,180,1,x=>x+'°')}${sl('rz','Roll',p.r[2],-180,180,1,x=>x+'°')}${sl('s','Scale',p.s,.1,4,.01,x=>(+x).toFixed(2))}${sl('sx','Width',(p.st||[1,1,1])[0],.3,3,.01,x=>(+x).toFixed(2))}${sl('sy','Height',(p.st||[1,1,1])[1],.3,3,.01,x=>(+x).toFixed(2))}${sl('sz','Depth',(p.st||[1,1,1])[2],.3,3,.01,x=>(+x).toFixed(2))}
+   ${p.kind==='img'?`<div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="f">Shape<select data-a="shape">${opts(['curve','flat'],p.shape||'curve',['Wrapped','Flat card'])}</select></label><label class="f">White paper<select data-a="key">${opts(['auto','on','off'],p.key||'auto',['Auto','Remove','Keep'])}</select></label></div>`:p.kind!=='glb'&&p.kind!=='model'?`<label class="f" style="display:flex;align-items:center;gap:10px">Colour <input type="color" data-a="col" value="${esc(p.color)}"></label>`:`<label class="toggle"><input type="checkbox" data-a="morph" ${p.morph!==false?'checked':''}> Animate shape keys named like ARKit blendshapes (jawOpen, eyeBlinkLeft…)</label>`}
+   <div class="row"><button class="btn sm pri" data-a="adj">Adjust on screen</button><button class="btn sm" data-a="mirror">Mirror left/right</button><button class="btn sm" data-a="dup">Duplicate</button>${m.heads.length>1?`<button class="btn sm" data-a="move">${partsFor==='shared'?'Only on current head':'Show on every head'}</button>`:''}<button class="btn sm warn" data-a="del">Remove</button></div></div>`:''}</div>`).join('')||'<p class="note">No parts yet.</p>'}
  <h3>Add a part</h3><div class="chips">${Object.entries(PARTS).map(([k,n])=>`<button class="chip" data-add="${k}">${n}</button>`).join('')}</div>
- <div class="row"><button class="btn pri" id="pImp">Import 3D model (.glb)</button></div>
- <p class="note">Models are sized to about a head (24 cm) and centred on your head when imported. Your files stay on this device.</p>`;
+ <div class="row"><button class="btn pri" id="pImp">Import 3D or 2D overlays</button></div>
+ <p class="note">.glb, .gltf, .obj, .png, .jpg, .webp or .svg. Imports are sized to about a head (24 cm) and centred on it. Your files stay on this device.</p>`;
  const P=()=>list.find(p=>p.id===selPart);
  sb.onclick=e=>{const ad=e.target.closest('[data-add]');if(ad){const k=ad.dataset.add,d=PDEF[k],p={id:uid(),kind:k,color:d.c,p:[...d.p],r:[...(d.r||[0,0,0])],s:1};list.push(p);selPart=p.id;changed(true);rParts();return}
-  if(e.target.id==='pImp'){$('#fGlb').click();return}
+  if(e.target.id==='pImp'){pickImport('parts');return}
   const it=e.target.closest('[data-p]'),a=e.target.closest('[data-a]');if(!it||!a)return;const p=list.find(x=>x.id===it.dataset.p),act=a.dataset.a;
   if(act==='sel'){selPart=selPart===p.id?null:p.id;rParts()}
   else if(act==='del'){list.splice(list.indexOf(p),1);selPart=null;changed(true);rParts()}
   else if(act==='dup'){const n=JSON.parse(JSON.stringify(p));n.id=uid();n.p[0]=-n.p[0]||n.p[0]+3;list.push(n);selPart=n.id;changed(true);rParts()}
+  else if(act==='adj'){openSheet(false);setAdj(true,p.id)}
   else if(act==='mirror'){p.p[0]=-p.p[0];p.r[1]=-p.r[1];p.r[2]=-p.r[2];changed(true);rParts()}
   else if(act==='move'){list.splice(list.indexOf(p),1);(partsFor==='shared'?headObj().parts:m.parts).push(p);partsFor=partsFor==='shared'?curHead:'shared';changed(true);rParts()}};
  sb.oninput=sb.onchange=e=>{const t=e.target;if(t.id==='pFor'){partsFor=t.value;selPart=null;if(partsFor!=='shared'){S.auto=false;syncAuto();setHead(partsFor)}rParts();return}
   const p=P();if(!p)return;const k=t.dataset.k,v=+t.value;
-  if(k){const ix={px:0,py:1,pz:2,rx:0,ry:1,rz:2}[k];if(k[0]==='p')p.p[ix]=v;else if(k[0]==='r')p.r[ix]=v;else p.s=v;
-   t.nextElementSibling.textContent=k[0]==='r'?v+'°':k==='s'?v.toFixed(2):v;const o=MI.objs[p.id];if(o)placePart(o,p);save();return}
+  if(k){const ix={px:0,py:1,pz:2,rx:0,ry:1,rz:2,sx:0,sy:1,sz:2}[k];if(k[0]==='p')p.p[ix]=v;else if(k[0]==='r')p.r[ix]=v;else if(k==='s')p.s=v;else{p.st=p.st||[1,1,1];p.st[ix]=v}
+   t.nextElementSibling.textContent=k[0]==='r'?v+'°':k[0]==='s'?v.toFixed(2):v;const o=MI.objs[p.id];if(o)placePart(o,p);save();return}
   if(t.dataset.a==='col'&&e.type==='change'){p.color=t.value;changed(true)}
-  if(t.dataset.a==='morph'){p.morph=t.checked;changed(true)}}}
-$('#fGlb').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- if(/\.gltf$/i.test(f.name))toast('Tip: .gltf files must have their textures embedded; .glb is safest',3500);
- try{const buf=await f.arrayBuffer(),id='a'+uid();memRaw[id]={name:f.name,buf};await idb.put(id,{name:f.name,buf}).catch(()=>toast("Couldn't store the model on this device; it lasts until you close the page",3500));
-  const m=mask(),list=partsFor==='shared'?m.parts:m.heads.find(h=>h.id===partsFor).parts;
-  const p={id:uid(),kind:'glb',asset:id,name:f.name.replace(/\.\w+$/,'').slice(0,24),p:[...HC],r:[0,0,0],s:1,morph:true};list.push(p);selPart=p.id;changed(true);if(sheetOpen&&curTab==='parts')rParts();toast('Model added. Use Fit and the sliders to line it up.')}
- catch(err){console.warn(err);toast("Couldn't read that file")}};
-
+  if(t.dataset.a==='morph'){p.morph=t.checked;changed(true)}
+  if((t.dataset.a==='shape'||t.dataset.a==='key')&&e.type==='change'){p[t.dataset.a]=t.value;changed(true)}}}
 function rFit(){const m=mask(),f=m.fit,st=S.set;
- sb.innerHTML=`<h3>Fit this mask to your head</h3>${sl('fx','Left/right',f.x,-10,10,.1)}${sl('fy','Up/down',f.y,-10,10,.1)}${sl('fz','Back/front',f.z,-10,10,.1)}${sl('fs','Size',f.s,.6,1.6,.01,x=>(+x).toFixed(2))}
- <div class="row"><button class="btn sm" id="fReset">Reset fit</button></div>
+ sb.innerHTML=`<h3>Fit this mask to your head</h3>${sl('fx','Left/right',f.x,-10,10,.1)}${sl('fy','Up/down',f.y,-10,10,.1)}${sl('fz','Back/front',f.z,-10,10,.1)}${sl('fs','Size',f.s,.3,3,.01,x=>(+x).toFixed(2))}
+ ${sl('fsx','Width',f.sx??1,.3,3,.01,x=>(+x).toFixed(2))}${sl('fsy','Height',f.sy??1,.3,3,.01,x=>(+x).toFixed(2))}${sl('fsz','Depth',f.sz??1,.3,3,.01,x=>(+x).toFixed(2))}${sl('frx','Tilt',f.rx||0,-60,60,1,x=>x+'°')}
+ <div class="row"><button class="btn sm pri" id="fAdj">Adjust on screen</button><button class="btn sm" id="fReset">Reset fit</button></div>
  <label class="toggle"><input type="checkbox" id="fGuide" ${st.guide?'checked':''}> Show head guide (nose, eyes and chin dots)</label>
  <label class="toggle"><input type="checkbox" id="fOcc" ${m.occlude?'checked':''}> Hide parts behind my head</label>
  ${sl('head','Head size',st.head,.8,1.25,.01,x=>(+x).toFixed(2))}
@@ -749,15 +806,118 @@ function rFit(){const m=mask(),f=m.fit,st=S.set;
  <label class="toggle"><input type="checkbox" id="fSwap" ${st.swapLR?'checked':''}> Swap left and right eye</label>
  <label class="toggle"><input type="checkbox" id="fSound" ${st.sound?'checked':''}> Record sound with videos</label>`;
  sb.oninput=sb.onchange=e=>{const t=e.target,k=t.dataset.k,v=+t.value;
-  if(k){const fmt={fs:2,head:2,smooth:2}[k];t.nextElementSibling.textContent=k==='lost'?v+' ms':fmt?v.toFixed(2):v;
-   if(k[0]==='f'&&k.length===2){f[k[1]]=v;fitMask()}else if(k==='head'){st.head=v;applyHead()}else if(k==='smooth')st.smooth=v;else if(k==='lost')st.lostMs=v;save();return}
+  if(k){const fmt={fs:2,fsx:2,fsy:2,fsz:2,head:2,smooth:2}[k];t.nextElementSibling.textContent=k==='lost'?v+' ms':k==='frx'?v+'°':fmt?v.toFixed(2):v;
+   if(k[0]==='f'&&k.length<=3&&k!=='f'){f[k.slice(1)]=v;fitMask()}else if(k==='head'){st.head=v;applyHead()}else if(k==='smooth')st.smooth=v;else if(k==='lost')st.lostMs=v;save();return}
   if(t.id==='fGuide'){st.guide=t.checked;applyHead()}if(t.id==='fOcc'){m.occlude=t.checked;occ.visible=occNeck.visible=t.checked}if(t.id==='fSwap')st.swapLR=t.checked;if(t.id==='fSound')st.sound=t.checked;save()};
- sb.onclick=e=>{if(e.target.id==='fReset'){m.fit={x:0,y:0,z:0,s:1};fitMask();save();rFit()}}}
+ sb.onclick=e=>{if(e.target.id==='fAdj'){openSheet(false);setAdj(true,'mask')}if(e.target.id==='fReset'){m.fit={x:0,y:0,z:0,s:1};fitMask();save();rFit()}}}
 
+
+/* ---------- adjust & stretch on the live view ---------- */
+let adjOn=false,adjTarget='mask',adjTool='move';const adjUndo=[];
+const ADJK=['x','y','z','s','sx','sy','sz','rx','rz'];
+function findPart(id){const m=mask();return m.parts.find(p=>p.id===id)||m.heads.flatMap(h=>h.parts).find(p=>p.id===id)}
+function adjAcc(){const m=mask();
+ if(adjTarget!=='mask'){const p=findPart(adjTarget);if(p){p.st=p.st||[1,1,1];p.r=p.r||[0,0,0];const M={x:[p.p,0],y:[p.p,1],z:[p.p,2],sx:[p.st,0],sy:[p.st,1],sz:[p.st,2],rx:[p.r,0],rz:[p.r,2]};
+  return{get:k=>k==='s'?(p.s||1):M[k][0][M[k][1]],set:(k,v)=>{if(k==='s')p.s=v;else M[k][0][M[k][1]]=v},apply:()=>{const o=MI.objs[p.id];if(o)placePart(o,p)}}}adjTarget='mask'}
+ const f=m.fit;return{get:k=>f[k]??(k[0]==='s'?1:0),set:(k,v)=>{f[k]=v},apply:fitMask}}
+const snapVals=()=>{const a=adjAcc(),o={};for(const k of ADJK)o[k]=a.get(k);return o};
+const ADJ_HINT={move:'Drag to move it. Pinch to resize; drag with two fingers to move.',size:'Drag up to grow, down to shrink. Pinch works too.',
+ stretch:'Drag sideways to widen, up or down to lengthen, so ears, hair and jaw stay covered. Pinch sideways or up-down to stretch.',depth:'Drag up or down to make it deeper. Drag sideways to push it back or bring it forward.',tilt:'Drag up or down to tilt it forward or back. Drag sideways to roll it.'};
+function adjRender(){const m=mask(),h=headObj(),opt=[['mask','Whole mask']].concat(m.parts.map(p=>[p.id,(p.name||PARTS[p.kind]||'Part')+' (every head)']),h.parts.map(p=>[p.id,(p.name||PARTS[p.kind]||'Part')+' ('+h.name+')']));
+ if(!opt.find(o=>o[0]===adjTarget))adjTarget='mask';
+ $('#adjT').innerHTML=opt.map(([v,n])=>`<option value="${v}" ${v===adjTarget?'selected':''}>${esc(n)}</option>`).join('');
+ $$('#adjTools .chip[data-t]').forEach(c=>c.classList.toggle('on',c.dataset.t===adjTool));adjVals()}
+function adjVals(){const v=snapVals(),f=x=>(+x).toFixed(2);$('#adjVals').textContent=`Size ${f(v.s)} · W ${f(v.sx)} · H ${f(v.sy)} · D ${f(v.sz)} · Tilt ${Math.round(v.rx)}°`}
+function setAdj(on,target){adjOn=on;if(target)adjTarget=target;document.body.classList.toggle('adj',on);$('#bFit').classList.toggle('on',on);$('#bFit').setAttribute('aria-pressed',on);
+ if(on){adjRender();toast(!T.has&&mode!=='demo'?'Show your face to the camera, then drag to fit':ADJ_HINT[adjTool],3200)}else{save();if(ghost){ghost=false;ghostify(MI.root,false);$('#adjGhost').classList.remove('on')}if(sheetOpen)renderTab()}}
+$('#bFit').onclick=()=>{if(mode==='none'){toast('Start the camera or the demo first');return}if(sheetOpen)openSheet(false);setAdj(!adjOn)};
+$('#adjDone').onclick=()=>setAdj(false);
+$('#adjT').onchange=e=>{adjTarget=e.target.value;adjRender()};
+$('#adjTools').onclick=e=>{const c=e.target.closest('.chip[data-t]');if(c){adjTool=c.dataset.t;adjRender();toast(ADJ_HINT[adjTool],3200)}};
+$('#adjGhost').onclick=()=>{ghost=!ghost;ghostify(MI.root,ghost);$('#adjGhost').classList.toggle('on',ghost);$('#adjGhost').setAttribute('aria-pressed',ghost)};
+$('#adjUndo').onclick=()=>{const u=adjUndo.pop();if(!u){toast('Nothing to undo',1200);return}adjTarget=u.t;const a=adjAcc();for(const k of ADJK)a.set(k,u.v[k]);a.apply();save();adjRender()};
+$('#adjReset').onclick=()=>{adjUndo.push({t:adjTarget,v:snapVals()});const a=adjAcc();
+ if(adjTarget==='mask'){for(const k of ADJK)a.set(k,k[0]==='s'?1:0)}else{const p=findPart(adjTarget),d=PDEF[p.kind];p.p=d?[...d.p]:[...HC];p.r=d&&d.r?[...d.r]:[0,0,0];p.s=1;p.st=[1,1,1]}
+ a.apply();save();adjRender()};
+{const P=new Map();let g0=null;
+ const cmPerPx=()=>2*Math.max(20,Math.abs(T.pos.z))*Math.tan(31.5*D2R)/Math.max(1,stage.offsetHeight);
+ const lim=(k,v)=>k[0]==='s'?clamp(v,.25,4):k[0]==='r'?clamp(v,-75,75):clamp(v,-40,40);
+ const begin=()=>{const pts=[...P.values()];g0={v:snapVals(),pts:pts.map(p=>({...p})),n:pts.length}};
+ stage.addEventListener('pointerdown',e=>{if(!adjOn)return;e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(_){}if(!P.size)adjUndo.push({t:adjTarget,v:snapVals()});P.set(e.pointerId,{x:e.clientX,y:e.clientY});begin()});
+ stage.addEventListener('pointermove',e=>{if(!adjOn||!P.has(e.pointerId)||!g0)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...P.values()];if(pts.length!==g0.n){begin();return}const a=adjAcc(),v=g0.v,set=(k,x)=>a.set(k,lim(k,x)),cm=cmPerPx(),sx=mirror?-1:1;
+  if(pts.length===1){const dx=pts[0].x-g0.pts[0].x,dy=pts[0].y-g0.pts[0].y;
+   if(adjTool==='move'){set('x',v.x+sx*dx*cm);set('y',v.y-dy*cm)}
+   else if(adjTool==='size')set('s',v.s*Math.exp(-dy/220));
+   else if(adjTool==='stretch'){set('sx',v.sx*Math.exp(dx/220));set('sy',v.sy*Math.exp(-dy/220))}
+   else if(adjTool==='depth'){set('sz',v.sz*Math.exp(-dy/220));set('z',v.z+dx*cm*.5)}
+   else if(adjTool==='tilt'){set('rx',v.rx+dy*.3);set('rz',v.rz-sx*dx*.3)}}
+  else{const[a0,b0]=g0.pts,[a1,b1]=pts,d0=Math.hypot(b0.x-a0.x,b0.y-a0.y),d1=Math.hypot(b1.x-a1.x,b1.y-a1.y),R=d1/Math.max(d0,1);
+   const ax0=Math.abs(b0.x-a0.x),ay0=Math.abs(b0.y-a0.y),rX=ax0>40?Math.abs(b1.x-a1.x)/ax0:1,rY=ay0>40?Math.abs(b1.y-a1.y)/ay0:1;
+   const mx=(a1.x+b1.x-a0.x-b0.x)/2,my=(a1.y+b1.y-a0.y-b0.y)/2;set('x',v.x+sx*mx*cm);set('y',v.y-my*cm);
+   if(adjTool==='stretch'){set('sx',v.sx*rX);set('sy',v.sy*rY)}else set('s',v.s*R)}
+  a.apply();adjVals()});
+ const up=e=>{if(!P.delete(e.pointerId))return;if(P.size)begin();else{g0=null;save()}};
+ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+ stage.addEventListener('wheel',e=>{if(!adjOn)return;e.preventDefault();adjUndo.push({t:adjTarget,v:snapVals()});const a=adjAcc(),k=e.shiftKey?'sy':e.altKey?'sx':'s';a.set(k,lim(k,a.get(k)*Math.exp(-e.deltaY/600)));a.apply();adjVals();save()},{passive:false});
+ addEventListener('keydown',e=>{if(!adjOn||e.target.closest('input,select,textarea'))return;const st={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!st)return;e.preventDefault();
+  const a=adjAcc();adjUndo.push({t:adjTarget,v:snapVals()});if(e.shiftKey){a.set('sx',lim('sx',a.get('sx')*(1+st[0]*.03)));a.set('sy',lim('sy',a.get('sy')*(1+st[1]*.03)))}else{a.set('x',lim('x',a.get('x')+st[0]*.3*(mirror?-1:1)));a.set('y',lim('y',a.get('y')+st[1]*.3))}a.apply();adjVals();save()})}
+
+/* ---------- import: one overlay, or a face per expression ---------- */
+const GUESS=[[/neutral|idle|default|rest|calm|base|normal|plain/,'def'],[/smil|happy|grin|joy|laugh/,'sig:smile'],[/wink/,'sig:wink'],[/open|wow|surpri|shock|gasp|talk|shout/,'sig:mouthOpen'],[/frown|angry|mad|grump|cross|rage/,'sig:frown'],
+ [/blink|closed|sleep|snooz|tired/,'sig:blink'],[/kiss|pucker|love|smooch/,'sig:pucker'],[/puff|cheek/,'sig:puff'],[/brow|raise|alert|curious/,'sig:browsUp'],[/sneer|disgust|gross/,'sig:sneer'],[/tilt.?l/,'sig:tiltL'],[/tilt.?r/,'sig:tiltR'],[/turn.?l|look.?l/,'sig:turnL'],[/turn.?r|look.?r/,'sig:turnR'],[/\bup\b|look.?up/,'sig:up'],[/down/,'sig:down']];
+const TH={smile:.5,mouthOpen:.45,browsUp:.5,frown:.4,blink:.7,wink:.4,winkL:.4,winkR:.4,pucker:.5,puff:.4,sneer:.4,turnL:.6,turnR:.6,tiltL:.6,tiltR:.6,up:.5,down:.5};
+let IMP={files:[],dest:'new',ctx:''};
+function pickImport(ctx){IMP.ctx=ctx;$('#fImp').click()}
+$('#fImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+ const fresh=!$('#imp').style.display||$('#imp').style.display==='none';if(fresh)IMP.files=[];
+ for(const f of fs){if(!IMG_RE.test(f.name)&&!/\.(glb|gltf|obj)$/i.test(f.name)){toast(`Skipped ${f.name}: use .glb, .gltf, .obj or an image`,3000);continue}
+  const buf=await f.arrayBuffer(),type=assetType(f.name),rec={name:f.name,buf,type,mime:f.type||(type==='img'?'image/'+(f.name.split('.').pop().toLowerCase().replace('jpg','jpeg').replace('svg','svg+xml')):'')};
+  const base=f.name.replace(/\.\w+$/,''),low=base.toLowerCase(),g=(GUESS.find(([re])=>re.test(low))||[0,null])[1];
+  IMP.files.push({rec,name:base.replace(/[_-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).slice(0,20),guess:g,use:null,thumb:type==='img'?await thumbOf(rec):null})}
+ if(!IMP.files.length)return;
+ if(fresh){const m=mask(),many=IMP.files.length>1;IMP.dest=IMP.ctx==='masks'||(many&&IMP.ctx!=='parts'&&IMP.ctx!=='heads')?'new':'this';
+  $('#impName').value=IMP.files.length===1?IMP.files[0].name:'My heads'}
+ defaults();renderImp();$('#imp').style.display='grid'};
+function defaults(){const m=mask(),many=IMP.files.length>1;let hasDef=false;
+ for(const f of IMP.files){if(f.use&&f.use!=='auto')continue;let u=f.guess;
+  if(!many){if(IMP.dest==='this')u=IMP.ctx==='parts'&&partsFor!=='shared'?'head:'+partsFor:IMP.ctx==='heads'?(u&&u!=='def'?u:'manual'):'shared';else u='def'}
+  else if(!u)u='manual';
+  if(u==='def'){if(hasDef)u='manual';hasDef=true}f.use=u}
+ if(IMP.dest==='new'&&!IMP.files.some(f=>f.use==='def')){const f=IMP.files.find(f=>f.use==='manual')||IMP.files[0];f.use='def'}}
+function impOpts(f){const m=mask(),o=[['def','Rest face (default head)'],['shared','Every head (hair, hat, body…)']];
+ if(IMP.dest==='this')for(const h of m.heads)o.push(['head:'+h.id,`Add to the “${h.name}” head`]);
+ for(const[k,n]of SIGS)o.push(['sig:'+k,'New head on: '+n]);o.push(['manual','New head, tap only']);
+ return o.map(([v,n])=>`<option value="${v}" ${v===f.use?'selected':''}>${esc(n)}</option>`).join('')}
+function renderImp(){$$('#impDest button').forEach(b=>b.classList.toggle('on',b.dataset.d===IMP.dest));$('#impDest button[data-d=this]').textContent=`Add to “${mask().name}”`;
+ $('#impNameL').style.display=IMP.dest==='new'?'grid':'none';$('#impGo').textContent=IMP.files.length>1?`Add ${IMP.files.length} files`:'Add';
+ $('#impRows').innerHTML=IMP.files.map((f,i)=>`<div class="irow" data-i="${i}"><span class="th">${f.thumb?`<img alt="" src="${f.thumb}">`:'3D'}</span><span class="fl"><input type="text" value="${esc(f.name)}" data-f="name" aria-label="Name" maxlength="20"><select data-f="use" aria-label="Use for">${impOpts(f)}</select></span></div>`).join('')}
+$('#impDest').onclick=e=>{const b=e.target.closest('button');if(!b)return;IMP.dest=b.dataset.d;for(const f of IMP.files)if(f.use&&f.use.startsWith('head:')&&IMP.dest==='new')f.use='shared';
+ if(IMP.dest==='new'&&!IMP.files.some(f=>f.use==='def'))IMP.files[0].use='def';renderImp()};
+$('#impRows').onchange=$('#impRows').oninput=e=>{const row=e.target.closest('[data-i]');if(!row)return;const f=IMP.files[+row.dataset.i];
+ if(e.target.dataset.f==='name')f.name=e.target.value;else if(e.type==='change'){if(e.target.value==='def')IMP.files.forEach(x=>{if(x!==f&&x.use==='def')x.use='manual'});f.use=e.target.value;renderImp()}};
+$('#impMore').onclick=()=>$('#fImp').click();
+$('#impCancel').onclick=()=>{$('#imp').style.display='none';IMP.files=[]};
+$('#impGo').onclick=async()=>{const curve=$('#impCurve').checked;let m=mask();
+ if(IMP.dest==='new'){m={id:uid(),name:($('#impName').value||'My heads').slice(0,30),body:null,color:'#ffffff',screen:'#7fe8c8',fit:{x:0,y:0,z:0,s:1},occlude:true,transition:'pop',release:250,parts:[],heads:[]};S.masks.push(m)}
+ const baseExpr=()=>JSON.parse(JSON.stringify((m.heads.find(h=>h.id===m.def)||m.heads[0]||{expr:ex('dot','smile')}).expr));let added=0,stored=true;
+ for(const f of IMP.files){const id='a'+uid();memRaw[id]=f.rec;await idb.put(id,f.rec).catch(()=>{stored=false});
+  const pt={id:uid(),kind:f.rec.type==='img'?'img':'model',asset:id,name:f.name,p:[...HC],r:[0,0,0],s:1,st:[1,1,1],morph:true};
+  if(pt.kind==='img'){pt.shape=curve?'curve':'flat';pt.key='auto';pt.thumb=f.thumb}
+  const u=f.use||'manual';
+  if(u==='shared')m.parts.push(pt);
+  else if(u.startsWith('head:')){const h=m.heads.find(h=>h.id===u.slice(5));(h?h.parts:m.parts).push(pt)}
+  else{const sig=u.startsWith('sig:')?u.slice(4):null,h={id:uid(),name:f.name||'Head',expr:baseExpr(),parts:[pt],rule:{on:!!sig,conds:[{sig:sig||'smile',op:'>',th:TH[sig]??.5}],hold:sig==='blink'?600:120}};
+   if(u==='def'){m.heads.unshift(h);m.def=h.id}else m.heads.push(h);added++}}
+ if(!m.heads.length){const h=H('Rest',ex('dot','none'));m.heads.push(h)}if(!m.heads.find(h=>h.id===m.def))m.def=m.heads[0].id;
+ S.cur=m.id;curHead=m.def;for(const k in RS)delete RS[k];$('#imp').style.display='none';IMP.files=[];changed(true);if(sheetOpen)renderTab();
+ if(!stored)toast("Couldn't store the files on this device; they last until you close the page",3500);
+ else toast(added?`Added ${added} head${added>1?'s':''}. Stretch it to fit, then tap Done.`:'Added. Stretch it to fit, then tap Done.',3200);
+ if(mode!=='none'){if(sheetOpen)openSheet(false);setAdj(true,'mask')}};
 /* ---------- go ---------- */
 if(inClaude())$('#startNote').innerHTML+=` In Claude's viewer the camera is blocked: open the <a href="${APP_URL}" target="_blank" rel="noopener">full app</a> to wear masks live.`;
 syncAuto();rebuild();layout();requestAnimationFrame(frame);
-window.__mk={S,T,sigVal,setHead,get cur(){return curHead},get mode(){return mode},gallery,startDemo,DEMO,rebuild};
+window.__mk={S,T,sigVal,setHead,setAdj,get adjOn(){return adjOn},get cur(){return curHead},get mode(){return mode},gallery,startDemo,DEMO,rebuild};
 }
 </script>
 </body>
