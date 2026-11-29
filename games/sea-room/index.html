@@ -800,7 +800,7 @@ function catmull(pts, n = 5) {
 }
 
 /* ---------- species ---------- */
-const DOG_EAR = teardropGeo(.028, .095, .25, .6, 1.08);
+const DOG_EAR = teardropGeo(.048, .095, .24, .6, 1.08);
 const DOG_LEGS = [[-.12, .16, 1], [.12, .16, 1], [-.12, -.17, 0], [.12, -.17, 0]];
 const CAT_LEGS = [[-.11, .13, 1], [.11, .13, 1], [-.11, -.14, 0], [.11, -.14, 0]];
 const CAT_TAIL = catmull([[0, .5, -.25], [0, .55, -.36], [0, .64, -.415], [0, .72, -.4], [0, .75, -.345], [0, .72, -.305]]);
@@ -827,7 +827,7 @@ const SPECIES = {
       }
       const nose = ellM(.15, .095, .1, mNavy); nose.position.set(0, .57, .42); r.rootBone.add(nose);
       r.tongueG = new THREE.Group(); r.tongueG.position.set(0, .37, .4); r.rootBone.add(r.tongueG);
-      const tg = new THREE.Mesh(teardropGeo(.022, .05, .085, 1, .45), mPink); tg.castShadow = true; tg.rotation.x = .35; r.tongueG.add(tg);   // grows out of the mouth
+      const tg = new THREE.Mesh(teardropGeo(.052, .055, .075, 1, .45), mPink); tg.castShadow = true; tg.rotation.x = .35; r.tongueG.add(tg);   // grows out of the mouth
       r.mouth = new THREE.Object3D(); r.mouth.position.set(0, .36, .48); r.rootBone.add(r.mouth);
     }
   },
