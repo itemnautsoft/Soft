@@ -827,7 +827,10 @@ const SPECIES = {
       }
       const nose = ellM(.15, .095, .1, mNavy); nose.position.set(0, .57, .42); r.rootBone.add(nose);
       r.tongueG = new THREE.Group(); r.tongueG.position.set(0, .37, .4); r.rootBone.add(r.tongueG);
-      const tg = new THREE.Mesh(teardropGeo(.052, .055, .075, 1, .45), mPink); tg.castShadow = true; tg.rotation.x = .35; r.tongueG.add(tg);   // grows out of the mouth
+      // the original round tongue, with its top curling back into the mouth
+      const tgeo = new THREE.SphereGeometry(1, 28, 20); tgeo.scale(.055, .07, .028);
+      { const a = tgeo.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), t = clamp((y + .07) / .14, 0, 1.2); a.setZ(i, a.getZ(i) - .06 * t * t); } tgeo.computeVertexNormals(); }
+      const tg = new THREE.Mesh(tgeo, mPink); tg.castShadow = true; tg.position.set(0, -.035, .025); tg.rotation.x = .62; r.tongueG.add(tg);
       r.mouth = new THREE.Object3D(); r.mouth.position.set(0, .36, .48); r.rootBone.add(r.mouth);
     }
   },
