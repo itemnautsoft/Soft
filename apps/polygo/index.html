@@ -70,8 +70,8 @@ canvas{display:block;position:fixed;inset:0}
 #autoF #aGo{background:var(--accent);color:#fff;font-weight:600}#autoF #aGo:disabled{opacity:.5}
 #warn{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(30px + env(safe-area-inset-top,0px));border:none;border-radius:16px;min-height:32px;padding:6px 12px;background:var(--danger);color:#fff;font-size:13px;font-weight:600;box-shadow:0 2px 6px var(--shadow);cursor:pointer;max-width:calc(100% - 90px);text-align:left}
 #ringUI .b{position:fixed;z-index:15;background:var(--accent);color:#fff;font-size:22px}#ringUI .b span{display:inline-block}
-#leftBar{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(188px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:7}
-#pad{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:7;width:132px}
+#leftBar{transition:transform .3s cubic-bezier(.2,.9,.3,1.15),opacity .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(188px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:7}
+#pad{transition:transform .3s cubic-bezier(.2,.9,.3,1.15),opacity .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:7;width:132px}
 #padModes{display:flex;gap:6px}
 #padModes button{width:40px;height:40px;border-radius:12px;border:2px solid var(--accent2);background:var(--panel);color:var(--accent);font:700 17px/1 system-ui,-apple-system,sans-serif;box-shadow:0 2px 6px var(--shadow);cursor:pointer}
 #padModes button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -81,7 +81,13 @@ canvas{display:block;position:fixed;inset:0}
 #padKnob{width:44px;height:44px;border-radius:50%;background:var(--accent2);border:3px solid var(--accent);box-shadow:0 2px 6px var(--shadow);transition:transform .18s;pointer-events:none}
 @media (max-width:700px){#hint{padding-left:calc(150px + env(safe-area-inset-left,0px))}}
 body.lassoOn #hint{bottom:calc(170px + env(safe-area-inset-bottom,0px))}   /* clear of Tuto, who stands beside the pad */
-@media (prefers-reduced-motion:reduce){#hint{transition:none}#padKnob{transition:none}}
+/* the controller and the 🏀/➰ buttons are tucked below the screen until Tuto's peeking head is tapped */
+body:not(.ctlOpen) #pad,body:not(.ctlOpen) #leftBar{transform:translateY(calc(100% + 240px));opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s ease-in,opacity .2s,visibility 0s .22s}
+#peekBtn{position:fixed;z-index:8;left:0;bottom:0;width:0;height:0;padding:0;margin:0;border:0;background:transparent;border-radius:50% 50% 8px 8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#peekBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.lassoOn #peekBtn{display:none}
+@media (max-width:700px){body:not(.ctlOpen) #hint{padding-left:calc(100px + env(safe-area-inset-left,0px))}body.ctlOpen:not(.lassoOn) #hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){#hint{transition:none}#padKnob{transition:none}#pad,#leftBar{transition:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -126,6 +132,7 @@ body.lassoOn #hint{bottom:calc(170px + env(safe-area-inset-bottom,0px))}   /* cl
 <div id="lassoBar" hidden><div id="lsMode"><button type="button" data-k="pts" class="on">Points</button><button type="button" data-k="faces">Faces</button></div>
 <span id="lsCount"></span><button type="button" id="lsScale" disabled title="Drag left or right to scale">⤢ Scale</button><button type="button" id="lsDel" disabled>Delete</button><button type="button" id="lsDone">Done</button></div>
 <div id="ringUI" hidden><button class="b" id="rA" title="Wrap a ring this way"><span>⟷</span></button><button class="b" id="rB" title="Wrap a ring this way"><span>⟷</span></button></div>
+<button id="peekBtn" type="button" aria-controls="pad leftBar"></button>
 <div id="leftBar"><button class="b" id="bTuto" title="Tuto on or off">🏀</button><button class="b" id="bLasso" title="Lasso: Tuto ropes in points or faces">➰</button></div>
 <div id="pad"><div id="padModes" role="group" aria-label="Controller mode"><button type="button" data-m="t" class="on" title="Move (transform)">T</button><button type="button" data-m="s" title="Scale">S</button><button type="button" data-m="r" title="Rotate">R</button></div>
 <div id="padRing" title="Drag here to move, scale or rotate" aria-label="Controller pad"><div id="padKnob"></div></div></div>
@@ -1301,7 +1308,7 @@ $('bTex').onclick=()=>{texOn=!texOn;$('bTex').classList.toggle('off',!texOn);
   if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain white view');meshGeo()};
 $('bAuto').onclick=auto;$('bUndo').onclick=undo;$('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
 document.querySelectorAll('#expMenu button').forEach(b=>b.onclick=()=>{$('expMenu').style.display='none';exportAs(b.dataset.f)});
-const HELP='◐ High contrast: yellow background and floor, white meshes, hard black shadows · Controller (bottom left): pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
+const HELP='◐ High contrast: yellow background and floor, white meshes, hard black shadows · Tap Tuto\'s head peeking up in the bottom-left corner to show or hide the controller · Controller: pick T to move, S to scale, R to rotate, then drag on the pad; it works on the lasso catch, or the whole mesh · ➰ Lasso: draw a loop and Tuto ropes in the points or faces inside; drag them to move, use Scale or Delete · Hold a quad: ring tool · Red faces overlap or fold, tap the warning to see each · Poke Tuto to shoo him, drag him to carry him · Mirror button: copy edits across the centre · Tap sculpt: drop point (4 make a quad, tap the first to close a triangle) · Drag point or edge: move it on the surface · Double-tap edge: extrude · Hold edge: edge loop · Hold point: delete · One finger on empty space: orbit · Two fingers: zoom and pan';
 $('bHelp').onclick=()=>hint(HELP);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
 
@@ -2017,7 +2024,29 @@ function makeLassoHud(hud) {
   }
   return { root: h.root, update, hand, setMode(m) { if (m !== mode) { mode = m; mt = 0; } }, get mode() { return mode; } };
 }
-return { update, hit, poke, grabAt, dragTo, release, setOn, makeLassoHud, get on() { return ST.on; }, _st: ST, _hero: hero };
+// ---- peek Tuto: only his head, from the eyes up, peeks over the bottom-left edge of the screen. Tapping him
+// shows or hides the controller. He glances about, blinks, and pops up when tapped.
+function makePeekHud(hud) {
+  const h = dressTuto(buildCharacter()); h.anim = newAnim(); hud.add(h.root);
+  const S = { mag: 0, zr: 0, grounded: true, sit: 0, dance: -1, flipT: -1, airT: 0, glide: 0, hold: 0, ride: 0, sx: 0, sz: 0, held: false, gliding: false, grab: 0, grabUp: 0, grabLow: 0, shAmt: 0, db: null };
+  const P = h.parts, _v = new THREE.Vector3();
+  let t = 0, popT = -1, lookT = 0, look = 0, lookTo = 0, tilt = 0;
+  S.t = 0; S.tms = 0; poseCharacter(h, S, 1 / 60); h.root.updateMatrixWorld(true);
+  const eyeY = P.eyes[0].getWorldPosition(_v).y - 0.05;          // just under the eyes: the screen edge cuts here
+  const headY = P.head.getWorldPosition(_v).y, topY = headY + 0.62 + 0.3;   // head centre; top of the joystick
+  const out = { root: h.root, eyeY, headY, topY, lift: 0, update, pop() { popT = 0; } };
+  function update(dt) {
+    t += dt; S.t = t; S.tms = t * 1000;
+    poseCharacter(h, S, dt);
+    lookT -= dt; if (lookT <= 0) { lookTo = (Math.random() - 0.5) * 1.2; lookT = 1 + Math.random() * 2.4; }   // glance somewhere new
+    look += (lookTo - look) * Math.min(1, dt * 5); tilt += (-0.18 * lookTo - tilt) * Math.min(1, dt * 3);
+    P.head.rotation.y = look; P.head.rotation.z = tilt;
+    out.lift = 0;
+    if (popT >= 0) { popT += dt; const u = popT / 0.5; if (u >= 1) popT = -1; else out.lift = 0.5 * Math.sin(Math.PI * u) * (1 - 0.3 * u); }
+  }
+  return out;
+}
+return { update, hit, poke, grabAt, dragTo, release, setOn, makeLassoHud, makePeekHud, get on() { return ST.on; }, _st: ST, _hero: hero };
 
 })();
 $('bTuto').onclick=()=>{TUTO.setOn(!TUTO.on);$('bTuto').classList.toggle('off',!TUTO.on);hint(TUTO.on?'Tuto is back':'Tuto is taking a break')};
@@ -2288,6 +2317,36 @@ $('padRing').addEventListener('pointermove', e => {
 const padEnd = e => { if (e.pointerId !== PAD.id) return; PAD.id = null; $('padKnob').style.transition = ''; $('padKnob').style.transform = ''; if (LS.drag) endDrag(); };
 $('padRing').addEventListener('pointerup', padEnd); $('padRing').addEventListener('pointercancel', padEnd);
 
+// ---------- peek: the controller and the 🏀 / ➰ buttons stay tucked away until Tuto's head, peeking up from the
+// bottom-left corner, is tapped. Tap him again (he then peeks beside the pad) to tuck them away. ----------
+const PK = { hud: null, open: false, x: -1, btn: $('peekBtn'), sb: 0, sl: 0, box: '' };
+function peekInsets() { const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:0;bottom:0;width:env(safe-area-inset-left,0px);height:env(safe-area-inset-bottom,0px);visibility:hidden';
+  document.body.appendChild(d); PK.sl = d.offsetWidth; PK.sb = d.offsetHeight; d.remove(); }
+peekInsets(); addEventListener('resize', peekInsets);
+const peekK = () => Math.max(46, Math.min(70, innerHeight * 0.065));
+function setPeek(open) {
+  PK.open = open; document.body.classList.toggle('ctlOpen', open);
+  PK.btn.setAttribute('aria-expanded', String(open)); PK.btn.setAttribute('aria-label', open ? 'Hide the controller' : 'Show the controller');
+  PK.btn.title = open ? 'Tap Tuto to tuck the controller away' : 'Tap Tuto for the controller';
+  if (PK.hud) PK.hud.pop();
+}
+PK.btn.onclick = () => setPeek(!PK.open);
+setPeek(false);
+function peekFrame(dt) {
+  if (!PK.hud) PK.hud = TUTO.makePeekHud(hudScene);
+  const H = PK.hud, k = peekK(), half = 0.75 * k;
+  const tx = PK.open ? padRight() + half + 4 : 14 + PK.sl + half;    // corner when tucked away, beside the pad when open
+  PK.x = PK.x < 0 ? tx : PK.x + (tx - PK.x) * Math.min(1, dt * 9);
+  H.update(dt);
+  H.root.visible = true; H.root.scale.setScalar(k); H.root.rotation.y = 0.3;
+  const base = 4 + PK.sb - k * H.eyeY;                                // eyes sit just above the bottom edge
+  H.root.position.set(PK.x, base + k * H.lift, 0);
+  const w = Math.round(1.5 * k), ht = Math.round(base + k * H.topY), l = Math.round(PK.x - w / 2), box = l + ',' + w + ',' + ht;
+  if (box !== PK.box) { PK.box = box; Object.assign(PK.btn.style, { left: l + 'px', width: w + 'px', height: ht + 'px' }); }
+}
+try { if (!localStorage.getItem('polygo.peekSeen')) { localStorage.setItem('polygo.peekSeen', '1'); setTimeout(() => hint("Tap Tuto's head in the bottom-left corner for the controller", 5000), 6000); } } catch (e) {}
+
 // ---------- floor: a soft reflection and real shadows under the model ----------
 // Three stacked discs: a mirror, a floor-coloured cover that lets ~10% of the reflection through in the middle and
 // none at the rim (so it melts into the background), and a shadow catcher. Only solid things (sculpt, low-poly faces,
@@ -2362,7 +2421,8 @@ function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());r
 addEventListener('resize',resize);resize();demo();TUTO.setOn(true);hint(HELP);
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=clock.getDelta();controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
-  if(LS.on){lassoFrame(dt);renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCam);renderer.autoClear=true}});
+  if(LS.on){lassoFrame(dt);if(PK.hud)PK.hud.root.visible=false}else peekFrame(dt);
+  renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCam);renderer.autoClear=true});
 </script>
 </body>
 </html>
