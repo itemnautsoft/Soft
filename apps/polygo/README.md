@@ -68,7 +68,7 @@ hangs on no longer; drag him to carry him somewhere else. 🏀 turns him on or o
 - Double-tap an edge to extrude it.
 - Hold an edge to add an edge loop. Hold a point to delete it.
 - Drag one finger on empty space to orbit. Use two fingers to zoom and pan.
-- Undo (↶) and redo (↷) sit at the top. Tap the screen with two fingers to undo, three fingers to redo.
+- Undo (←) and redo (→) are plain white arrows with a thin black outline at the top. Tap the screen with two fingers to undo, three fingers to redo.
 - ✕ cancels an unfinished face.
 
 ## Files
