@@ -1,14 +1,14 @@
 {
   "title": "Polygo",
-  "blurb": "Lay clean low-poly faces over your sculpts by touch, or let it lay quads that follow the shape. Wrap closed rings of quads, see overlaps in red, and let Tuto lasso points or faces for you.",
+  "blurb": "An on-the-go 3D creation tool for touch screens. Tap points into faces, mirror as you go, select and slide things into place, and cut faces with the knife.",
   "date": "2026-11-17",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "tags": [
     "mobile",
     "3d",
     "modelling",
     "tool"
   ],
-  "controls": "Draw shapes with ✏️, bend them with 🦴, tap to place points, drag to move; ☰ for the menu; two-finger tap undoes, three-finger tap redoes",
+  "controls": "Points: tap to place, tap the first point again to make a face · Select: tap to select, hold and slide to move · Knife: drag across faces · Mirror: tap; hold for centre snapping",
   "artifact": "https://claude.ai/artifact/9r6kfueP1DJ5TWi8ZPS6yf"
 }
