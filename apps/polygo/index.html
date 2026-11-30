@@ -68,14 +68,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #askBox{background:var(--panel);color:var(--fg);border-radius:18px;padding:20px;max-width:340px;box-shadow:0 10px 40px var(--shadow)}
 #askMsg{margin:0 0 16px;font-size:15px;line-height:1.45}#askBtns{display:flex;gap:8px;justify-content:flex-end}
 #askBtns button{min-height:44px;padding:0 18px;border-radius:22px;border:none;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;background:var(--bg);color:var(--fg)}#askBtns #askOk{background:var(--accent);color:#fff}
-.ur .pupil{fill:#000;stroke:none}.ur .slash{display:none}#bEye.shut .slash{display:block}#bEye.shut .pupil{fill:#777}
-#viewPop{position:absolute;top:50px;right:-6px;background:var(--panel);color:var(--fg);border-radius:14px;padding:6px;box-shadow:0 6px 24px var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:180px}
-#viewPop[hidden]{display:none}
-#viewPop button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:0 10px;border:none;border-radius:10px;background:none;color:var(--fg);font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
-#viewPop button:active{background:var(--bg)}#viewPop button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-#viewPop i{width:42px;height:26px;border-radius:13px;background:var(--muted);position:relative;transition:background .15s;flex:none}
-#viewPop i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
-#viewPop [aria-checked=true] i{background:var(--accent)}#viewPop [aria-checked=true] i::after{transform:translateX(16px)}
+#mView{background:var(--bg);border-radius:12px;padding:4px;display:flex;flex-direction:column;gap:2px;min-width:180px}
+#mView button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:0 10px;border:none;border-radius:10px;background:none;color:var(--fg);font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+#mView button:active{background:var(--panel)}#mView button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#mView i{width:42px;height:26px;border-radius:13px;background:var(--muted);position:relative;transition:background .15s;flex:none}
+#mView i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+#mView [aria-checked=true] i{background:var(--accent)}#mView [aria-checked=true] i::after{transform:translateX(16px)}
 #bShape .wf path{fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000)}#bShape .wf .back{stroke-dasharray:2 2.2;stroke-width:1.4}
 #shapePop{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--fg);border-radius:14px;padding:6px;box-shadow:0 6px 24px var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:170px}
 #shapePop[hidden]{display:none}
@@ -112,13 +110,13 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 @media (max-width:600px){#ctx{left:calc(88px + env(safe-area-inset-left,0px));transform:none;max-width:calc(100% - 98px);padding-left:12px;gap:6px;bottom:calc(20px + env(safe-area-inset-bottom,0px))}#ctx button{padding:0 12px}}
 @media (max-width:440px){#topBar{gap:2px}.ur{width:40px}}
 @media (max-width:380px){#topBar{left:calc(112px + env(safe-area-inset-left,0px));transform:none}.ur{width:38px}#bMenu{padding:0 12px}}
-@media (prefers-reduced-motion:reduce){#hint,.ur,#viewPop i,#viewPop i::after{transition:none}}
+@media (prefers-reduced-motion:reduce){#hint,.ur,#mView i,#mView i::after{transition:none}}
 </style>
 <div id="ver"></div><div id="stats"></div>
-<div id="topBar"><button type="button" class="ur off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 11 3.8V9h10.5v6H11v5.2z"/></svg></button><button type="button" class="ur off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 13 3.8V9H2.5v6H13v5.2z"/></svg></button><button type="button" class="ur" id="bEye" title="View: wireframe and points" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.2 7.6 4.8 12 4.8s8 2.4 10.5 7.2C20 16.8 16.4 19.2 12 19.2S4 16.8 1.5 12z"/><circle class="pupil" cx="12" cy="12" r="3.6"/><path class="slash" d="M4 2.6 21.6 20.2l-1.8 1.8L2.2 4.4z"/></svg></button>
+<div id="topBar"><button type="button" class="ur off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 11 3.8V9h10.5v6H11v5.2z"/></svg></button><button type="button" class="ur off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 13 3.8V9H2.5v6H13v5.2z"/></svg></button>
 <button type="button" class="ur" id="bShape" title="Add a shape (tap: the last one again; hold: choose)" aria-label="Add a shape. Hold to choose cube, sphere, cone, cylinder or torus" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="wf"><path d="M12 2.6 3.2 16.8 9.6 21 20.8 17.2 15.2 13.6zM12 2.6 9.6 21M12 2.6l8.8 14.6"/><path class="back" d="M12 2.6l3.2 11M3.2 16.8l12-3.2 5.6 3.6"/></g></svg></button>
 <div id="shapePop" role="menu" aria-label="Shapes" hidden></div>
-<div id="viewPop" hidden><button type="button" role="switch" id="vWire"><span>Wireframe</span><i></i></button><button type="button" role="switch" id="vPts"><span>Points</span><i></i></button></div></div>
+</div>
 <div id="tools">
 <button type="button" class="b" data-mode="draw" aria-label="Points" title="Points: tap to place, tap the first point again to make a face"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 9 6l9 4-5 9z" stroke-dasharray="3 3"/><circle cx="5" cy="18" r="2.2" fill="currentColor"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><circle cx="18" cy="10" r="2.2" fill="currentColor"/></g></svg>Points</button>
 <button type="button" class="b" data-mode="select" aria-label="Select" title="Select: tap points, lines or faces; hold and slide to move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v12.5l3.2-3 2.6 6 2.6-1.1-2.6-5.9H18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Select</button>
@@ -126,7 +124,7 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <div class="sep"></div>
 <button type="button" class="b" id="bMir" aria-label="Mirror (hold for centre snapping)"><span class="dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7 3 12l6 5zM15 7l6 5-6 5z"/></g></svg>Mirror</button>
 </div>
-<button type="button" class="b" id="bCam" aria-pressed="false" aria-label="Camera: hold to move the view" title="Hold to move the view (with a mouse: click to turn on or off; or hold Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8.5h4l1.8-2.5h6.4L17 8.5h4V19H3z"/><circle cx="12" cy="13.3" r="3.4"/></g></svg><span>Cam</span></button>
+<button type="button" class="b" id="bCam" aria-pressed="false" aria-label="Camera: hold to move the view" title="Hold to move the view (with a mouse: click to turn on or off; or hold Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.2 7.6 4.8 12 4.8s8 2.4 10.5 7.2C20 16.8 16.4 19.2 12 19.2S4 16.8 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/></svg><span>Cam</span></button>
 <svg id="knifeSvg" aria-hidden="true"></svg>
 <button type="button" id="bParts" aria-haspopup="true" aria-expanded="false">Parts <span id="partsN"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
 <div id="partsPop" hidden><div id="partsList"></div><div id="partsAct"><button type="button" id="pAll">All</button><button type="button" id="pGroup">Group</button><button type="button" id="pHide">Hide</button><button type="button" id="pDel">Delete</button></div></div>
@@ -144,6 +142,7 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <p class="mNote">New starts a blank project. Save makes a .polygo file of your work; Load opens one (earlier Polygo projects too). Your work is also kept on this device as you go.</p></section>
 <section><h3>Import</h3><button type="button" class="mWide" id="mImport">Import a model…</button><p class="mNote">OBJ, GLB, glTF, STL or PLY. It's added to your scene as points and faces you can edit.</p></section>
 <section><h3>Shading</h3><div id="mShade" class="seg" role="group" aria-label="Shading"><button type="button" data-s="flat">Flat</button><button type="button" data-s="smooth">Smooth</button></div></section>
+<section><h3>View</h3><div id="mView"><button type="button" role="switch" id="vWire"><span>Wireframe</span><i></i></button><button type="button" role="switch" id="vPts"><span>Points</span><i></i></button></div><p class="mNote">Selected points and lines always show, with a yellow outline.</p></section>
 <section><h3>Colour theme</h3><div id="mTheme" class="seg" role="group" aria-label="Colour theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="yellow">Yellow</button></div>
 <div id="mColors"></div><button type="button" class="mWide" id="mReset">Reset this theme's colours</button>
 <p class="mNote">Auto follows your device. Yellow is the high-contrast look. Colour changes are kept separately for each theme.</p></section>
@@ -248,7 +247,7 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // v0.28: in Select, draw a loop to lasso, drag a mesh to move the whole part, and twist/pinch/drag with two fingers
 //   to turn, size and move a selection. The pyramid button adds shapes (sliders set them), and Parts (top left)
 //   groups, hides or deletes parts. Every point belongs to a part (VP); a face joining two parts merges them.
-const VERSION = '0.29';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.30';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
@@ -729,19 +728,13 @@ document.querySelectorAll('#mTheme button').forEach(b => b.onclick = () => apply
 $('mReset').onclick = () => { delete custom[theme]; try { localStorage.setItem('polygo.colors', JSON.stringify(custom)); } catch (e) {} applyTheme(theme); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') applyTheme('auto'); });
 
-// ---- view (the eye at the top): wireframe and points on or off ----
+// ---- view (in the Menu since v0.30; the eye at the top before): wireframe and points on or off ----
 function syncView() {
   for (const [id, k] of [['vWire', 'wire'], ['vPts', 'pts']]) $(id).setAttribute('aria-checked', SHOW[k]);
-  $('bEye').classList.toggle('shut', !SHOW.wire || !SHOW.pts);
-  $('bEye').setAttribute('aria-label', 'View: wireframe ' + (SHOW.wire ? 'on' : 'off') + ', points ' + (SHOW.pts ? 'on' : 'off'));
 }
-function viewPop(open) { $('viewPop').hidden = !open; $('bEye').setAttribute('aria-expanded', open); }
-$('bEye').onclick = e => { e.stopPropagation(); viewPop($('viewPop').hidden); };
 for (const [id, k, name] of [['vWire', 'wire', 'Wireframe'], ['vPts', 'pts', 'Points']]) $(id).onclick = () => {
   SHOW[k] = !SHOW[k]; syncView(); rebuild(); hint(name + (SHOW[k] ? ' on' : ' off'), 1200);
   try { localStorage.setItem('polygo.view', JSON.stringify(SHOW)); } catch (e) {} };
-addEventListener('pointerdown', e => { if (!$('viewPop').hidden && !e.target.closest('#viewPop,#bEye')) viewPop(false); }, true);
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('viewPop').hidden) viewPop(false); });
 try { Object.assign(SHOW, JSON.parse(localStorage.getItem('polygo.view') || '{}')); } catch (e) {}
 syncView();
 
@@ -910,7 +903,7 @@ $('pOk').onclick = () => primClose(true);
 // the shape picker
 function renderShapes() { $('shapePop').innerHTML = Object.entries(SHAPES).map(([k, s]) => `<button type="button" role="menuitem" data-shape="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg>${s.name}</button>`).join('');
   $('shapePop').querySelectorAll('[data-shape]').forEach(b => b.onclick = () => addShape(b.dataset.shape)); }
-function shapePop(open) { $('shapePop').hidden = !open; $('bShape').setAttribute('aria-expanded', open); if (open) { viewPop(false); partsPop(false); } }
+function shapePop(open) { $('shapePop').hidden = !open; $('bShape').setAttribute('aria-expanded', open); if (open) partsPop(false); }
 { const b = $('bShape'); let t = 0, held = false, downOn = false;
   b.addEventListener('pointerdown', e => { downOn = true; held = false; t = setTimeout(() => { held = true; shapePop(true); if (navigator.vibrate) navigator.vibrate(15); }, 380); });
   b.addEventListener('pointermove', e => { if (!held) return; const o = document.elementFromPoint(e.clientX, e.clientY), it = o && o.closest('[data-shape]');
@@ -950,7 +943,7 @@ function selectPart(id, on) { const vs = partVerts(new Set([id]));
   else { vs.forEach(i => sel.p.delete(i)); F.forEach((f, fi) => { if (vs.has(f[0])) sel.f.delete(fi); }); for (const k of [...sel.e]) if (vs.has(+k.split(',')[0])) sel.e.delete(k); } }
 function tickPart(id) { const p = partOf(id); if (!p) return; const on = !ticked(partState()).some(q => q.id === id);
   if (p.hidden) on ? hidTick.add(id) : hidTick.delete(id); else selectPart(id, on); rebuild(); renderParts(); }
-function partsPop(open) { $('partsPop').hidden = !open; $('bParts').setAttribute('aria-expanded', open); if (open) { viewPop(false); shapePop(false); renderParts(); } }
+function partsPop(open) { $('partsPop').hidden = !open; $('bParts').setAttribute('aria-expanded', open); if (open) { shapePop(false); renderParts(); } }
 $('bParts').onclick = e => { e.stopPropagation(); partsPop($('partsPop').hidden); };
 addEventListener('pointerdown', e => { if (!$('partsPop').hidden && !e.target.closest('#partsPop,#bParts')) partsPop(false); }, true);
 $('pAll').onclick = () => { const all = $('pAll').textContent === 'All';

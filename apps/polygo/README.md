@@ -4,6 +4,10 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.30 (2026-11-30)
+- The **Cam** button (bottom left) now shows the eye icon.
+- The **Wireframe** and **Points** switches moved from the eye at the top into the **Menu**, under *View*. The top bar is now undo, redo and the shape pyramid.
+
 ## v0.29 (2026-11-30)
 - **Cam button** (bottom left): the camera only moves while it's held. Hold it with one finger and use the other hand: drag to turn the view, pinch to zoom, two fingers to pan. With a mouse, click Cam to turn it on or off, or hold Space.
 - Without Cam held, touches on the scene only ever edit: tap, lasso, move, cut, transform.
