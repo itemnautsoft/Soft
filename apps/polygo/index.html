@@ -106,6 +106,17 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 #rigBar{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 92px);z-index:7}
 #rigBar span{background:var(--panel);color:var(--fg);border-radius:20px;padding:8px 14px;font-size:13px;box-shadow:0 2px 6px var(--shadow)}
 #rigBar button{min-height:40px;padding:6px 14px;border:none;border-radius:20px;background:var(--panel);color:var(--fg);box-shadow:0 2px 6px var(--shadow);font-size:14px;cursor:pointer}
+body.teddyOn>*:not(#teddy):not(canvas):not(#ask){visibility:hidden!important}
+#teddy{position:fixed;inset:0;z-index:40;font-family:Tahoma,Verdana,Arial,sans-serif;color:#000}
+#tdSurf{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+#tdLabel{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));color:#e0182d;font-size:12px;letter-spacing:.06em;pointer-events:none}
+#tdSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#tdPath,#tdRef{fill:none;stroke:#e0182d;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#tdRef{stroke-dasharray:6 5}
+#tdBar{position:absolute;left:0;right:0;bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:#c0c0c0;border-top:2px solid #fff;display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+#tdBar button{min-height:34px;min-width:50px;padding:0 8px;font:13px Tahoma,Verdana,Arial,sans-serif;color:#000;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf;border-radius:0;cursor:pointer}
+#tdBar button:active,#tdBar button.on{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080;background:#b4b4b4}
+#tdBar button:focus-visible{outline:1px dotted #000;outline-offset:-6px}
+#tdHelp{position:absolute;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:#777;pointer-events:none;padding:0 14px;line-height:1.4}
 #menu{position:fixed;inset:0;background:var(--scrim);z-index:30;display:flex;justify-content:flex-end}
 #menuS{background:var(--panel);color:var(--fg);width:min(380px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 16px;box-shadow:-8px 0 30px var(--shadow);display:flex;flex-direction:column;gap:20px;font-family:system-ui,-apple-system,sans-serif}
 #menuS section{display:flex;flex-direction:column}
@@ -185,12 +196,17 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <section><h3>Project</h3><div class="mRow"><button type="button" id="mNew">🆕 New</button><button type="button" id="mOpen">📂 Open</button><button type="button" id="mSave">💾 Save</button></div>
 <p class="mNote">Open takes Polygo projects (.polygo) and sculpts: BLEND, OBJ, GLB, STL, PLY, FBX, DAE. Save makes a .polygo file with your mesh and sculpt, to carry on later or on another device. Your work is also kept on this device as you go.</p></section>
 <section><h3>Export model</h3><div class="mRow" id="mExp"><button type="button" data-f="obj">OBJ</button><button type="button" data-f="glb">GLB</button><button type="button" data-f="stl">STL</button><button type="button" data-f="ply">PLY</button></div></section>
-<section><h3>Tools</h3><button type="button" class="mWide" id="mAuto">✨ Auto retopology (quads)</button></section>
+<section><h3>Tools</h3><button type="button" class="mWide" id="mAuto">✨ Auto retopology (quads)</button>
+<button type="button" class="mWide" id="mTeddy" style="margin-top:8px">🧸 Teddy mode</button>
+<p class="mNote">A recreation of Teddy, Takeo Igarashi's 1999 sketch modeller: draw outlines and strokes to create, paint, extrude, cut, smooth and bend.</p></section>
 <section><h3>Theme</h3><div id="mTheme" role="group" aria-label="Theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="yellow">Yellow</button></div>
 <div id="mColors"></div><button type="button" class="mWide" id="mReset">Reset this theme's colours</button>
 <p class="mNote">Yellow is the high-contrast look: yellow background and floor, white meshes, hard black shadows. Colour changes are kept for each theme.</p></section>
 <section><h3>Buttons and gestures</h3><div id="mHelp"></div></section>
 </div></div>
+<div id="teddy" hidden><div id="tdSurf"></div><svg id="tdSvg" aria-hidden="true"><path id="tdRef" d=""/><path id="tdPath" d=""/></svg>
+<div id="tdLabel" aria-live="polite"></div><div id="tdHelp" aria-live="polite"></div>
+<div id="tdBar"><button type="button" id="tdInit">Init</button><button type="button" id="tdUndo">Undo</button><button type="button" id="tdBend">Bend</button><button type="button" id="tdStyle">Style</button><button type="button" id="tdUse">To Polygo</button><button type="button" id="tdExit">Exit</button></div></div>
 <button id="peekBtn" type="button" aria-controls="pad leftBar"></button>
 <div id="leftBar"><button class="b" id="bTuto" title="Tuto on or off">🏀</button><button class="b" id="bLasso" title="Lasso: Tuto ropes in points or faces">➰</button></div>
 <div id="pad"><div id="padModes" role="group" aria-label="Controller mode"><button type="button" data-m="t" class="on" title="Move (transform)">T</button><button type="button" data-m="s" title="Scale">S</button><button type="button" data-m="r" title="Rotate">R</button></div>
@@ -1350,7 +1366,7 @@ $('bTex').onclick=()=>{texOn=!texOn;$('bTex').classList.toggle('off',!texOn);
   if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain white view');meshGeo()};
 $('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
 document.querySelectorAll('#expMenu button').forEach(b=>b.onclick=()=>{$('expMenu').style.display='none';exportAs(b.dataset.f)});
-addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;if(TD.on){if(e.key.toLowerCase()==='z'){e.preventDefault();tdUndo()}return}const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
 
 // ======================= TUTO =======================
 // Tuto, from itemnautsoft/Tuto (Tuto Maker). His body, poses and dribble below are copied from that game unchanged,
@@ -3214,6 +3230,7 @@ const HELP_ITEMS = [
   ['🎨', 'Texture', 'Puts the sculpt\'s own texture on the low-poly mesh'],
   ['✏️', 'Draw', 'Draw an outline to puff up a shape (Soft) or cut one out (Sharp), or a line for a tube. A see-through preview shows the shape as you draw. With a pen, fingers only turn the view'],
   ['🦴', 'Rig', 'Every shape has a skeleton. Drag a dot to bend it; the big ringed dot moves the whole shape'],
+  ['🧸', 'Teddy mode', 'In the menu: a recreation of Teddy (1999). Draw outlines and strokes to create, paint, extrude, cut, smooth and bend'],
   ['⬇', 'Export', 'Download the low-poly mesh as OBJ, GLB, STL or PLY'],
   ['💾', 'Save project', 'A .polygo file with your mesh and sculpt, to carry on later or on another device'],
   ['📂', 'Open', 'Open a .polygo project, or import a sculpt (BLEND, OBJ, GLB, STL, PLY, FBX, DAE)'],
@@ -3323,11 +3340,435 @@ async function restoreAutosave() {
     return true;
   } catch (e) { AS.ready = true; return false; }
 }
+// ---------- Teddy mode mesh operations (plain maths, no three.js) ----------
+// One closed triangle mesh { P: [[x,y,z]], T: [[a,b,c]] }, wound outwards, like Teddy's. Operations keep it closed:
+//   region()   : triangles reachable from a start triangle that pass a test (e.g. "projects inside the drawn loop")
+//   loopOf()   : the boundary of a region, in the region's own winding
+//   extrude()  : replace a region with a swept tube whose first ring IS the region's boundary, so it joins seamlessly
+//   cut()      : slice by a plane, drop the positive side, cap the hole flat (returns the cap triangles)
+//   fair()     : rebuild the inside of a region as a smooth surface (boundary held), for Teddy's smoothing
+//   compact()  : drop unused points
+const TEDG = (() => {
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const triN = (P, t) => crs(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]]));
+function edgeOwner(T) { const m = new Map(); T.forEach((t, i) => { for (let k = 0; k < 3; k++) m.set(t[k] + ',' + t[(k + 1) % 3], i); }); return m; }
+// flood from `start` through shared edges, keeping triangles that pass `ok`
+function region(T, start, ok) {
+  const own = edgeOwner(T), seen = new Set([start]), q = [start];
+  while (q.length) { const i = q.pop(), t = T[i];
+    for (let k = 0; k < 3; k++) { const j = own.get(t[(k + 1) % 3] + ',' + t[k]); if (j !== undefined && !seen.has(j) && ok(j)) { seen.add(j); q.push(j); } } }
+  return seen;
+}
+// fill in anything the region encloses, so its boundary is a single loop (keep the largest outside piece)
+function solidify(T, R) {
+  const own = edgeOwner(T), comp = new Int32Array(T.length).fill(-1); let nc = 0; const sizes = [];
+  for (let s = 0; s < T.length; s++) { if (R.has(s) || comp[s] >= 0) continue;
+    const q = [s]; comp[s] = nc; let n = 0;
+    while (q.length) { const i = q.pop(); n++; const t = T[i];
+      for (let k = 0; k < 3; k++) { const j = own.get(t[(k + 1) % 3] + ',' + t[k]); if (j !== undefined && !R.has(j) && comp[j] < 0) { comp[j] = nc; q.push(j); } } }
+    sizes.push(n); nc++; }
+  if (nc <= 1) return R;
+  const big = sizes.indexOf(Math.max(...sizes)), out = new Set(R);
+  for (let i = 0; i < T.length; i++) if (!R.has(i) && comp[i] !== big) out.add(i);
+  return out;
+}
+// boundary loops of a region, each in the region's winding (edge a→b of a region triangle whose twin is outside)
+function loopsOf(T, R) {
+  const own = edgeOwner(T), next = new Map();
+  for (const i of R) { const t = T[i]; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], j = own.get(b + ',' + a); if (j === undefined || !R.has(j)) next.set(a, b); } }
+  const loops = [], used = new Set();
+  for (const s of next.keys()) { if (used.has(s)) continue; const L = []; let v = s, g = 0;
+    while (!used.has(v) && g++ < 1e6) { used.add(v); L.push(v); v = next.get(v); if (v === undefined) break; }
+    if (L.length >= 3) loops.push(L); }
+  return loops.sort((a, b) => b.length - a.length);
+}
+const loopOf = (T, R) => loopsOf(T, R)[0] || null;
+// Newell normal and centre of a loop of points
+function loopFrame(P, L) {
+  let c = [0, 0, 0], n = [0, 0, 0]; L.forEach(i => { c = add(c, P[i]); }); c = mul(c, 1 / L.length);
+  for (let k = 0; k < L.length; k++) { const a = P[L[k]], b = P[L[(k + 1) % L.length]]; n = add(n, [(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])]); }
+  return { c, n: norm(n) };
+}
+function qFrom(a, b) { const d = dot(a, b);
+  if (d < -0.999999) { let ax = crs([1, 0, 0], a); if (len(ax) < 1e-6) ax = crs([0, 1, 0], a); ax = norm(ax); return [ax[0], ax[1], ax[2], 0]; }
+  const c = crs(a, b), q = [c[0], c[1], c[2], 1 + d], l = Math.hypot(...q); return q.map(v => v / l); }
+function qRot(q, v) { const u = [q[0], q[1], q[2]], t = mul(crs(u, v), 2); return add(add(v, mul(t, q[3])), crs(u, t)); }
+// Sweep: remove region R and grow rings from its boundary. levels: [{ c: centre, s: scale, t: direction }] after the base.
+// The base ring is the boundary itself; each later ring is the base shape (about its centre), turned from the base
+// normal to that level's direction, scaled, and moved to that level's centre. The last level is closed with a point.
+function extrude(P, T, R, levels) {
+  const L = loopOf(T, R); if (!L || !levels.length) return null;
+  const { c, n: nLoop } = loopFrame(P, L);
+  // the loop's own normal, turned to point out of the surface being replaced
+  let rn = [0, 0, 0]; for (const i of R) rn = add(rn, triN(P, T[i]));
+  const n = dot(nLoop, rn) < 0 ? mul(nLoop, -1) : nLoop;
+  const P2 = P.slice(), T2 = T.filter((_, i) => !R.has(i)), rings = [L];
+  for (const lv of levels) { const q = qFrom(n, norm(lv.t)), ring = [];
+    for (const i of L) ring.push(P2.push(add(lv.c, qRot(q, mul(sub(P[i], c), lv.s)))) - 1);
+    rings.push(ring); }
+  // which way round do the new walls go? The removed triangles used edge a→b; the walls must use a→b too.
+  for (let k = 0; k + 1 < rings.length; k++) { const A = rings[k], B = rings[k + 1], m = A.length;
+    for (let i = 0; i < m; i++) { const a = A[i], b = A[(i + 1) % m], a2 = B[i], b2 = B[(i + 1) % m];
+      T2.push([a, b, b2], [a, b2, a2]); } }
+  const last = rings[rings.length - 1], lv = levels[levels.length - 1];
+  const tip = P2.push(add(lv.c, mul(norm(lv.t), 0.15 * lv.s * ringRadius(P, L, c)))) - 1;
+  for (let i = 0; i < last.length; i++) T2.push([last[i], last[(i + 1) % last.length], tip]);
+  return { P: P2, T: T2, loop: L, normal: n, centre: c };
+}
+function ringRadius(P, L, c) { let r = 0; for (const i of L) r += len(sub(P[i], c)); return r / L.length; }
+// plane cut: drop the side where dot(p, n) > d, cap the opening flat. Returns the cap's triangle indices too.
+function cut(P, T, n, d) {
+  const s = P.map(p => { const v = dot(p, n) - d; return v === 0 ? -1e-12 : v; });
+  const P2 = P.slice(), T2 = [], cache = new Map(), capE = new Map();
+  const cross_ = (a, b) => { const k = a < b ? a + ',' + b : b + ',' + a; if (cache.has(k)) return cache.get(k);
+    const u = s[a] / (s[a] - s[b]), i = P2.push(add(P[a], mul(sub(P[b], P[a]), u))) - 1; cache.set(k, i); return i; };
+  let removed = 0;
+  for (const t of T) {
+    const pos = t.map(i => s[i] > 0);
+    if (!pos.some(x => x)) { T2.push(t.slice()); continue; }
+    if (pos.every(x => x)) { removed++; continue; }
+    removed++;
+    const poly = [], onPlane = [];
+    for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3];
+      if (!pos[k]) { poly.push(a); onPlane.push(false); }
+      if (pos[k] !== pos[(k + 1) % 3]) { poly.push(cross_(a, b)); onPlane.push(true); } }
+    for (let k = 1; k + 1 < poly.length; k++) T2.push([poly[0], poly[k], poly[k + 1]]);
+    for (let k = 0; k < poly.length; k++) { const k2 = (k + 1) % poly.length; if (onPlane[k] && onPlane[k2]) capE.set(poly[k], poly[k2]); }
+  }
+  if (!removed) return null;
+  // cap each opening: the cap uses the opposite direction of the kept edges
+  const capT = [], used = new Set();
+  const u0 = norm(Math.abs(n[0]) < 0.9 ? crs(n, [1, 0, 0]) : crs(n, [0, 1, 0])), v0 = crs(n, u0);
+  for (const s0 of capE.keys()) { if (used.has(s0)) continue;
+    const L = []; let v = s0, g = 0; while (v !== undefined && !used.has(v) && g++ < 1e6) { used.add(v); L.push(v); v = capE.get(v); }
+    if (L.length < 3) continue;
+    const ring = L.slice().reverse();                    // cap winding
+    const p2 = ring.map(i => [dot(P2[i], u0), dot(P2[i], v0)]);
+    let a2 = 0; for (let k = 0; k < p2.length; k++) { const p = p2[k], q = p2[(k + 1) % p2.length]; a2 += p[0] * q[1] - q[0] * p[1]; }
+    const ord = a2 < 0 ? ring.slice().reverse() : ring, tri = DRAWG.earClip(ord.map(i => [dot(P2[i], u0), dot(P2[i], v0)]));
+    for (const t of tri) { let f = t.map(k => ord[k]); if (dot(triN(P2, f), n) < 0) f = [f[0], f[2], f[1]]; capT.push(T2.push(f) - 1); }
+  }
+  return { P: P2, T: T2, cap: new Set(capT) };
+}
+// smoothing: points inside the region move to the average of their neighbours, many times, with the boundary held
+function fair(P, T, R, iters = 120) {
+  const L = new Set(loopsOf(T, R).flat()), inner = new Set();
+  for (const i of R) for (const v of T[i]) if (!L.has(v)) inner.add(v);
+  const nb = new Map(); for (const v of inner) nb.set(v, new Set());
+  for (const t of T) for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; if (nb.has(a)) nb.get(a).add(b); if (nb.has(b)) nb.get(b).add(a); }
+  const P2 = P.map(p => p.slice());
+  for (let it = 0; it < iters; it++) for (const [v, ns] of nb) { let m = [0, 0, 0]; for (const w of ns) m = add(m, P2[w]); P2[v] = mul(m, 1 / ns.size); }
+  return P2;
+}
+function compact(P, T) {
+  const map = new Int32Array(P.length).fill(-1), P2 = [];
+  const T2 = T.map(t => t.map(i => { if (map[i] < 0) map[i] = P2.push(P[i]) - 1; return map[i]; }));
+  return { P: P2, T: T2, map };
+}
+// closest point on a triangle, with its barycentric weights
+function closestOnTri(p, a, b, c) {
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a), d1 = dot(ab, ap), d2 = dot(ac, ap);
+  if (d1 <= 0 && d2 <= 0) return [1, 0, 0];
+  const bp = sub(p, b), d3 = dot(ab, bp), d4 = dot(ac, bp); if (d3 >= 0 && d4 <= d3) return [0, 1, 0];
+  const vc = d1 * d4 - d3 * d2; if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); return [1 - v, v, 0]; }
+  const cp = sub(p, c), d5 = dot(ab, cp), d6 = dot(ac, cp); if (d6 >= 0 && d5 <= d6) return [0, 0, 1];
+  const vb = d5 * d2 - d1 * d6; if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); return [1 - w, 0, w]; }
+  const va = d3 * d6 - d5 * d4; if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / ((d4 - d3) + (d5 - d6)); return [0, 1 - w, w]; }
+  const den = 1 / (va + vb + vc), v = vb * den, w = vc * den; return [1 - v - w, v, w];
+}
+function bindPoint(P, T, p) {
+  let best = null, bd = Infinity;
+  T.forEach((t, i) => { const b = closestOnTri(p, P[t[0]], P[t[1]], P[t[2]]), q = add(add(mul(P[t[0]], b[0]), mul(P[t[1]], b[1])), mul(P[t[2]], b[2])), d = len(sub(q, p));
+    if (d < bd) { bd = d; best = { t: i, b }; } });
+  return best;
+}
+const at = (P, T, bd) => { const t = T[bd.t]; return add(add(mul(P[t[0]], bd.b[0]), mul(P[t[1]], bd.b[1])), mul(P[t[2]], bd.b[2])); };
+return { region, solidify, loopsOf, loopOf, loopFrame, extrude, cut, fair, compact, bindPoint, at, qFrom, qRot, triN, ringRadius };
+})();
+// ---------- Teddy mode: a recreation of Teddy (Igarashi, Matsuoka and Tanaka, SIGGRAPH 99), opened from the menu ----------
+// The look: a white page, thick black outlines, pencil-dot shading, red strokes and a red mode label, grey buttons.
+// Strokes do everything, read by where they start and end, as in Teddy's manual:
+//   empty page, any stroke           → CREATION: the outline is inflated into a round shape
+//   inside the shape, open           → PAINTING: the line is painted on the surface
+//   inside the shape, closed         → a red ring: then a side stroke EXTRUDES, a scribble SMOOTHS, a tap paints it
+//   across the shape, both ends out  → CUTTING: the left-hand side is removed; a tap finishes, a side stroke extrudes the cut
+//   scribble over a painted line     → erases it
+//   Bend, then a reference stroke and a target stroke → BENDING
+// Two fingers (or the right mouse button) turn the camera; pinch or scroll zooms.
+const TD = { on: false, P: [], T: [], lines: [], pending: null, bend: null, style: false, undo: [], stroke: null, ready: false, Line2: null };
+const tdScene = new THREE.Scene(); tdScene.background = new THREE.Color(0xffffff);
+const tdCam = new THREE.PerspectiveCamera(30, 1, 0.05, 100); tdCam.position.set(0, 0, 8);
+let tdControls = null, tdMesh = null, tdWire = null, tdRT = null;
+const tdLineGroup = new THREE.Group(); tdScene.add(tdLineGroup);
+// pencil shading: white where lit, more and more dots where the surface turns away from the light or the viewer
+const tdMat = new THREE.ShaderMaterial({ uniforms: { uDpr: { value: 1 } }, side: THREE.DoubleSide,
+  vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float uDpr; varying vec3 vN;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+      float lam = max(dot(n, normalize(vec3(-0.45, 0.65, 0.6))), 0.0), face = clamp(n.z, 0.0, 1.0);
+      float tone = (0.3 + 0.7 * lam) * mix(0.45, 1.0, smoothstep(0.0, 0.5, face));
+      vec2 cell = floor(gl_FragCoord.xy / (1.25 * uDpr)), cell2 = floor((gl_FragCoord.xy + vec2(3.0, 1.0)) / (2.0 * uDpr));
+      float p = clamp((0.62 - tone) * 1.5, 0.0, 0.75);
+      float ink = step(hash(cell), p) * step(0.35, hash(cell2 * 1.7));
+      gl_FragColor = vec4(vec3(mix(1.0, 0.13, ink)), 1.0); }` });
+const tdFlat = new THREE.MeshLambertMaterial({ color: 0xd8d8d8, flatShading: true, side: THREE.DoubleSide });
+tdScene.add(new THREE.HemisphereLight(0xffffff, 0x777777, 1.6)); { const l = new THREE.DirectionalLight(0xffffff, 1.4); l.position.set(-2, 3, 4); tdScene.add(l); }
+// outlines: draw the scene off-screen, then ink every place where depth jumps (silhouettes and folds, not seams)
+const tdQuadScene = new THREE.Scene(), tdQuadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const tdQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { tColor: { value: null }, tDepth: { value: null }, uPx: { value: new THREE.Vector2() }, uR: { value: 1.6 }, uNear: { value: 0.05 }, uFar: { value: 100 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `uniform sampler2D tColor, tDepth; uniform vec2 uPx; uniform float uR, uNear, uFar; varying vec2 vUv;
+    float lin(float d){ float z = d * 2.0 - 1.0; return (2.0 * uNear * uFar) / (uFar + uNear - z * (uFar - uNear)); }
+    float D(vec2 o){ return texture2D(tDepth, vUv + o * uPx * uR).x; }
+    void main(){ vec4 col = texture2D(tColor, vUv); float d0 = D(vec2(0.0)), l0 = lin(d0); float e = 0.0; bool bg0 = d0 > 0.99999;
+      vec2 dirs[4]; dirs[0] = vec2(1.0, 0.0); dirs[1] = vec2(0.0, 1.0); dirs[2] = vec2(0.7, 0.7); dirs[3] = vec2(0.7, -0.7);
+      for (int i = 0; i < 4; i++) { float a = D(dirs[i]), b = D(-dirs[i]);
+        if ((a > 0.99999) != bg0 || (b > 0.99999) != bg0) { e = 1.0; continue; }
+        if (bg0) continue;
+        float la = lin(a), lb = lin(b); if (abs(la + lb - 2.0 * l0) > 0.035 * l0) e = 1.0; }
+      gl_FragColor = mix(col, vec4(0.0, 0.0, 0.0, 1.0), e); }`, depthTest: false, depthWrite: false }));
+tdQuadScene.add(tdQuad);
+function tdSize() {
+  const s = renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (!tdRT) { tdRT = new THREE.WebGLRenderTarget(s.x, s.y); tdRT.depthTexture = new THREE.DepthTexture(s.x, s.y); }
+  else tdRT.setSize(s.x, s.y);
+  tdQuad.material.uniforms.uPx.value.set(1 / s.x, 1 / s.y); tdQuad.material.uniforms.uR.value = 1.6 * renderer.getPixelRatio();
+  tdMat.uniforms.uDpr.value = renderer.getPixelRatio();
+  tdCam.aspect = innerWidth / innerHeight; tdCam.updateProjectionMatrix();
+  tdLineGroup.children.forEach(o => o.material.resolution && o.material.resolution.set(innerWidth, innerHeight));
+}
+function tdFrame() {
+  tdControls.update();
+  tdQuad.material.uniforms.tColor.value = tdRT.texture; tdQuad.material.uniforms.tDepth.value = tdRT.depthTexture;
+  const sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
+  renderer.setRenderTarget(tdRT); renderer.render(tdScene, tdCam); renderer.setRenderTarget(null);
+  if (TD.style) renderer.render(tdScene, tdCam); else renderer.render(tdQuadScene, tdQuadCam);
+  renderer.shadowMap.enabled = sh;
+}
+// ---- the mesh on screen ----
+function tdBuild() {
+  if (tdMesh) { tdScene.remove(tdMesh); tdMesh.geometry.dispose(); tdMesh = null; }
+  if (tdWire) { tdScene.remove(tdWire); tdWire.geometry.dispose(); tdWire = null; }
+  if (TD.T.length) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(TD.P.flat(), 3)); g.setIndex(TD.T.flat()); g.computeVertexNormals();
+    tdMesh = new THREE.Mesh(g, TD.style ? tdFlat : tdMat); tdScene.add(tdMesh);
+    if (TD.style) { tdWire = new THREE.LineSegments(new THREE.WireframeGeometry(g), new THREE.LineBasicMaterial({ color: 0x000000 })); tdScene.add(tdWire); }
+  }
+  tdDrawLines(); tdLabel();
+}
+const tdOff = () => 0.006 * Math.max(1, tdCam.position.distanceTo(tdControls ? tdControls.target : new THREE.Vector3()) / 8);
+function tdLinePos(bd) { const t = TD.T[bd.t]; if (!t) return null; const p = TEDG.at(TD.P, TD.T, bd), n = TEDG.triN(TD.P, t), l = Math.hypot(...n) || 1, o = tdOff();
+  return [p[0] + n[0] / l * o, p[1] + n[1] / l * o, p[2] + n[2] / l * o]; }
+function tdLineObj(pts, color) {
+  const flat = pts.flat(); if (flat.length < 6) return null;
+  if (TD.Line2) { const g = new TD.LineGeometry(); g.setPositions(flat);
+    const m = new TD.LineMaterial({ color, linewidth: 3.2, worldUnits: false }); m.resolution.set(innerWidth, innerHeight); return new TD.Line2(g, m); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(flat, 3)); return new THREE.Line(g, new THREE.LineBasicMaterial({ color }));
+}
+function tdDrawLines() {
+  tdLineGroup.clear();
+  const add = (bds, color) => { let run = []; const flush = () => { const o = tdLineObj(run, color); if (o) tdLineGroup.add(o); run = []; };
+    for (const bd of bds) { const p = bd ? tdLinePos(bd) : null; if (p) run.push(p); else flush(); } flush(); };
+  TD.lines.forEach(l => add(l.pts, 0x000000));
+  if (TD.pending && TD.pending.ring) add(TD.pending.ring, 0xe0182d);
+}
+function tdLabel() {
+  const t = TD.bend ? 'BENDING' : !TD.T.length ? 'CREATION' : TD.pending ? 'EXTRUSION' : '';
+  $('tdLabel').textContent = t;
+  $('tdBend').classList.toggle('on', !!TD.bend); $('tdStyle').classList.toggle('on', TD.style);
+  $('tdHelp').textContent = TD.bend ? (TD.bend.ref ? 'Now draw the target stroke' : 'Draw the reference stroke along the part to bend')
+    : !TD.T.length ? 'Draw an outline to make a shape'
+    : TD.pending ? (TD.pending.kind === 'cut' ? 'Draw a stroke out from the cut to extrude it, or tap to finish' : 'Turn the model and draw the extrusion from the red line · scribble to smooth · tap to paint it')
+    : 'Draw on it to paint · a loop on it to extrude · across it to cut · scribble on a line to erase · two fingers turn';
+}
+// ---- screen helpers ----
+const _tv = new THREE.Vector3(), tdRay = new THREE.Raycaster();
+function tdScr(p) { _tv.set(p[0], p[1], p[2]).project(tdCam); return [(_tv.x + 1) / 2 * innerWidth, (1 - _tv.y) / 2 * innerHeight, _tv.z]; }
+function tdHit(x, y) { if (!tdMesh) return null; tdRay.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1), tdCam); return tdRay.intersectObject(tdMesh)[0] || null; }
+function tdRayPlane(x, y, plane) { tdRay.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1), tdCam); const v = new THREE.Vector3(); return tdRay.ray.intersectPlane(plane, v) ? v : null; }
+const tdView = () => tdCam.getWorldDirection(new THREE.Vector3());
+function hull(pts) { const p = pts.map(q => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (p.length < 3) return p;
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); }
+const isScribble = pts => { const h = hull(pts); return h.length >= 3 && DRAWG.strokeLength(pts, false) / DRAWG.strokeLength(h, true) > 1.5; };
+function tdBind(x, y) { const h = tdHit(x, y); if (!h) return null; const t = TD.T[h.faceIndex]; if (!t) return null;
+  const b = new THREE.Vector3(); THREE.Triangle.getBarycoord(h.point, new THREE.Vector3(...TD.P[t[0]]), new THREE.Vector3(...TD.P[t[1]]), new THREE.Vector3(...TD.P[t[2]]), b);
+  return { t: h.faceIndex, b: [b.x, b.y, b.z], d: h.distance }; }
+// ---- undo (Teddy kept two steps; this keeps thirty) ----
+function tdSave() { TD.undo.push(JSON.stringify([TD.P, TD.T, TD.lines.map(l => ({ pts: l.pts }))])); if (TD.undo.length > 30) TD.undo.shift(); }
+function tdUndo() { if (!TD.undo.length) return; const s = JSON.parse(TD.undo.pop()); TD.P = s[0]; TD.T = s[1]; TD.lines = s[2]; TD.pending = null; TD.bend = null; tdBuild(); }
+// keep painted lines on the surface through changes that renumber triangles
+function tdRebind(oldP, oldT, keep) {
+  for (const l of TD.lines) l.pts = l.pts.map(bd => { if (!bd) return null; const t = oldT[bd.t]; if (!t) return null;
+    const p = TEDG.at(oldP, oldT, bd); if (keep && !keep(p, bd)) return null; const nb = TEDG.bindPoint(TD.P, TD.T, p); return nb ? { t: nb.t, b: nb.b } : null; });
+  TD.lines = TD.lines.filter(l => l.pts.filter(Boolean).length > 1);
+}
+// ---- the operations ----
+function tdCreate(spts) {
+  const pl = (() => { const n = tdView().negate(), W = tdControls.target.clone(); return new THREE.Plane().setFromNormalAndCoplanarPoint(n, W); })();
+  const e = tdCam.matrixWorld.elements, u = [e[0], e[1], e[2]], v = [e[4], e[5], e[6]], n = [e[8], e[9], e[10]], W = tdControls.target;
+  const pts = []; for (const p of spts) { const q = tdRayPlane(p[0], p[1], pl); if (q) pts.push([(q.x - W.x) * u[0] + (q.y - W.y) * u[1] + (q.z - W.z) * u[2], (q.x - W.x) * v[0] + (q.y - W.y) * v[1] + (q.z - W.z) * v[2]]); }
+  if (pts.length < 8) return;
+  const L = DRAWG.strokeLength(pts, true); let out = DRAWG.smooth(DRAWG.resample(pts, L / 90, true), true, 2).map(p => [p[0], p[1]]);
+  if (DRAWG.selfCrosses(out)) return tdSay('The outline crosses itself. Try again');
+  const s = DRAWG.soft(out, { cell: DRAWG.bbox(out).diag / 30 });
+  tdSave(); TD.P = s.P.map(p => [W.x + u[0] * p[0] + v[0] * p[1] + n[0] * p[2], W.y + u[1] * p[0] + v[1] * p[1] + n[1] * p[2], W.z + u[2] * p[0] + v[2] * p[1] + n[2] * p[2]]);
+  TD.T = s.F; TD.lines = []; tdBuild();
+}
+function tdPaint(spts) {
+  const pts = DRAWG.resample(spts, 4, false), bds = pts.map(p => tdBind(p[0], p[1]));
+  for (let i = 1; i < bds.length; i++) if (bds[i] && bds[i - 1] && Math.abs(bds[i].d - bds[i - 1].d) > 0.25) bds[i] = null;   // don't jump across a fold
+  if (bds.filter(Boolean).length < 2) return;
+  tdSave(); TD.lines.push({ pts: bds.map(b => b && { t: b.t, b: b.b }) }); tdDrawLines();
+}
+function tdProjectedInside(poly) { return i => { const t = TD.T[i]; const c = [0, 1, 2].map(k => (TD.P[t[0]][k] + TD.P[t[1]][k] + TD.P[t[2]][k]) / 3), s = tdScr(c); return pointInPoly(s[0], s[1], poly); }; }
+function tdRing(spts) {        // a closed stroke on the surface: the red ring, waiting for the next stroke
+  const poly = spts.map(p => [p[0], p[1]]), cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
+  const inside = tdProjectedInside(poly), view = tdView(), cpos = tdCam.position;
+  const facing = i => { const t = TD.T[i], n = TEDG.triN(TD.P, t), p = TD.P[t[0]]; return n[0] * (p[0] - cpos.x) + n[1] * (p[1] - cpos.y) + n[2] * (p[2] - cpos.z) < 0; };
+  let h = tdHit(cx, cy), start = h ? h.faceIndex : -1;
+  if (start < 0 || !inside(start)) { for (const p of poly) { const hh = tdHit(p[0], p[1]); if (hh && inside(hh.faceIndex)) { start = hh.faceIndex; break; } } }
+  if (start < 0) return tdSay('Draw the loop on the shape');
+  let R = TEDG.region(TD.T, start, j => inside(j) && facing(j)); R = TEDG.solidify(TD.T, R);
+  let Rall = TEDG.solidify(TD.T, TEDG.region(TD.T, start, inside));
+  if (R.size < 2 || TEDG.loopsOf(TD.T, R).length !== 1) return tdSay('That loop is too small. Draw it a bit bigger');
+  const ring = DRAWG.resample(spts, 4, true).map(p => { const b = tdBind(p[0], p[1]); return b && { t: b.t, b: b.b }; }); ring.push(ring[0]);
+  TD.pending = { kind: 'loop', R, Rall, ring }; tdDrawLines(); tdLabel();
+}
+function tdExtrude(spts) {     // the side stroke: its two halves give the width, their middle gives the spine
+  const pd = TD.pending, L = TEDG.loopOf(TD.T, pd.R); if (!L) { TD.pending = null; return tdLabel(); }
+  const fr = TEDG.loopFrame(TD.P, L); let rn = [0, 0, 0]; for (const i of pd.R) { const q = TEDG.triN(TD.P, TD.T[i]); rn = [rn[0] + q[0], rn[1] + q[1], rn[2] + q[2]]; }
+  const n = new THREE.Vector3(...fr.n); if (n.dot(new THREE.Vector3(...rn)) < 0) n.negate();
+  const c = new THREE.Vector3(...fr.c), v = tdView();
+  if (Math.abs(n.dot(v)) > 0.8) return tdSay('Turn the model so the red line is seen from the side, then draw the extrusion');
+  let u = new THREE.Vector3().crossVectors(v, n); if (u.length() < 0.15) u.setFromMatrixColumn(tdCam.matrixWorld, 0); u.normalize();
+  const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3().crossVectors(n, u).normalize(), c);
+  const S = DRAWG.resample(spts, DRAWG.strokeLength(spts, false) / 80, false), cs = tdScr(fr.c);
+  let apex = 0, ad = -1; S.forEach((p, i) => { const d = Math.hypot(p[0] - cs[0], p[1] - cs[1]); if (d > ad) { ad = d; apex = i; } });
+  if (apex < 2 || apex > S.length - 3) return tdSay('Draw the extrusion as one stroke out from the red line and back to its other side');
+  const K = 14, A = DRAWG.resample(S.slice(0, apex + 1), DRAWG.strokeLength(S.slice(0, apex + 1), false) / K, false), B = DRAWG.resample(S.slice(apex).reverse(), DRAWG.strokeLength(S.slice(apex), false) / K, false);
+  const m = Math.min(A.length, B.length), C = [], w = [];
+  for (let k = 0; k < m; k++) { const a = tdRayPlane(A[k][0], A[k][1], plane), b = tdRayPlane(B[k][0], B[k][1], plane); if (!a || !b) return tdSay('Turn the model so the red line is seen from the side, then draw the extrusion');
+    C.push(a.clone().add(b).multiplyScalar(0.5)); w.push(a.distanceTo(b) / 2); }
+  const off = c.clone().sub(C[0]); C.forEach(p => p.add(off));
+  const levels = []; for (let k = 1; k < m; k++) { const t = (k + 1 < m ? C[k + 1].clone().sub(C[k - 1]) : C[k].clone().sub(C[k - 1])).normalize();
+    levels.push({ c: C[k].toArray(), s: Math.max(0.03, w[k] / (w[0] || 1e-9)), t: t.toArray() }); }
+  const oldP = TD.P, oldT = TD.T, R = pd.R, r = TEDG.extrude(TD.P, TD.T, R, levels); if (!r) return;
+  tdSave(); const cpt = TEDG.compact(r.P, r.T); TD.P = cpt.P; TD.T = cpt.T; TD.pending = null;
+  tdRebind(oldP, oldT, (p, bd) => !R.has(bd.t)); tdBuild();
+}
+function tdSmooth() {          // a ring, then a scribble: the surface inside is rebuilt smooth
+  tdSave(); TD.P = TEDG.fair(TD.P, TD.T, TD.pending.Rall, 150); TD.pending = null; tdBuild();
+}
+function tdCut(spts) {
+  const a = spts[0], b = spts[spts.length - 1];
+  const pa = tdRayPlane(a[0], a[1], new THREE.Plane().setFromNormalAndCoplanarPoint(tdView().negate(), tdControls.target));
+  const pb = tdRayPlane(b[0], b[1], new THREE.Plane().setFromNormalAndCoplanarPoint(tdView().negate(), tdControls.target));
+  if (!pa || !pb) return;
+  // the cutting plane holds the stroke and the view direction; its normal points to the stroke's left
+  const along = pb.clone().sub(pa), nrm = new THREE.Vector3().crossVectors(tdCam.position.clone().sub(pa), along).normalize();
+  const oldP = TD.P, oldT = TD.T, d = nrm.dot(pa), r = TEDG.cut(TD.P, TD.T, nrm.toArray(), d);
+  if (!r) return;
+  if (!r.T.length) return tdSay('That would cut everything away');
+  tdSave(); const cpt = TEDG.compact(r.P, r.T); TD.P = cpt.P; TD.T = cpt.T;
+  tdRebind(oldP, oldT, p => nrm.x * p[0] + nrm.y * p[1] + nrm.z * p[2] <= d + 1e-6);
+  TD.pending = r.cap.size ? { kind: 'cut', R: r.cap, Rall: r.cap } : null; tdBuild();
+}
+function tdErase(spts) {
+  const h = hull(spts), under = l => l.pts.some(bd => { const p = bd && tdLinePos(bd); if (!p) return false; const s = tdScr(p); return s[2] < 1 && pointInPoly(s[0], s[1], h); });
+  if (!TD.lines.some(under)) return false;
+  tdSave(); TD.lines = TD.lines.filter(l => !under(l)); tdDrawLines(); return true;
+}
+function tdBendApply(ref, tgt) {
+  const N = 48, R = DRAWG.smooth(DRAWG.resample(ref, DRAWG.strokeLength(ref, false) / N, false), false, 2), G = DRAWG.smooth(DRAWG.resample(tgt, DRAWG.strokeLength(tgt, false) / N, false), false, 2);
+  const m = Math.min(R.length, G.length); if (m < 3) return;
+  const frame = (S, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(m - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  tdSave();
+  const v = new THREE.Vector3();
+  TD.P = TD.P.map(p => { v.set(p[0], p[1], p[2]).project(tdCam); const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
+    let bi = 0, bu = 0, bd = Infinity;
+    for (let i = 0; i + 1 < m; i++) { const a = R[i], b = R[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9, u = Math.max(0, Math.min(1, ((sx - a[0]) * dx + (sy - a[1]) * dy) / L));
+      const d = Math.hypot(sx - a[0] - u * dx, sy - a[1] - u * dy); if (d < bd) { bd = d; bi = i; bu = u; } }
+    const q = [R[bi][0] + (R[bi + 1][0] - R[bi][0]) * bu, R[bi][1] + (R[bi + 1][1] - R[bi][1]) * bu], q2 = [G[bi][0] + (G[bi + 1][0] - G[bi][0]) * bu, G[bi][1] + (G[bi + 1][1] - G[bi][1]) * bu];
+    const fi = Math.round(bi + bu), t1 = frame(R, fi), t2 = frame(G, fi), ox = sx - q[0], oy = sy - q[1], a1 = ox * t1[0] + oy * t1[1], b1 = -ox * t1[1] + oy * t1[0];
+    const nx = q2[0] + a1 * t2[0] - b1 * t2[1], ny = q2[1] + a1 * t2[1] + b1 * t2[0];
+    v.set(nx / innerWidth * 2 - 1, -(ny / innerHeight * 2 - 1), v.z).unproject(tdCam); return [v.x, v.y, v.z]; });
+  tdBuild();
+}
+let tdMsgT = 0; function tdSay(m) { $('tdHelp').textContent = m; clearTimeout(tdMsgT); tdMsgT = setTimeout(tdLabel, 3500); }
+// ---- strokes ----
+const tdPath = $('tdPath');
+function tdDown(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (TD.stroke) { if (e.pointerType === 'touch') { TD.stroke = null; tdPath.setAttribute('d', ''); } return; }   // a second finger: camera
+  TD.stroke = { id: e.pointerId, pts: [[e.clientX, e.clientY]], t0: performance.now() };
+}
+function tdMove(e) { const s = TD.stroke; if (!s || e.pointerId !== s.id) return;
+  for (const c of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const l = s.pts[s.pts.length - 1]; if (Math.hypot(c.clientX - l[0], c.clientY - l[1]) > 1.5) s.pts.push([c.clientX, c.clientY]); }
+  tdPath.setAttribute('d', 'M' + s.pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')); }
+function tdUp(e) {
+  const s = TD.stroke; if (!s || e.pointerId !== s.id) return; TD.stroke = null;
+  const pts = s.pts, L = DRAWG.strokeLength(pts, false);
+  tdPath.setAttribute('d', '');
+  try {
+    if (L < 8) {                                       // a tap
+      if (TD.pending) { if (TD.pending.kind === 'loop') { tdSave(); TD.lines.push({ pts: TD.pending.ring }); } TD.pending = null; tdDrawLines(); tdLabel(); }
+      return; }
+    if (TD.bend) { if (!TD.bend.ref) { TD.bend.ref = pts; $('tdRef').setAttribute('d', 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')); tdLabel(); }
+      else { const ref = TD.bend.ref; TD.bend = null; $('tdRef').setAttribute('d', ''); tdBendApply(ref, pts); tdLabel(); } return; }
+    if (!TD.T.length) return tdCreate(pts);
+    const scrib = isScribble(pts);
+    if (TD.pending) { if (scrib) return TD.pending.kind === 'loop' ? tdSmooth() : tdSay('Scribble smoothing works on a loop drawn on the shape'); return tdExtrude(pts); }
+    const inA = !!tdHit(...pts[0]), inB = !!tdHit(...pts[pts.length - 1]), crosses = pts.some(p => tdHit(p[0], p[1]));
+    if (scrib && crosses) { if (!tdErase(pts)) tdSay('Scribble over a painted line to erase it. To smooth, draw a loop first, then scribble'); return; }
+    if (inA && inB) return strokeCloses(pts) ? tdRing(pts) : tdPaint(pts);
+    if (!inA && !inB && crosses) return tdCut(pts);
+    tdSay(inA || inB ? 'Start and end inside the shape to paint, or outside it to cut' : 'Draw on the shape, or press Init to start a new one');
+  } catch (err) { console.error(err); tdSay('Something went wrong there. Undo, or try again'); }
+}
+// ---- opening and closing ----
+async function teddyOpen() {
+  menuClose(); if (LS.on) lassoOff(); if (DR.on) drawOff(); if (RG.on) rigOff();
+  TD.on = true; document.body.classList.add('teddyOn'); $('teddy').hidden = false;
+  if (!tdControls) {
+    tdControls = new OrbitControls(tdCam, $('tdSurf')); tdControls.enableDamping = true; tdControls.enablePan = false;
+    tdControls.mouseButtons = { LEFT: -1, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; tdControls.touches = { ONE: -1, TWO: THREE.TOUCH.DOLLY_ROTATE };
+    const s = $('tdSurf');
+    s.addEventListener('pointerdown', tdDown); s.addEventListener('pointermove', tdMove); s.addEventListener('pointerup', tdUp); s.addEventListener('pointercancel', e => { if (TD.stroke && TD.stroke.id === e.pointerId) { TD.stroke = null; tdPath.setAttribute('d', ''); } });
+    s.addEventListener('contextmenu', e => e.preventDefault());
+    tdSize(); tdBuild(); TD.ready = true;
+    try { const [a, b, c] = await Promise.all([import('three/addons/lines/Line2.js'), import('three/addons/lines/LineMaterial.js'), import('three/addons/lines/LineGeometry.js')]);
+      TD.Line2 = a.Line2; TD.LineMaterial = b.LineMaterial; TD.LineGeometry = c.LineGeometry; } catch (e) { /* thin lines instead */ }
+    tdDrawLines(); return;
+  }
+  tdSize(); tdBuild();
+}
+function teddyClose() { TD.on = false; TD.stroke = null; document.body.classList.remove('teddyOn'); $('teddy').hidden = true; }
+$('mTeddy').onclick = teddyOpen; $('tdExit').onclick = teddyClose;
+$('tdInit').onclick = () => { if (TD.T.length) tdSave(); TD.P = []; TD.T = []; TD.lines = []; TD.pending = null; TD.bend = null; $('tdRef').setAttribute('d', '');
+  tdCam.position.set(0, 0, 8); if (tdControls) { tdControls.target.set(0, 0, 0); tdControls.update(); } tdBuild(); };
+$('tdUndo').onclick = tdUndo;
+$('tdBend').onclick = () => { if (!TD.T.length) return tdSay('Make a shape first'); TD.bend = TD.bend ? null : {}; TD.pending = null; $('tdRef').setAttribute('d', ''); tdDrawLines(); tdLabel(); };
+$('tdStyle').onclick = () => { TD.style = !TD.style; tdBuild(); };
+$('tdUse').onclick = () => {   // carry the Teddy model over into Polygo as an editable mesh
+  if (!TD.T.length) return tdSay('Make a shape first');
+  save(); const base = V.length; TD.P.forEach(p => V.push(p.slice())); TD.T.forEach(t => F.push(t.map(i => i + base)));
+  teddyClose(); pend = []; rebuild(); hint('The Teddy model is now part of your mesh (' + TD.T.length + ' triangles). 🦴 gives it a rig', 4000);
+};
+addEventListener('resize', () => { if (tdRT) tdSize(); });
+
 function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);applyView();
 restoreAutosave().then(r=>{if(!r)hint('Tap ☰ for the menu and a list of every button',4500)});
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const dt=clock.getDelta();controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(TD.on){if(TD.ready)tdFrame();return}controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
   if(LS.on){lassoFrame(dt);if(PK.hud)PK.hud.root.visible=false}else peekFrame(dt);
   renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCam);renderer.autoClear=true});
 </script>

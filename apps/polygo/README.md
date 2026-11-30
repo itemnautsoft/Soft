@@ -76,6 +76,19 @@ hangs on no longer; drag him to carry him somewhere else. 🏀 turns him on or o
 - Undo (←) and redo (→) are plain white arrows with a thin black outline at the top. Tap the screen with two fingers to undo, three fingers to redo.
 - ✕ cancels an unfinished face.
 
+## Teddy mode (☰ → Tools → 🧸 Teddy mode)
+A recreation of Teddy, Takeo Igarashi's 1999 sketch modeller (Igarashi, Matsuoka and Tanaka, SIGGRAPH 99), as close to the original as possible: a white page, thick black outlines, pencil-dot shading, red strokes, the red mode label (CREATION, EXTRUSION, BENDING) and grey Init / Undo / Bend / Style buttons. Every operation is a stroke, read by where it starts and ends:
+- **Create:** on the empty page, draw an outline. It's inflated into a round shape (wide parts fat, narrow parts thin).
+- **Paint:** a stroke that starts and ends on the shape is painted on its surface.
+- **Extrude:** a closed stroke on the shape turns red. Turn the model to see the red line from the side, then draw the silhouette of the extrusion out from it and back. The new part joins the shape with no seam. A tap turns the red line into a painted line instead.
+- **Cut:** a stroke across the shape, starting and ending outside it, removes the left-hand side and leaves a flat cut. A tap finishes; a stroke from the cut extrudes it.
+- **Smooth:** a closed stroke on the shape, then a scribble: the surface inside is rebuilt smooth.
+- **Erase:** scribble over a painted line.
+- **Bend:** press Bend, draw a reference stroke along the part, then a target stroke.
+- **Style** switches to the polygon view; **To Polygo** carries the model into your mesh; **Exit** goes back (the Teddy model is kept).
+- Two fingers (or the right mouse button) turn the camera; pinch or scroll zooms.
+- Differences from the original: cuts are straight (from the stroke's start to its end), undo keeps 30 steps instead of 2, and the built-in sample models (teddy, dragon, bunny…) aren't included.
+
 ## Fixes (2026-11-29)
 - The low-poly mesh no longer vanishes (leaving only its wires) when the camera looks down at the floor: the see-through mesh didn't block the floor drawn after it, so the floor is now drawn first.
 - The lasso rope and the draw stroke now actually show: hiding them used a switch SVG elements don't have.
