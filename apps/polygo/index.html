@@ -110,6 +110,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 // ---------- Polygo mesh core (plain maths, no three.js) ----------
 // The mesh is V: [[x, y, z]] and F: [[i, j, k, …]] (any number of sides, wound counter-clockwise seen from outside).
 const CORE = (() => {
@@ -197,7 +198,7 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // Knife: drag a line across faces to cut them; faces facing you that the line crosses are split in two.
 // Mirror: copies new points, faces, moves, cuts and deletes across the centre (x = 0). Hold the mirror button to
 //   turn centre snapping on or off: with it on, points near the centre land on it and points on it stay there.
-const VERSION = '0.26';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.27';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
@@ -233,11 +234,54 @@ const ptsMat = new THREE.ShaderMaterial({ uniforms: { dpr: { value: renderer.get
   vertexShader: 'attribute vec3 color; attribute float size; uniform float dpr; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_Position.z -= 0.0006 * gl_Position.w; gl_PointSize = size * dpr; }',
   fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(d > 0.36 ? vec3(0.08) : vC, 1.0); }' });
 const pts = new THREE.Points(ptsGeo, ptsMat); pts.renderOrder = 4; scene.add(pts);
+
+// ---- floor (from v0.23): a slight reflection and soft shadows under the model ----
+// Three stacked discs: a mirror, a floor-coloured cover that lets ~10% of the reflection through in the middle and
+// none at the rim (so it melts into the background), and a shadow catcher. Only the faces are reflected: overlays
+// (wires, points, grid, mirror plane) live on layer 1, which the main camera sees and the mirror's camera doesn't.
+cam.layers.enable(1);
+const noReflect = o => o.traverse(c => c.layers.set(1));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+const LIGHT_DIR = new THREE.Vector3(2, 3, 4).normalize();
+const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+const floorG = new THREE.Group(); scene.add(floorG);
+const mirrorRes = () => [Math.max(256, Math.round(innerWidth * renderer.getPixelRatio() * 0.5)), Math.max(256, Math.round(innerHeight * renderer.getPixelRatio() * 0.5))];
+const mirror = new Reflector(new THREE.CircleGeometry(1, 72), { clipBias: 0.003, textureWidth: mirrorRes()[0], textureHeight: mirrorRes()[1], color: 0x9a9fab });
+mirror.rotation.x = -Math.PI / 2; floorG.add(mirror);
+const fade = document.createElement('canvas'); fade.width = fade.height = 256;
+{ const g = fade.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  r.addColorStop(0, 'rgb(230,230,230)'); r.addColorStop(0.35, 'rgb(234,234,234)'); r.addColorStop(0.85, 'rgb(255,255,255)'); r.addColorStop(1, 'rgb(255,255,255)');
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256); }
+const floorTint = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ transparent: true, alphaMap: new THREE.CanvasTexture(fade), depthWrite: false }));
+floorTint.rotation.x = -Math.PI / 2; floorTint.position.y = 0.0015; floorTint.renderOrder = -2; floorG.add(floorTint);
+const catcher = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.ShadowMaterial({ opacity: 0.22, depthWrite: false }));
+catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.003; catcher.receiveShadow = true; catcher.renderOrder = -1; floorG.add(catcher);
+for (const o of [floorTint, catcher, wires, selWires, chainLine, pts, mirPlane, grid]) noReflect(o);
+faceMesh.castShadow = true;
+function floorColour() {
+  const yellow = document.documentElement.hasAttribute('data-yellow');
+  floorTint.material.color.set(css('--scene') || '#eef0f4');
+  mirror.visible = !yellow; catcher.material.opacity = yellow ? 0.85 : 0.22;   // yellow: flat floor, strong shadows
+  renderer.shadowMap.needsUpdate = true;
+}
+// the floor sits at the grid (y = 0), or under the model if it goes lower; the grid moves down with it
+const _fb = new THREE.Box3(), _fc = new THREE.Vector3(), _fv = new THREE.Vector3();
+function placeFloor() {
+  _fb.makeEmpty(); for (const p of V) _fb.expandByPoint(_fv.set(p[0], p[1], p[2]));
+  if (_fb.isEmpty()) _fb.set(_fv.set(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5));
+  const y = Math.min(0, _fb.min.y); _fb.getCenter(_fc);
+  const ext = Math.max(_fb.max.x - _fb.min.x, _fb.max.y - _fb.min.y, _fb.max.z - _fb.min.z, 1) * 0.9 + 0.5, R = Math.max(6, ext * 3);
+  floorG.position.set(_fc.x, y - 0.002, _fc.z); floorG.scale.set(R, 1, R); grid.position.y = y + 0.002;
+  sun.target.position.copy(_fc); sun.position.copy(_fc).addScaledVector(LIGHT_DIR, ext * 3);
+  const sc = sun.shadow.camera; sc.left = sc.bottom = -ext; sc.right = sc.top = ext; sc.near = 0.05; sc.far = ext * 6; sc.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true;
+}
 function themeColours() {
   scene.background = new THREE.Color(css('--scene') || '#eef0f4');
   const a = new THREE.Color(css('--accent') || '#e0182d'), b = new THREE.Color(css('--accent2') || '#ffc20e');
   wires.material.color.copy(a); selWires.material.color.copy(b); chainLine.material.color.copy(b); mirPlane.material.color.copy(b);
-  grid.material.color = new THREE.Color(css('--grid') || '#9aa0ae'); rebuild();
+  grid.material.color = new THREE.Color(css('--grid') || '#9aa0ae'); floorColour(); rebuild();
 }
 
 // ---- drawing the mesh ----
@@ -264,7 +308,7 @@ function rebuild() {
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
   $('stats').textContent = V.length + ' points · ' + F.length + ' faces';
-  ctxBar(); undoBtns(); saveSoon();
+  placeFloor(); ctxBar(); undoBtns(); saveSoon();
 }
 function setLines(obj, arr) { obj.visible = arr.length > 0; if (!arr.length) return; const g = new LineSegmentsGeometry(); g.setPositions(arr); obj.geometry.dispose(); obj.geometry = g; }
 
@@ -605,7 +649,8 @@ syncView();
 
 // ---- start ----
 function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
-  for (const l of [wires, selWires, chainLine]) l.material.resolution.set(innerWidth, innerHeight); }
+  for (const l of [wires, selWires, chainLine]) l.material.resolution.set(innerWidth, innerHeight);
+  mirror.getRenderTarget().setSize(...mirrorRes()); }
 addEventListener('resize', resize); resize();
 try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
 try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;

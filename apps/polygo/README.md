@@ -4,6 +4,9 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.27 (2026-11-30)
+- **Floor shadow and slight reflection** are back from v0.23: a soft shadow under the model and a faint mirror image of the faces that fades out towards the edge of the floor. The floor sits at the grid, or under the model if it goes lower. In the Yellow theme the floor is flat yellow (no reflection) with strong shadows.
+
 ## v0.26 (2026-11-30)
 - **Eye button** at the top, next to undo/redo: opens two switches, **Wireframe** and **Points**, to show or hide the mesh wires and the point dots. Selected points and lines and the chain you're drawing always show. The eye gets a slash while anything is hidden, and the setting is remembered.
 
