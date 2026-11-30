@@ -4,6 +4,10 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.31 (2026-11-30)
+- The camera button (bottom left) is now just the eye, drawn as it was at the top (white with a black outline), with no button frame. While held it grows slightly and the pupil turns red.
+- **Parts** moved up to the top-left corner. "Polygo v0.31" and the points/faces count moved to the bottom-right corner.
+
 ## v0.30 (2026-11-30)
 - The **Cam** button (bottom left) now shows the eye icon.
 - The **Wireframe** and **Points** switches moved from the eye at the top into the **Menu**, under *View*. The top bar is now undo, redo and the shape pyramid.
