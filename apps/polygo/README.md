@@ -4,6 +4,9 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.26 (2026-11-30)
+- **Eye button** at the top, next to undo/redo: opens two switches, **Wireframe** and **Points**, to show or hide the mesh wires and the point dots. Selected points and lines and the chain you're drawing always show. The eye gets a slash while anything is hidden, and the setting is remembered.
+
 ## v0.25 (2026-11-30)
 - **Menu** button (top right) opens a side sheet:
   - **Project:** New (blank, asks first, undoable), Load (.polygo, including projects from earlier Polygo builds), Save (.polygo file).

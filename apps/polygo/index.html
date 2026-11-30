@@ -67,10 +67,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #askBox{background:var(--panel);color:var(--fg);border-radius:18px;padding:20px;max-width:340px;box-shadow:0 10px 40px var(--shadow)}
 #askMsg{margin:0 0 16px;font-size:15px;line-height:1.45}#askBtns{display:flex;gap:8px;justify-content:flex-end}
 #askBtns button{min-height:44px;padding:0 18px;border-radius:22px;border:none;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;background:var(--bg);color:var(--fg)}#askBtns #askOk{background:var(--accent);color:#fff}
-@media (prefers-reduced-motion:reduce){#hint,.ur{transition:none}}
+.ur .pupil{fill:#000;stroke:none}.ur .slash{display:none}#bEye.shut .slash{display:block}#bEye.shut .pupil{fill:#777}
+#viewPop{position:absolute;top:50px;right:-6px;background:var(--panel);color:var(--fg);border-radius:14px;padding:6px;box-shadow:0 6px 24px var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:180px}
+#viewPop[hidden]{display:none}
+#viewPop button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:0 10px;border:none;border-radius:10px;background:none;color:var(--fg);font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
+#viewPop button:active{background:var(--bg)}#viewPop button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#viewPop i{width:42px;height:26px;border-radius:13px;background:var(--muted);position:relative;transition:background .15s;flex:none}
+#viewPop i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+#viewPop [aria-checked=true] i{background:var(--accent)}#viewPop [aria-checked=true] i::after{transform:translateX(16px)}
+@media (prefers-reduced-motion:reduce){#hint,.ur,#viewPop i,#viewPop i::after{transition:none}}
 </style>
 <div id="ver"></div><div id="stats"></div>
-<div id="topBar"><button type="button" class="ur off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 11 3.8V9h10.5v6H11v5.2z"/></svg></button><button type="button" class="ur off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 13 3.8V9H2.5v6H13v5.2z"/></svg></button></div>
+<div id="topBar"><button type="button" class="ur off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 11 3.8V9h10.5v6H11v5.2z"/></svg></button><button type="button" class="ur off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 13 3.8V9H2.5v6H13v5.2z"/></svg></button><button type="button" class="ur" id="bEye" title="View: wireframe and points" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.2 7.6 4.8 12 4.8s8 2.4 10.5 7.2C20 16.8 16.4 19.2 12 19.2S4 16.8 1.5 12z"/><circle class="pupil" cx="12" cy="12" r="3.6"/><path class="slash" d="M4 2.6 21.6 20.2l-1.8 1.8L2.2 4.4z"/></svg></button>
+<div id="viewPop" hidden><button type="button" role="switch" id="vWire"><span>Wireframe</span><i></i></button><button type="button" role="switch" id="vPts"><span>Points</span><i></i></button></div></div>
 <div id="tools">
 <button type="button" class="b" data-mode="draw" aria-label="Points" title="Points: tap to place, tap the first point again to make a face"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 9 6l9 4-5 9z" stroke-dasharray="3 3"/><circle cx="5" cy="18" r="2.2" fill="currentColor"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><circle cx="18" cy="10" r="2.2" fill="currentColor"/></g></svg>Points</button>
 <button type="button" class="b" data-mode="select" aria-label="Select" title="Select: tap points, lines or faces; hold and slide to move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v12.5l3.2-3 2.6 6 2.6-1.1-2.6-5.9H18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Select</button>
@@ -188,12 +197,13 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // Knife: drag a line across faces to cut them; faces facing you that the line crosses are split in two.
 // Mirror: copies new points, faces, moves, cuts and deletes across the centre (x = 0). Hold the mirror button to
 //   turn centre snapping on or off: with it on, points near the centre land on it and points on it stay there.
-const VERSION = '0.25';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.26';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
 let hist = [], redoS = [], SMOOTH = false;
+const SHOW = { wire: true, pts: true };   // view: wireframe and points on or off (selected points, lines and the chain always show)
 $('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>'; $('mVer').textContent = 'v' + VERSION;
 
 // ---- scene ----
@@ -246,11 +256,11 @@ function rebuild() {
   faceMesh.geometry.dispose(); faceMesh.geometry = g;
   const E = CORE.edges(F), wp = [], sp = [];
   for (const [k, e] of E) { (sel.e.has(k) ? sp : wp).push(...V[e.a], ...V[e.b]); }
-  setLines(wires, wp); setLines(selWires, sp);
+  setLines(wires, wp); setLines(selWires, sp); wires.visible = SHOW.wire;
   const cp = []; for (let i = 1; i < chain.length; i++) cp.push(...V[chain[i - 1]], ...V[chain[i]]); setLines(chainLine, cp);
   const pc = [], ps = [], pp = [];
   V.forEach((p, i) => { pp.push(...p); const s = sel.p.has(i), first = chain.length && chain[0] === i, inChain = chain.includes(i);
-    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(first ? 17 : s ? 13 : 10); });
+    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
   $('stats').textContent = V.length + ' points · ' + F.length + ' faces';
@@ -576,6 +586,22 @@ document.querySelectorAll('#mColors input').forEach(i => i.oninput = () => { (cu
 document.querySelectorAll('#mTheme button').forEach(b => b.onclick = () => applyTheme(b.dataset.t));
 $('mReset').onclick = () => { delete custom[theme]; try { localStorage.setItem('polygo.colors', JSON.stringify(custom)); } catch (e) {} applyTheme(theme); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') applyTheme('auto'); });
+
+// ---- view (the eye at the top): wireframe and points on or off ----
+function syncView() {
+  for (const [id, k] of [['vWire', 'wire'], ['vPts', 'pts']]) $(id).setAttribute('aria-checked', SHOW[k]);
+  $('bEye').classList.toggle('shut', !SHOW.wire || !SHOW.pts);
+  $('bEye').setAttribute('aria-label', 'View: wireframe ' + (SHOW.wire ? 'on' : 'off') + ', points ' + (SHOW.pts ? 'on' : 'off'));
+}
+function viewPop(open) { $('viewPop').hidden = !open; $('bEye').setAttribute('aria-expanded', open); }
+$('bEye').onclick = e => { e.stopPropagation(); viewPop($('viewPop').hidden); };
+for (const [id, k, name] of [['vWire', 'wire', 'Wireframe'], ['vPts', 'pts', 'Points']]) $(id).onclick = () => {
+  SHOW[k] = !SHOW[k]; syncView(); rebuild(); hint(name + (SHOW[k] ? ' on' : ' off'), 1200);
+  try { localStorage.setItem('polygo.view', JSON.stringify(SHOW)); } catch (e) {} };
+addEventListener('pointerdown', e => { if (!$('viewPop').hidden && !e.target.closest('#viewPop,#bEye')) viewPop(false); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('viewPop').hidden) viewPop(false); });
+try { Object.assign(SHOW, JSON.parse(localStorage.getItem('polygo.view') || '{}')); } catch (e) {}
+syncView();
 
 // ---- start ----
 function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
