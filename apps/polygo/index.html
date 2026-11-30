@@ -102,6 +102,15 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #pOk{min-height:40px;padding:0 18px;border:none;border-radius:20px;background:var(--accent);color:#fff;font:700 14px system-ui,-apple-system,sans-serif;cursor:pointer}
 .pRow{display:grid;grid-template-columns:76px 1fr 40px;align-items:center;gap:10px;min-height:40px;font-size:13px;font-weight:600}
 .pRow input{width:100%;height:32px;accent-color:var(--accent);margin:0}.pRow output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+#sdfP{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--panel);color:var(--fg);border-radius:20px;padding:10px 16px 10px;box-shadow:0 6px 26px var(--shadow);z-index:6}
+#sdfP[hidden],#sdfP .pRow[hidden]{display:none}
+#sOp{grid-template-columns:repeat(3,1fr);margin:6px 0 4px}
+.pSec{min-height:38px;padding:0 14px;border:none;border-radius:19px;background:var(--bg);color:var(--fg);font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer}.pSec.pDel{background:var(--accent);color:#fff}
+.pSec:focus-visible,#sOp button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#mMode{grid-template-columns:1fr 1fr}#mDetail{grid-template-columns:repeat(3,1fr)}.mSub{margin:10px 0 6px;font-size:12px;color:var(--muted);font-weight:600}
+body.sdf [data-mode]{display:none}
+body.sdfOpen #bCam{bottom:calc(330px + env(safe-area-inset-bottom,0px))}body.sdfOpen #hint{bottom:calc(340px + env(safe-area-inset-bottom,0px))}
+#ctx #cConv{background:var(--accent);color:#fff}
 body.primOpen #hint{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
 #ctx #cBack{background:var(--accent2);color:#000}
 #bCam{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:64px;height:64px;z-index:6;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -137,11 +146,23 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <label class="pRow"><span>Columns</span><input type="range" id="pCols"><output id="pColsO"></output></label>
 <label class="pRow"><span>Size</span><input type="range" id="pSize"><output id="pSizeO"></output></label>
 <label class="pRow"><span id="pHeightL">Height</span><input type="range" id="pHeight"><output id="pHeightO"></output></label></div>
-<div id="ctx" hidden><button type="button" id="cBack" hidden>‹ Back</button><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cDesel">Deselect</button><button type="button" id="cDel">Delete</button></div>
+<div id="sdfP" hidden role="group" aria-labelledby="sName"><div class="pHead"><b id="sName">Sphere 1</b><span></span><button type="button" class="pSec" id="sDup">Copy</button><button type="button" class="pSec pDel" id="sDel">Delete</button></div>
+<div id="sOp" class="seg" role="group" aria-label="How this shape combines"><button type="button" data-op="0">Add</button><button type="button" data-op="1">Subtract</button><button type="button" data-op="2">Intersect</button></div>
+<label class="pRow"><span id="sWL">Size</span><input type="range" id="sW"><output id="sWO"></output></label>
+<label class="pRow" id="sHR"><span id="sHL">Height</span><input type="range" id="sH"><output id="sHO"></output></label>
+<label class="pRow" id="sDR"><span>Depth</span><input type="range" id="sD"><output id="sDO"></output></label>
+<label class="pRow" id="sRR"><span>Rounding</span><input type="range" id="sR"><output id="sRO"></output></label>
+<label class="pRow"><span>Blend</span><input type="range" id="sK"><output id="sKO"></output></label></div>
+<div id="ctx" hidden><button type="button" id="cConv" hidden>Convert to polygons</button><button type="button" id="cBack" hidden>‹ Back</button><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cDesel">Deselect</button><button type="button" id="cDel">Delete</button></div>
 <div id="hint" role="status" aria-live="polite"></div>
 <button type="button" id="bMenu" aria-haspopup="dialog">Menu</button>
 <div id="menu" hidden><div id="menuS" role="dialog" aria-modal="true" aria-labelledby="mTtl">
 <div class="mHead"><b id="mTtl">Polygo<small id="mVer"></small></b><button type="button" id="mClose" aria-label="Close the menu">✕</button></div>
+<section><h3>Modelling</h3><div id="mMode" class="seg" role="group" aria-label="Modelling mode"><button type="button" data-m="poly">Polygons</button><button type="button" data-m="sdf">SDF</button></div>
+<div id="mSdfOpts" hidden><p class="mNote">SDF shapes blend into one smooth surface. Add them with the pyramid; set one to Subtract to carve. Convert turns the result into polygons you can edit.</p>
+<h4 class="mSub">Convert detail</h4><div id="mDetail" class="seg" role="group" aria-label="Convert detail"><button type="button" data-d="0">Low</button><button type="button" data-d="1">Medium</button><button type="button" data-d="2">High</button></div>
+<button type="button" class="mWide" id="mConv" style="margin-top:8px">Convert to polygons</button></div>
+<p class="mNote">Polygons: points, faces and the knife. SDF: smooth shapes that melt together.</p></section>
 <section><h3>Project</h3><div class="mRow"><button type="button" id="mNew">New</button><button type="button" id="mLoad">Load</button><button type="button" id="mSave">Save</button></div>
 <p class="mNote">New starts a blank project. Save makes a .polygo file of your work; Load opens one (earlier Polygo projects too). Your work is also kept on this device as you go.</p></section>
 <section><h3>Import</h3><button type="button" class="mWide" id="mImport">Import a model…</button><p class="mNote">OBJ, GLB, glTF, STL or PLY. It's added to your scene as points and faces you can edit.</p></section>
@@ -251,13 +272,14 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // v0.28: in Select, draw a loop to lasso, drag a mesh to move the whole part, and twist/pinch/drag with two fingers
 //   to turn, size and move a selection. The pyramid button adds shapes (sliders set them), and Parts (top left)
 //   groups, hides or deletes parts. Every point belongs to a part (VP); a face joining two parts merges them.
-const VERSION = '0.31';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.32';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
 let hist = [], redoS = [], SMOOTH = false;
-let camOn = false;   // the camera only moves while the Cam button (bottom left) is held
+let sdfMode = false, SDF = [], sdfSel = -1;   // SDF mode (v0.32)
+let camOn = false, startSdf = false;   // the camera only moves while the Cam button (bottom left) is held
 let VP = [], PARTS = [], HID = new Set(), primEdit = null, lastPrim = null;
 const SHOW = { wire: true, pts: true };   // view: wireframe and points on or off (selected points, lines and the chain always show)
 $('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>'; $('mVer').textContent = 'v' + VERSION;
@@ -324,6 +346,7 @@ function floorColour() {
 const _fb = new THREE.Box3(), _fc = new THREE.Vector3(), _fv = new THREE.Vector3();
 function placeFloor() {
   _fb.makeEmpty(); for (const p of V) _fb.expandByPoint(_fv.set(p[0], p[1], p[2]));
+  if (sdfMode && SDF.length) { const [lo, hi] = sdfBounds(sdfPrep()); _fb.expandByPoint(_fv.set(...lo)); _fb.expandByPoint(_fv.set(...hi)); }
   if (_fb.isEmpty()) _fb.set(_fv.set(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5));
   const y = Math.min(0, _fb.min.y); _fb.getCenter(_fc);
   const ext = Math.max(_fb.max.x - _fb.min.x, _fb.max.y - _fb.min.y, _fb.max.z - _fb.min.z, 1) * 0.9 + 0.5, R = Math.max(6, ext * 3);
@@ -361,26 +384,26 @@ function rebuild() {
   // the highlight outline: selected lines, the outer edge of selected faces, and lines between selected points
   const fc = new Map(); for (const fi of sel.f) { const f = F[fi]; for (let i = 0; i < f.length; i++) { const k = CORE.ekey(f[i], f[(i + 1) % f.length]); fc.set(k, (fc.get(k) || 0) + 1); } }
   for (const [k, e] of E) { if (isHid(e.a)) continue; (sel.e.has(k) || fc.get(k) === 1 || (sel.p.has(e.a) && sel.p.has(e.b)) ? sp : wp).push(...V[e.a], ...V[e.b]); }
-  setLines(wires, wp); setLines(selWires, sp); wires.visible = SHOW.wire;
+  setLines(wires, wp); setLines(selWires, sp); wires.visible = SHOW.wire && !sdfMode; selWires.visible = selWires.visible && !sdfMode;
   const cp = []; for (let i = 1; i < chain.length; i++) cp.push(...V[chain[i - 1]], ...V[chain[i]]); setLines(chainLine, cp);
   const pc = [], ps = [], pp = [];
   V.forEach((p, i) => { pp.push(...p); const s = sel.p.has(i), first = chain.length && chain[0] === i, inChain = chain.includes(i);
-    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
+    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) || sdfMode ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
-  $('stats').textContent = V.length + (V.length === 1 ? ' point · ' : ' points · ') + F.length + (F.length === 1 ? ' face' : ' faces');
+  statsText();
   placeFloor(); ctxBar(); undoBtns(); saveSoon(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
 }
 function setLines(obj, arr) { obj.visible = arr.length > 0; if (!arr.length) return; const g = new LineSegmentsGeometry(); g.setPositions(arr); obj.geometry.dispose(); obj.geometry = g; }
 
 // ---- history ----
-const snap = () => JSON.stringify([V, F, VP, PARTS]);
+const snap = () => JSON.stringify([V, F, VP, PARTS, SDF]);
 function save() { hist.push(snap()); if (hist.length > 100) { hist.shift(); if (lastPrim) lastPrim.stamp--; } redoS = []; }
-function restore(s) { const a = JSON.parse(s); V = a[0]; F = a[1]; VP = a[2] || []; PARTS = a[3] || []; if (primEdit) primClose(false); chain = []; clearSel(false); rebuild(); }
+function restore(s) { const a = JSON.parse(s); V = a[0]; F = a[1]; VP = a[2] || []; PARTS = a[3] || []; SDF = a[4] || []; sdfSel = -1; if (primEdit) primClose(false); chain = []; clearSel(false); rebuild(); sdfSync(); }
 function undo() { if (!hist.length) return hint('Nothing to undo', 1200); redoS.push(snap()); restore(hist.pop()); }
 function redo() { if (!redoS.length) return hint('Nothing to redo', 1200); hist.push(snap()); restore(redoS.pop()); }
 function undoBtns() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
-let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('polygo.v24', JSON.stringify({ V, F, VP, parts: PARTS, mirOn, cSnap })); } catch (e) {} }, 800); }
+let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('polygo.v24', JSON.stringify({ V, F, VP, parts: PARTS, sdf: SDF, sdfMode, mirOn, cSnap })); } catch (e) {} }, 800); }
 
 // ---- screen helpers ----
 const ray = new THREE.Raycaster(), _v = new THREE.Vector3();
@@ -523,6 +546,7 @@ el.addEventListener('pointerdown', e => {
   if (touches > 1) { cancelDown(); if (knifeLine) { knifeLine = null; drawKnife(); controls.enabled = camOn; } return; }
   if (camOn) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (sdfMode) { sdfDown(e); return; }
   if (mode === 'knife') { controls.enabled = false; knifeLine = [[e.clientX, e.clientY], [e.clientX, e.clientY]]; down = { id: e.pointerId, knife: true }; drawKnife(); return; }
   if (primEdit) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, prim: true }; return; }   // a tap sets the shape
   const hit = pickAny(e.clientX, e.clientY);
@@ -531,6 +555,7 @@ el.addEventListener('pointerdown', e => {
 });
 el.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
+  if (down.sdf) { sdfMove(e); return; }
   if (down.knife) { knifeLine[1] = [e.clientX, e.clientY]; drawKnife(); return; }
   if (down.moving) { moveTo(e.clientX, e.clientY); return; }
   if (down.lasso) { const l = down.lasso[down.lasso.length - 1]; if (Math.hypot(e.clientX - l[0], e.clientY - l[1]) > 4) { down.lasso.push([e.clientX, e.clientY]); drawLasso(down.lasso); } return; }
@@ -543,6 +568,7 @@ const up = e => {
   touches = Math.max(0, touches - 1);
   if (!down || e.pointerId !== down.id) return;
   const d = down; down = null; clearTimeout(d.timer);
+  if (d.sdf) { sdfUp(d, e); return; }
   if (d.knife) { const [a, b] = knifeLine; knifeLine = null; drawKnife(); setTimeout(() => controls.enabled = camOn, 0); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 12) doKnife(a, b); return; }
   if (d.prim) { if (!d.moved && e.type !== 'pointercancel') primClose(true); return; }
   if (d.lasso) { drawLasso(null); if (e.type !== 'pointercancel') lassoSelect(d.lasso); return; }
@@ -561,8 +587,9 @@ el.addEventListener('pointerup', mtUp, true); el.addEventListener('pointercancel
 addEventListener('keydown', e => { const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
+  else if ((k === 'delete' || k === 'backspace') && sdfMode && sdfSel >= 0 && !e.target.closest('input')) { e.preventDefault(); sdfDelete(); }
   else if ((k === 'delete' || k === 'backspace') && selCount()) { e.preventDefault(); deleteSel(); }
-  else if (k === 'escape') { if (!$('menu').hidden) menuClose(); else if (primEdit) primClose(true); else if (!$('partsPop').hidden || !$('shapePop').hidden) { partsPop(false); shapePop(false); } else if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
+  else if (k === 'escape') { if (!$('menu').hidden) menuClose(); else if (primEdit) primClose(true); else if (sdfMode && sdfSel >= 0) sdfSelect(-1); else if (!$('partsPop').hidden || !$('shapePop').hidden) { partsPop(false); shapePop(false); } else if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
 
 // ---- buttons ----
 // The camera: it only moves while the eye (Cam, bottom left) is held. Then one finger turns the view, two fingers pinch to
@@ -601,10 +628,12 @@ function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.se
   b.addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; cSnap = !cSnap; mirrorUI(); saveSoon(); if (navigator.vibrate) navigator.vibrate(20); hint('Centre snapping ' + (cSnap ? 'on: points near the centre land on it' : 'off'), 2200); }, 500); });
   const stop = () => clearTimeout(t); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
   b.addEventListener('contextmenu', e => e.preventDefault());
-  b.onclick = () => { if (held) return; mirOn = !mirOn; mirrorUI(); saveSoon(); hint(mirOn ? 'Mirror on: edits copy across the centre. Hold the button for centre snapping (' + (cSnap ? 'on' : 'off') + ')' : 'Mirror off', 2600); }; }
+  b.onclick = () => { if (held) return; mirOn = !mirOn; mirrorUI(); sdfSync(); saveSoon(); hint(mirOn ? 'Mirror on: edits copy across the centre. Hold the button for centre snapping (' + (cSnap ? 'on' : 'off') + ')' : 'Mirror off', 2600); }; }
 // the bar at the bottom shows what you can do next
 function ctxBar() {
   const n = selCount(), c = $('ctx');
+  $('cConv').hidden = true;
+  if (sdfMode) { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cDesel', 'cDel']) $(id).hidden = true; $('cConv').hidden = !SDF.length || sdfSel >= 0; c.hidden = $('cConv').hidden; return; }
   $('cChain').hidden = $('cDone').hidden = !chain.length;
   $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; const bk = backOK() && !primEdit && !n && !chain.length; /* Back only shows when nothing else needs the bar */ $('cBack').hidden = !bk;
   if (bk) { $('cBack').textContent = '‹ Back to ' + lastPrim.name; $('cBack').title = 'Back to ' + lastPrim.name + '\'s sliders'; }
@@ -647,10 +676,10 @@ async function unzip(file) {      // the first file inside a .zip (claude.ai sav
   throw new Error('zip'); }
 // New
 $('mNew').onclick = async () => { menuClose(); if (F.length || V.length) { if (!(await ask('Start a new, blank project? Save first if you want to keep this one. (Undo can still bring it back.)', 'Start new'))) return; }
-  save(); V = []; F = []; VP = []; PARTS = []; chain = []; clearSel(false); rebuild(); hint('New blank project', 1600); };
+  save(); V = []; F = []; VP = []; PARTS = []; SDF = []; sdfSel = -1; chain = []; clearSel(false); rebuild(); sdfSync(); hint('New blank project', 1600); };
 // Save: a .polygo file (readable JSON with the mesh and settings)
 $('mSave').onclick = async () => { menuClose();
-  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, VP, parts: PARTS, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
+  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, VP, parts: PARTS, sdf: SDF, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
   await download(new Blob([json], { type: 'application/json' }), 'polygo-' + stamp + '.polygo'); };
 // Load: opens a .polygo file from this version or from v0.01–v0.23 (their mesh comes in; their sculpts don't)
@@ -662,10 +691,10 @@ $('fLoad').onchange = async () => { const f = $('fLoad').files[0]; if (!f) retur
     if (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01') { const jl = new DataView(u.buffer, u.byteOffset).getUint32(8, true); meta = JSON.parse(new TextDecoder().decode(u.subarray(16, 16 + jl))); }
     else meta = JSON.parse(new TextDecoder().decode(u));
     if (!meta || !Array.isArray(meta.V) || !Array.isArray(meta.F)) throw new Error('not a project');
-    save(); V = meta.V; F = meta.F; VP = Array.isArray(meta.VP) && meta.VP.length === V.length ? meta.VP : []; PARTS = Array.isArray(meta.parts) ? meta.parts : []; chain = []; clearSel(false);
+    save(); V = meta.V; F = meta.F; VP = Array.isArray(meta.VP) && meta.VP.length === V.length ? meta.VP : []; PARTS = Array.isArray(meta.parts) ? meta.parts : []; SDF = Array.isArray(meta.sdf) ? meta.sdf : []; sdfSel = -1; chain = []; clearSel(false);
     if (typeof meta.mirOn === 'boolean') mirOn = meta.mirOn; if (typeof meta.cSnap === 'boolean') cSnap = meta.cSnap; mirrorUI();
     if (meta.cam && meta.cam.length === 6) { cam.position.fromArray(meta.cam, 0); controls.target.fromArray(meta.cam, 3); controls.update(); }
-    rebuild(); hint('Opened ' + f.name + (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01' ? ' (from an earlier Polygo; its sculpt isn\'t loaded)' : ''), 3200);
+    rebuild(); sdfSync(); hint('Opened ' + f.name + (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01' ? ' (from an earlier Polygo; its sculpt isn\'t loaded)' : ''), 3200);
   } catch (e) { console.error(e); hint('That file couldn\'t be opened as a Polygo project', 3200); } };
 // Import: brings a model into the scene as editable points and faces (added to what's there)
 $('mImport').onclick = () => { menuClose(); $('fImport').value = ''; $('fImport').click(); };
@@ -792,7 +821,7 @@ function startXF() {
   const c = [...verts].reduce((s, v) => s.add(new THREE.Vector3(...V[v])), new THREE.Vector3()).multiplyScalar(1 / verts.size);
   const plane = viewPlaneAt(c), g = xfGeo(), m0 = onPlane(g.mid[0], g.mid[1], plane); if (!m0) return;
   controls.enabled = false;
-  Object.assign(XF, { on: true, saved: false, verts: [...verts], twins: [...twins], start: new Map([...verts].map(v => [v, V[v].slice()])), c, plane, g0: g, m0, axis: cam.getWorldDirection(new THREE.Vector3()).negate() });
+  Object.assign(XF, { on: true, sdf: false, saved: false, verts: [...verts], twins: [...twins], start: new Map([...verts].map(v => [v, V[v].slice()])), c, plane, g0: g, m0, axis: cam.getWorldDirection(new THREE.Vector3()).negate() });
 }
 function moveXF() {
   const g = xfGeo(), m = onPlane(g.mid[0], g.mid[1], XF.plane); if (!m) return;
@@ -806,10 +835,10 @@ function moveXF() {
   for (const [tw, i] of XF.twins) V[tw] = mp(V[i]);
   rebuild(); hint('Turn ' + Math.round(da * 180 / Math.PI) + '° · size ' + Math.round(k * 100) + '%', 900);
 }
-function endXF() { XF.on = false; }
+function endXF() { XF.on = false; XF.sdf = false; }
 el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (XF.pts.size === 2 && mode === 'select' && selCount() && !primEdit && !camOn) startXF(); else if (XF.pts.size > 2 && XF.on) endXF(); });
-el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) moveXF(); });
+  if (XF.pts.size === 2 && !camOn) { if (sdfMode) { if (sdfSel >= 0) startSdfXF(); } else if (mode === 'select' && selCount() && !primEdit) startXF(); } else if (XF.pts.size > 2 && XF.on) endXF(); });
+el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) XF.sdf ? moveSdfXF() : moveXF(); });
 const xfUp = e => { if (!XF.pts.delete(e.pointerId)) return; if (XF.on) endXF(); if (!XF.pts.size) setTimeout(() => { if (!drag && !knifeLine) controls.enabled = camOn; }, 0); };
 el.addEventListener('pointerup', xfUp); el.addEventListener('pointercancel', xfUp);
 
@@ -874,6 +903,7 @@ function primApply(scale = 1) {
 }
 function addShape(type) {
   if (primEdit) primClose(true); shapePop(false);
+  if (sdfMode) return addSdf(type);
   const S = SHAPES[type], params = shapeMem[type] ? { ...shapeMem[type] } : { rows: S.rows[0], cols: S.cols[0], size: S.size, height: S.height };
   lastShape = type; try { localStorage.setItem('polygo.shape', type); } catch (e) {}
   save(); const name = nameFor(S.name), pid = newPart(name), t = controls.target;
@@ -914,7 +944,7 @@ function shapePop(open) { $('shapePop').hidden = !open; $('bShape').setAttribute
     $('shapePop').querySelectorAll('[data-shape]').forEach(x => x.classList.toggle('hov', x === it)); });
   b.addEventListener('pointerup', e => { clearTimeout(t); if (!downOn) return; downOn = false;
     if (held) { const o = document.elementFromPoint(e.clientX, e.clientY), it = o && o.closest('[data-shape]'); if (it) addShape(it.dataset.shape); }   // hold, slide onto a shape, let go
-    else if ($('shapePop').hidden) { addShape(lastShape); hint('Added a ' + SHAPES[lastShape].name.toLowerCase() + '. Hold the pyramid for other shapes', 2400); }
+    else if ($('shapePop').hidden) { addShape(lastShape); if (!sdfMode) hint('Added a ' + SHAPES[lastShape].name.toLowerCase() + '. Hold the pyramid for other shapes', 2400); }
     else shapePop(false); });
   b.addEventListener('pointercancel', () => { clearTimeout(t); downOn = false; });
   b.addEventListener('contextmenu', e => e.preventDefault());
@@ -962,14 +992,244 @@ $('pDel').onclick = () => { const T = ticked(partState()); if (!T.length) return
   applyRemove(CORE.remove(V, F, partVerts(new Set(T.map(p => p.id))), new Set(), new Set())); T.forEach(p => hidTick.delete(p.id));
   chain = []; clearSel(false); rebuild(); renderParts(); hint('Deleted ' + T.length + (T.length === 1 ? ' part' : ' parts'), 1400); };
 
+// ---------- SDF mode (Menu → Modelling): shapes that blend into one smooth surface ----------
+// Each shape is a signed distance function. They're combined in order: Add (smooth union), Subtract (smooth carve)
+// or Intersect, each with its own blend. The surface is drawn by ray marching in a shader on a box around the shapes
+// (it writes real depth, so it sits in the scene with the floor, grid, reflection and polygons). The same maths runs
+// in JS for picking and for "Convert to polygons" (surface nets, which gives quads).
+const SDF_MAX = 16, SDF_T = { sphere: 0, cube: 1, cylinder: 2, cone: 3, torus: 4 };
+const SDF_DEF = { sphere: { w: 1, h: 1, d: 1, round: 0 }, cube: { w: 1, h: 1, d: 1, round: 0.06 }, cylinder: { w: 1, h: 1.2, d: 1, round: 0.04 }, cone: { w: 1, h: 1.2, d: 1, round: 0 }, torus: { w: 1.4, h: 0.4, d: 1, round: 0 } };
+let sdfDetail = 0, sdfEditSaved = false, sdfPop = null;
+try { sdfDetail = +(localStorage.getItem('polygo.sdfDetail') || 0) || 0; } catch (e) {}
+// shape → numbers: a = [type, op, blend, rounding], b = sizes (sphere r; box half sizes; cylinder r, half height;
+// cone base r, half height; torus ring R, tube r)
+function sdfNums(s, f = 1) {
+  const t = SDF_T[s.type], w = s.w * f, h = s.h * f, d = s.d * f; let r = (s.round || 0) * f, b;
+  if (t === 0) b = [w / 2, 0, 0];
+  else if (t === 1) { r = Math.max(0, Math.min(r, w / 2, h / 2, d / 2) - 1e-4); b = [w / 2, h / 2, d / 2]; }
+  else if (t === 2) { r = Math.max(0, Math.min(r, w / 2, h / 2) - 1e-4); b = [w / 2, h / 2, 0]; }
+  else if (t === 3) b = [w / 2, h / 2, 0];
+  else { const tr = Math.min(h, w / 2) / 2; b = [Math.max(w / 2 - tr, tr * 1.05), tr, 0]; }
+  return { t, op: s.op || 0, k: (s.k ?? 0.15) * f, r: t === 1 || t === 2 ? r : 0, b };
+}
+function sdfPrep() {           // everything the field needs, per shape (the newest shape may be popping in)
+  return SDF.map((s, i) => { const f = sdfPop && sdfPop.i === i ? sdfPop.f : 1, n = sdfNums(s, f), q = new THREE.Quaternion(...s.q).invert();
+    const m = new THREE.Matrix4().makeRotationFromQuaternion(q).elements;   // world → shape rotation (column-major)
+    return { ...n, pos: s.pos, m: [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]], ext: Math.max(s.w, s.h, s.d) * f * 0.87 + n.k + 0.05 }; }); }
+const sminJ = (a, b, k) => { if (k <= 0) return Math.min(a, b); const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+function primJ(P, p) {
+  const x0 = p[0] - P.pos[0], y0 = p[1] - P.pos[1], z0 = p[2] - P.pos[2], m = P.m;
+  const x = m[0] * x0 + m[1] * y0 + m[2] * z0, y = m[3] * x0 + m[4] * y0 + m[5] * z0, z = m[6] * x0 + m[7] * y0 + m[8] * z0, b = P.b;
+  switch (P.t) {
+    case 0: return Math.hypot(x, y, z) - b[0];
+    case 1: { const r = P.r, qx = Math.abs(x) - (b[0] - r), qy = Math.abs(y) - (b[1] - r), qz = Math.abs(z) - (b[2] - r);
+      return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0) - r; }
+    case 2: { const r = P.r, dx = Math.hypot(x, z) - (b[0] - r), dy = Math.abs(y) - (b[1] - r);
+      return Math.min(Math.max(dx, dy), 0) + Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) - r; }
+    case 3: { const R = b[0], H = b[1], qx = Math.hypot(x, z), qy = y, k2x = -R, k2y = 2 * H;
+      const cax = qx - Math.min(qx, qy < 0 ? R : 0), cay = Math.abs(qy) - H;
+      const tt = Math.min(1, Math.max(0, ((0 - qx) * k2x + (H - qy) * k2y) / (k2x * k2x + k2y * k2y)));
+      const cbx = qx + k2x * tt, cby = qy - H + k2y * tt, s = cbx < 0 && cay < 0 ? -1 : 1;
+      return s * Math.sqrt(Math.min(cax * cax + cay * cay, cbx * cbx + cby * cby)); }
+    default: return Math.hypot(Math.hypot(x, z) - b[0], y) - b[1];
+  }
+}
+function fieldJ(PS, p) { let d = 1e5;
+  for (const P of PS) { const e = primJ(P, p); d = P.op === 0 ? sminJ(d, e, P.k) : P.op === 1 ? -sminJ(-d, e, P.k) : -sminJ(-d, -e, P.k); }
+  return d; }
+const mapJ = (PS, p) => mirOn ? Math.min(fieldJ(PS, p), fieldJ(PS, [-p[0], p[1], p[2]])) : fieldJ(PS, p);
+function sdfBounds(PS) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (const P of PS) for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], P.pos[a] - P.ext); hi[a] = Math.max(hi[a], P.pos[a] + P.ext); }
+  if (mirOn) { const m = Math.max(Math.abs(lo[0]), Math.abs(hi[0])); lo[0] = -m; hi[0] = m; }
+  return [lo, hi]; }
+
+// the shader
+const SDF_VERT = `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const SDF_FRAG = `#define MAXN ${SDF_MAX}
+uniform mat4 projectionMatrix;
+uniform int uN; uniform float uMir; uniform int uSel;
+uniform mat4 uInv[MAXN]; uniform vec4 uA[MAXN]; uniform vec4 uB[MAXN];
+uniform vec3 uLo; uniform vec3 uHi; uniform vec3 uSun; uniform vec3 uCol; uniform vec3 uSelCol;
+varying vec3 vW;
+float sdBox(vec3 p, vec3 b, float r){ vec3 q = abs(p) - (b - r); return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r; }
+float sdCyl(vec3 p, float R, float H, float r){ vec2 d = vec2(length(p.xz) - (R - r), abs(p.y) - (H - r)); return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - r; }
+float sdCone(vec3 p, float R, float H){ vec2 q = vec2(length(p.xz), p.y); vec2 k2 = vec2(-R, 2.0 * H);
+  vec2 ca = vec2(q.x - min(q.x, (q.y < 0.0) ? R : 0.0), abs(q.y) - H);
+  vec2 cb = q - vec2(0.0, H) + k2 * clamp(dot(vec2(0.0, H) - q, k2) / dot(k2, k2), 0.0, 1.0);
+  float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0; return s * sqrt(min(dot(ca, ca), dot(cb, cb))); }
+float prim(int i, vec3 w){ vec3 p = (uInv[i] * vec4(w, 1.0)).xyz; vec4 a = uA[i]; vec4 b = uB[i]; int t = int(a.x + 0.5);
+  if (t == 0) return length(p) - b.x;
+  if (t == 1) return sdBox(p, b.xyz, a.w);
+  if (t == 2) return sdCyl(p, b.x, b.y, a.w);
+  if (t == 3) return sdCone(p, b.x, b.y);
+  return length(vec2(length(p.xz) - b.x, p.y)) - b.y; }
+float smin(float a, float b, float k){ if (k <= 0.0) return min(a, b); float h = max(k - abs(a - b), 0.0) / k; return min(a, b) - h * h * k * 0.25; }
+float field(vec3 p){ float d = 1e5;
+  for (int i = 0; i < MAXN; i++) { if (i >= uN) break; float e = prim(i, p); int op = int(uA[i].y + 0.5); float k = uA[i].z;
+    if (op == 0) d = smin(d, e, k); else if (op == 1) d = -smin(-d, e, k); else d = -smin(-d, -e, k); }
+  return d; }
+float map(vec3 p){ float d = field(p); if (uMir > 0.5) d = min(d, field(vec3(-p.x, p.y, p.z))); return d; }
+void main(){
+  vec3 ro = cameraPosition, rd = normalize(vW - ro);
+  vec3 inv = 1.0 / rd, t0 = (uLo - ro) * inv, t1 = (uHi - ro) * inv, a = min(t0, t1), b = max(t0, t1);
+  float tn = max(max(a.x, a.y), a.z), tf = min(min(b.x, b.y), b.z);
+  if (tf < 0.0 || tn > tf) discard;
+  float t = max(tn, 0.0); bool hit = false;
+  for (int s = 0; s < 140; s++) { float d = map(ro + rd * t); if (d < 0.0004 * t + 0.0004) { hit = true; break; } t += d * 0.95; if (t > tf) break; }
+  if (!hit) discard;
+  vec3 p = ro + rd * t; vec2 e = vec2(1.0, -1.0) * 0.0012;
+  vec3 n = normalize(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
+  float ao = 1.0; for (int k = 1; k <= 4; k++) { float h = 0.03 * float(k); ao -= (h - map(p + n * h)) * (0.9 / float(k)); }
+  ao = clamp(ao, 0.45, 1.0);
+  vec3 base = uCol;
+  if (uSel >= 0) { float ds = prim(uSel, p); if (uMir > 0.5) ds = min(ds, prim(uSel, vec3(-p.x, p.y, p.z))); if (ds < 0.006) base = mix(base, uSelCol, 0.6); }
+  float hemi = 0.5 + 0.5 * n.y, head = max(dot(n, -rd), 0.0), sun = max(dot(n, normalize(uSun)), 0.0);
+  vec3 col = base * (mix(vec3(0.42, 0.44, 0.5), vec3(0.95), hemi) * 0.55 + head * 0.5 + sun * 0.3) * ao;
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+  vec4 c = projectionMatrix * viewMatrix * vec4(p, 1.0); gl_FragDepth = clamp(c.z / c.w * 0.5 + 0.5, 0.0, 1.0);
+}`;
+const sdfUni = { uN: { value: 0 }, uMir: { value: 0 }, uSel: { value: -1 }, uInv: { value: Array.from({ length: SDF_MAX }, () => new THREE.Matrix4()) },
+  uA: { value: Array.from({ length: SDF_MAX }, () => new THREE.Vector4()) }, uB: { value: Array.from({ length: SDF_MAX }, () => new THREE.Vector4()) },
+  uLo: { value: new THREE.Vector3() }, uHi: { value: new THREE.Vector3() }, uSun: { value: LIGHT_DIR.clone() }, uCol: { value: new THREE.Color('#f4f4f2') }, uSelCol: { value: new THREE.Color('#ffc20e') } };
+const sdfMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({ uniforms: sdfUni, vertexShader: SDF_VERT, fragmentShader: SDF_FRAG, side: THREE.BackSide }));
+sdfMesh.visible = false; sdfMesh.frustumCulled = false; scene.add(sdfMesh);
+// outlines: the selected shape in the highlight colour, subtracting/intersecting shapes faintly (they're invisible otherwise)
+const sdfGhost = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, depthTest: false }));
+sdfGhost.renderOrder = 5; scene.add(sdfGhost); noReflect(sdfGhost);
+function ghostLines(s, out, col) {
+  const g = s.type === 'cube' ? makeShape('cube', { rows: 1, cols: 1, size: 1, height: 1 }) : s.type === 'sphere' ? makeShape('sphere', { rows: 6, cols: 12, size: 1, height: 1 })
+    : s.type === 'torus' ? makeShape('torus', { rows: 6, cols: 16, size: 1, height: Math.min(s.h, s.w / 2) / s.w }) : makeShape(s.type, { rows: 1, cols: 12, size: 1, height: 1 });
+  const q = new THREE.Quaternion(...s.q), v = new THREE.Vector3(), sc = s.type === 'torus' || s.type === 'sphere' ? [s.w, s.type === 'torus' ? s.w : s.w, s.w] : [s.w, s.h, s.type === 'cube' ? s.d : s.w];
+  const P = g.P.map(p => { v.set(p[0] * sc[0], (p[1] - (s.type === 'torus' ? Math.min(s.h, s.w / 2) / s.w / 2 : 0.5)) * sc[1], p[2] * sc[2]).applyQuaternion(q); return [v.x + s.pos[0], v.y + s.pos[1], v.z + s.pos[2]]; });
+  for (const [, e] of CORE.edges(g.F)) { out.p.push(...P[e.a], ...P[e.b]); out.c.push(col.r, col.g, col.b, col.r, col.g, col.b); }
+}
+function sdfSync() {
+  const PS = sdfPrep(), n = Math.min(PS.length, SDF_MAX); sdfUni.uN.value = n; sdfUni.uMir.value = mirOn ? 1 : 0; sdfUni.uSel.value = sdfSel;
+  sdfUni.uSelCol.value.set(css('--accent2') || '#ffc20e');
+  for (let i = 0; i < n; i++) { const P = PS[i], s = SDF[i];
+    sdfUni.uInv.value[i].compose(new THREE.Vector3(...s.pos), new THREE.Quaternion(...s.q), new THREE.Vector3(1, 1, 1)).invert();
+    sdfUni.uA.value[i].set(P.t, P.op, P.k, P.r); sdfUni.uB.value[i].set(P.b[0], P.b[1], P.b[2], 0); }
+  sdfMesh.visible = sdfMode && n > 0;
+  if (n) { const [lo, hi] = sdfBounds(PS); sdfUni.uLo.value.set(...lo); sdfUni.uHi.value.set(...hi);
+    sdfMesh.position.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); sdfMesh.scale.set(hi[0] - lo[0] + 0.02, hi[1] - lo[1] + 0.02, hi[2] - lo[2] + 0.02); }
+  const out = { p: [], c: [] }, cs = new THREE.Color(css('--accent2') || '#ffc20e'), cg = new THREE.Color(css('--muted') || '#8890a0');
+  if (sdfMode) SDF.forEach((s, i) => { if (i === sdfSel) ghostLines(s, out, cs); else if (s.op) ghostLines(s, out, cg); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(out.c, 3));
+  sdfGhost.geometry.dispose(); sdfGhost.geometry = g; sdfGhost.visible = out.p.length > 0;
+  placeFloor(); sdfPanel(); statsText(); ctxBar(); undoBtns(); saveSoon();
+}
+function statsText() { $('stats').textContent = sdfMode ? 'SDF · ' + SDF.length + (SDF.length === 1 ? ' shape' : ' shapes')
+  : V.length + (V.length === 1 ? ' point · ' : ' points · ') + F.length + (F.length === 1 ? ' face' : ' faces'); }
+// switching modes: in SDF mode the polygons stay as a faint see-through reference and can't be edited
+function setSdfMode(on, quiet) {
+  sdfMode = on; cancelDown(); if (primEdit) primClose(true); sdfSel = -1; chain = []; clearSel(false);
+  faceMat.transparent = on; faceMat.opacity = on ? 0.28 : 1; faceMat.depthWrite = !on; faceMat.needsUpdate = true;
+  document.body.classList.toggle('sdf', on); $('bParts').hidden = on; if (on) partsPop(false);
+  document.querySelectorAll('#mMode button').forEach(b => { const s = (b.dataset.m === 'sdf') === on; b.classList.toggle('on', s); b.setAttribute('aria-pressed', String(s)); });
+  $('mSdfOpts').hidden = !on; rebuild(); sdfSync();
+  if (!quiet) hint(on ? 'SDF mode: add shapes with the pyramid. They blend together; set one to Subtract to carve' : 'Polygon mode', 2800);
+}
+function sdfName(type) { const base = SHAPES[type].name === 'Cube' ? 'Box' : SHAPES[type].name; let n = 1; while (SDF.some(s => s.name === base + ' ' + n)) n++; return base + ' ' + n; }
+function addSdf(type) {
+  if (SDF.length >= SDF_MAX) return hint('SDF mode holds up to ' + SDF_MAX + ' shapes. Convert to polygons to keep going', 2800);
+  lastShape = type; try { localStorage.setItem('polygo.shape', type); } catch (e) {}
+  const D = SDF_DEF[type], t = controls.target; save();
+  SDF.push({ name: sdfName(type), type, op: 0, k: 0.15, ...D, pos: [mirOn ? 0 : t.x, Math.max(t.y, D.h / 2), t.z], q: [0, 0, 0, 1] });
+  sdfSel = SDF.length - 1; sdfEditSaved = true;
+  const i = sdfSel, t0 = performance.now(), c1 = 1.70158;
+  const step = now => { const x = Math.min(1, (now - t0) / 260); sdfPop = x < 1 ? { i, f: Math.max(0.02, 1 + (c1 + 1) * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2)) } : null; sdfSync(); if (x < 1) requestAnimationFrame(step); };
+  sdfPop = { i, f: 0.02 }; sdfSync(); requestAnimationFrame(step);
+}
+function sdfPick(x, y) {
+  if (!SDF.length) return -1; ray.setFromCamera(ndc(x, y), cam); const o = ray.ray.origin, d = ray.ray.direction, PS = sdfPrep(); let best = -1, bt = Infinity;
+  PS.forEach((P, i) => { for (const m of mirOn ? [1, -1] : [1]) { let t = 0;
+    for (let s = 0; s < 100 && t < bt && t < 500; s++) { const p = [(o.x + d.x * t) * m, o.y + d.y * t, o.z + d.z * t], e = primJ(P, p); if (e < 1e-3) { bt = t; best = i; break; } t += Math.max(e, 1e-3); } } });
+  return best; }
+function sdfSelect(i) { if (i !== sdfSel) sdfEditSaved = false; sdfSel = i; sdfSync(); }
+// touches in SDF mode: tap a shape to select it (empty space lets go), drag a shape to move it
+function sdfDown(e) { const i = sdfPick(e.clientX, e.clientY); down = { id: e.pointerId, x: e.clientX, y: e.clientY, sdf: true, i, moved: false }; }
+function sdfMove(e) {
+  const d = down; if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > SLOP) { d.moved = true;
+    if (d.i >= 0) { if (d.i !== sdfSel) sdfSelect(d.i); const s = SDF[d.i], plane = viewPlaneAt(new THREE.Vector3(...s.pos)), p0 = onPlane(d.x, d.y, plane); if (p0) d.drag = { plane, p0, start: s.pos.slice(), saved: false }; } }
+  if (d.drag) { const p = onPlane(e.clientX, e.clientY, d.drag.plane); if (!p) return; if (!d.drag.saved) { save(); d.drag.saved = true; }
+    const s = SDF[d.i], st = d.drag.start; let q = [st[0] + p.x - d.drag.p0.x, st[1] + p.y - d.drag.p0.y, st[2] + p.z - d.drag.p0.z];
+    q = snapX(q); s.pos = q; sdfSync(); }
+}
+function sdfUp(d, e) { if (d.moved || e.type === 'pointercancel') return; if (d.i >= 0) sdfSelect(d.i); else if (sdfSel >= 0) { sdfSelect(-1); hint('Deselected', 900); } }
+// two fingers on the selected shape: twist turns it, pinch sizes it, drag moves it
+function startSdfXF() { const s = SDF[sdfSel]; if (!s) return; const c = new THREE.Vector3(...s.pos), plane = viewPlaneAt(c), g = xfGeo(), m0 = onPlane(g.mid[0], g.mid[1], plane); if (!m0) return;
+  cancelDown(); Object.assign(XF, { on: true, sdf: true, saved: false, g0: g, m0, plane, s0: JSON.parse(JSON.stringify(s)), axis: cam.getWorldDirection(new THREE.Vector3()).negate() }); }
+function moveSdfXF() { const g = xfGeo(), m = onPlane(g.mid[0], g.mid[1], XF.plane), s = SDF[sdfSel]; if (!m || !s) return;
+  let da = g.ang - XF.g0.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  const k = g.dist / XF.g0.dist, s0 = XF.s0;
+  if (!XF.saved) { if (Math.abs(da) < 0.06 && Math.abs(k - 1) < 0.06 && Math.hypot(g.mid[0] - XF.g0.mid[0], g.mid[1] - XF.g0.mid[1]) < 12) return; save(); XF.saved = true; MT.moved = true; }
+  s.pos = [s0.pos[0] + m.x - XF.m0.x, s0.pos[1] + m.y - XF.m0.y, s0.pos[2] + m.z - XF.m0.z];
+  s.q = new THREE.Quaternion().setFromAxisAngle(XF.axis, -da).multiply(new THREE.Quaternion(...s0.q)).toArray();
+  for (const key of ['w', 'h', 'd', 'round']) s[key] = Math.max(key === 'round' ? 0 : 0.05, Math.min(12, s0[key] * k));
+  sdfSync(); hint('Turn ' + Math.round(da * 180 / Math.PI) + '° · size ' + Math.round(k * 100) + '%', 900); }
+// the panel for the selected shape
+const SDF_SL = [['sW', 'w', 0.1, 6, 0.02], ['sH', 'h', 0.05, 6, 0.02], ['sD', 'd', 0.1, 6, 0.02], ['sR', 'round', 0, 1, 0.01], ['sK', 'k', 0, 1, 0.01]];
+function sdfPanel() {
+  const s = SDF[sdfSel], open = sdfMode && !!s; $('sdfP').hidden = !open; document.body.classList.toggle('sdfOpen', open); if (!open) return;
+  $('sName').textContent = s.name;
+  document.querySelectorAll('#sOp button').forEach(b => { const on = +b.dataset.op === (s.op || 0); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  $('sHL').textContent = s.type === 'torus' ? 'Thickness' : 'Height'; $('sWL').textContent = s.type === 'cube' ? 'Width' : 'Size';
+  $('sHR').hidden = s.type === 'sphere'; $('sDR').hidden = s.type !== 'cube'; $('sRR').hidden = s.type !== 'cube' && s.type !== 'cylinder';
+  for (const [id, key, lo, hi, st] of SDF_SL) { const i = $(id); i.min = lo; i.max = hi; i.step = st; if (document.activeElement !== i) i.value = s[key] ?? 0; $(id + 'O').textContent = (+(s[key] ?? 0)).toFixed(2); }
+}
+for (const [id, key] of SDF_SL) $(id).oninput = () => { const s = SDF[sdfSel]; if (!s) return; if (!sdfEditSaved) { save(); sdfEditSaved = true; }
+  s[key] = +$(id).value; if (s.type === 'sphere' && key === 'w') { s.h = s.d = s.w; } sdfSync(); };
+document.querySelectorAll('#sOp button').forEach(b => b.onclick = () => { const s = SDF[sdfSel]; if (!s) return; save(); s.op = +b.dataset.op; sdfSync();
+  hint(['Adds to the shape', 'Carves this shape away (its outline shows faintly)', 'Keeps only where it overlaps'][s.op], 1800); });
+$('sDup').onclick = () => { const s = SDF[sdfSel]; if (!s) return; if (SDF.length >= SDF_MAX) return hint('SDF mode holds up to ' + SDF_MAX + ' shapes', 2000); save();
+  const c = JSON.parse(JSON.stringify(s)); c.name = sdfName(s.type); c.pos = [s.pos[0] + 0.3, s.pos[1], s.pos[2] + 0.3]; SDF.push(c); sdfSel = SDF.length - 1; sdfEditSaved = true; sdfSync(); };
+$('sDel').onclick = () => sdfDelete();
+function sdfDelete() { if (sdfSel < 0) return; save(); const n = SDF[sdfSel].name; SDF.splice(sdfSel, 1); sdfSel = -1; sdfSync(); hint('Deleted ' + n, 1200); }
+// Convert: surface nets over the field gives a quad mesh; it becomes a new part and the SDF shapes are cleared
+function surfaceNets(f, lo, hi, n) {
+  const hs = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / n, o = lo.map(v => v - hs), N = [0, 1, 2].map(a => Math.ceil((hi[a] - lo[a]) / hs) + 3);
+  const val = new Float32Array(N[0] * N[1] * N[2]), id = (i, j, k) => i + N[0] * (j + N[1] * k);
+  for (let k = 0; k < N[2]; k++) for (let j = 0; j < N[1]; j++) for (let i = 0; i < N[0]; i++) val[id(i, j, k)] = f([o[0] + i * hs, o[1] + j * hs, o[2] + k * hs]);
+  const C = [N[0] - 1, N[1] - 1, N[2] - 1], cell = new Int32Array(C[0] * C[1] * C[2]).fill(-1), cid = (i, j, k) => i + C[0] * (j + C[1] * k);
+  const CO = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1]], ED = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const P = [], Fs = [];
+  for (let k = 0; k < C[2]; k++) for (let j = 0; j < C[1]; j++) for (let i = 0; i < C[0]; i++) {
+    const v = CO.map(c => val[id(i + c[0], j + c[1], k + c[2])]); let neg = 0; for (const x of v) if (x < 0) neg++; if (!neg || neg === 8) continue;
+    const s = [0, 0, 0]; let m = 0;
+    for (const [a, b] of ED) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); for (let q = 0; q < 3; q++) s[q] += CO[a][q] + (CO[b][q] - CO[a][q]) * t; m++; }
+    cell[cid(i, j, k)] = P.push([o[0] + (i + s[0] / m) * hs, o[1] + (j + s[1] / m) * hs, o[2] + (k + s[2] / m) * hs]) - 1;
+  }
+  for (let a = 0; a < 3; a++) { const u = (a + 1) % 3, w = (a + 2) % 3;
+    for (let k = 1; k < N[2] - 1; k++) for (let j = 1; j < N[1] - 1; j++) for (let i = 1; i < N[0] - 1; i++) {
+      const p = [i, j, k]; if (p[a] >= N[a] - 1) continue; const q = p.slice(); q[a]++;
+      const v0 = val[id(...p)], v1 = val[id(...q)]; if ((v0 < 0) === (v1 < 0)) continue;
+      const at = (du, dw) => { const c = p.slice(); c[u] -= du; c[w] -= dw; return c[0] < C[0] && c[1] < C[1] && c[2] < C[2] ? cell[cid(...c)] : -1; };
+      const f4 = [at(1, 1), at(0, 1), at(0, 0), at(1, 0)]; if (f4.some(x => x < 0)) continue;
+      Fs.push(v0 < 0 ? f4 : f4.reverse());
+    } }
+  return { P, F: Fs };
+}
+function sdfConvert() {
+  if (!SDF.length) return; const PS = sdfPrep(), [lo, hi] = sdfBounds(PS), n = [16, 26, 40][sdfDetail] || 16;
+  const m = surfaceNets(p => mapJ(PS, p), lo, hi, n); if (!m.F.length) return hint('There\'s no surface to convert (is everything subtracted?)', 2600);
+  save(); const pid = newPart(nameFor('SDF')), base = V.length; m.P.forEach(p => { V.push(p); VP.push(pid); }); m.F.forEach(f => F.push(f.map(i => i + base)));
+  SDF = []; sdfSel = -1; setSdfMode(false, true); hint('Converted to polygons: ' + m.F.length + ' faces, as part "' + partOf(pid).name + '". Undo brings the SDF shapes back', 3200);
+}
+$('cConv').onclick = sdfConvert; $('mConv').onclick = () => { menuClose(); sdfConvert(); };
+document.querySelectorAll('#mMode button').forEach(b => b.onclick = () => { if ((b.dataset.m === 'sdf') !== sdfMode) setSdfMode(b.dataset.m === 'sdf'); });
+function syncDetail() { document.querySelectorAll('#mDetail button').forEach(b => { const on = +b.dataset.d === sdfDetail; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+document.querySelectorAll('#mDetail button').forEach(b => b.onclick = () => { sdfDetail = +b.dataset.d; syncDetail(); try { localStorage.setItem('polygo.sdfDetail', sdfDetail); } catch (e) {} });
+syncDetail();
+
 // ---- start ----
 function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
   for (const l of [wires, selWires, chainLine]) l.material.resolution.set(innerWidth, innerHeight);
   mirror.getRenderTarget().setSize(...mirrorRes()); }
 addEventListener('resize', resize); resize();
-try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; if (Array.isArray(s.VP) && s.VP.length === V.length) { VP = s.VP; PARTS = s.parts || []; } mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; if (Array.isArray(s.VP) && s.VP.length === V.length) { VP = s.VP; PARTS = s.parts || []; } if (Array.isArray(s.sdf)) SDF = s.sdf; if (s.sdfMode) startSdf = true; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
 try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;
-mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes();
+mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes(); if (startSdf) setSdfMode(true, true); else sdfSync();
 controls.enabled = false;
 hint(V.length ? 'Welcome back. Hold the eye (bottom left) to move the view' : 'Tap to place points. Tap the first point again to make a face. Hold the eye (bottom left) to move the view', 4000);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
