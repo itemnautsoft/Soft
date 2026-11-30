@@ -4,8 +4,8 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
-## v24 (2026-11-30): a fresh start
-Polygo began as a retopology app (v1–v23). From v24 it's rebuilt from scratch as a 3D creation tool, starting small and adding features one at a time. The version number shows in the top-left corner. Earlier versions are in this repo's history (the last of them, v23, is commit `742d5b6`).
+## v0.24 (2026-11-30): a fresh start
+Polygo began as a retopology app (v0.01–v0.23). From v0.24 it's rebuilt from scratch as a 3D creation tool, starting small and adding features one at a time. The version number shows in the top-left corner (0.x until Polygo reaches 1.0). Earlier versions are in this repo's history (the last of them, v0.23, is commit `742d5b6`).
 
 ### Tools (right side)
 - **Points:** tap to place a point. Keep tapping to chain points together; tap the first point (the big one) again to close the chain into a face. Tap existing points to use them in a face. New points land on the surface you tap, or on a plane facing you. *Done* ends a chain.

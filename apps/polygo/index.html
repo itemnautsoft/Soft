@@ -149,7 +149,7 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // Knife: drag a line across faces to cut them; faces facing you that the line crosses are split in two.
 // Mirror: copies new points, faces, moves, cuts and deletes across the centre (x = 0). Hold the mirror button to
 //   turn centre snapping on or off: with it on, points near the centre land on it and points on it stay there.
-const VERSION = 24;
+const VERSION = '0.24';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
