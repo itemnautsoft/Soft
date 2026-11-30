@@ -9,6 +9,6 @@
     "modelling",
     "tool"
   ],
-  "controls": "Points: tap to place, tap the first point again to make a face \u00b7 Select: tap to select, hold and slide to move \u00b7 Knife: drag across faces \u00b7 Mirror: tap; hold for centre snapping",
+  "controls": "Points: tap to place, tap the first point to make a face. Select: tap or lasso; drag a mesh to move it; two fingers twist, pinch and drag a selection. Knife: drag across faces. Hold Mirror for centre snapping. Pyramid adds shapes (hold to choose). Two-finger tap undoes.",
   "artifact": "https://claude.ai/artifact/9r6kfueP1DJ5TWi8ZPS6yf"
 }

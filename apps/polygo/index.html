@@ -25,7 +25,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#view.moving{cursor:grabbing}
 #ver{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));font-size:14px;color:var(--muted);letter-spacing:.02em;pointer-events:none}
 #ver b{color:var(--accent);font-weight:700}
-#stats{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(32px + env(safe-area-inset-top,0px));font-size:12px;color:var(--muted);pointer-events:none}
+#stats{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(102px + env(safe-area-inset-top,0px));font-size:12px;color:var(--muted);pointer-events:none}
 #topBar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:5}
 .ur{width:48px;height:44px;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:opacity .15s,transform .1s}
 .ur svg{width:34px;height:34px;overflow:visible}.ur path{fill:#fff;stroke:#000;stroke-width:1.2;stroke-linejoin:round}.ur:active{transform:scale(.9)}.ur.off{opacity:.35}
@@ -38,6 +38,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .sep{height:4px}
 #knifeSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
 #knifeSvg line{stroke:var(--accent);stroke-width:3;stroke-dasharray:9 6;stroke-linecap:round}#knifeSvg circle{fill:var(--accent2);stroke:#000;stroke-width:1.5}
+#knifeSvg .lasso{fill:var(--accent2);fill-opacity:.14;stroke:var(--accent2);stroke-width:2.5;stroke-dasharray:8 5;stroke-linejoin:round;paint-order:stroke}
 #ctx{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;background:var(--panel);border-radius:28px;box-shadow:0 4px 16px var(--shadow);z-index:5;max-width:calc(100% - 24px);font-size:14px;white-space:nowrap}
 #ctx button{min-height:44px;padding:0 16px;border-radius:22px;border:none;background:var(--bg);color:var(--fg);font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer}
 #ctx #cDel{background:var(--accent);color:#fff}
@@ -75,10 +76,44 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #viewPop i{width:42px;height:26px;border-radius:13px;background:var(--muted);position:relative;transition:background .15s;flex:none}
 #viewPop i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
 #viewPop [aria-checked=true] i{background:var(--accent)}#viewPop [aria-checked=true] i::after{transform:translateX(16px)}
+#bShape .wf path{fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 .6px #000) drop-shadow(0 0 .6px #000)}#bShape .wf .back{stroke-dasharray:2 2.2;stroke-width:1.4}
+#shapePop{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--fg);border-radius:14px;padding:6px;box-shadow:0 6px 24px var(--shadow);display:flex;flex-direction:column;gap:2px;min-width:170px}
+#shapePop[hidden]{display:none}
+#shapePop button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border:none;border-radius:10px;background:none;color:var(--fg);font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left}
+#shapePop button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#shapePop button:hover,#shapePop button.hov,#shapePop button:active{background:var(--bg)}#shapePop button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#bParts{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(48px + env(safe-area-inset-top,0px));min-height:40px;padding:0 12px 0 14px;border-radius:20px;border:2px solid var(--accent2);background:var(--panel);color:var(--fg);font:700 14px system-ui,-apple-system,sans-serif;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px var(--shadow);cursor:pointer;z-index:5}
+#bParts span{color:var(--muted);font-weight:600}#bParts span:empty{display:none}#bParts svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bParts[aria-expanded=true] svg{transform:rotate(180deg)}#bParts:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#partsPop{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(94px + env(safe-area-inset-top,0px));width:min(300px,calc(100% - 20px));max-height:min(62vh,480px);display:flex;flex-direction:column;background:var(--panel);color:var(--fg);border-radius:16px;box-shadow:0 8px 30px var(--shadow);z-index:7;overflow:hidden}
+#partsPop[hidden]{display:none}
+#partsList{overflow-y:auto;overscroll-behavior:contain;padding:6px}
+.pr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:none;border-radius:10px;background:none;color:var(--fg);text-align:left;cursor:pointer;font:14px system-ui,-apple-system,sans-serif}
+.pr:active{background:var(--bg)}.pr:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.pr i{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);position:relative}
+.pr[aria-checked=true] i{background:var(--accent2);border-color:var(--accent2)}.pr[aria-checked=true] i::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pr span{display:flex;flex-direction:column;min-width:0}.pr b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr small{color:var(--muted);font-size:12px}
+.pr.hid b{opacity:.55;font-style:italic}
+.pEmpty{margin:10px;color:var(--muted);font-size:13px;line-height:1.45}
+#partsAct{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-top:1px solid color-mix(in srgb,var(--muted) 30%,transparent)}
+#partsAct button{min-height:42px;border:none;border-radius:10px;background:var(--bg);color:var(--fg);font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer}
+#partsAct #pDel{background:var(--accent);color:#fff}#partsAct button:disabled{opacity:.4;cursor:default}#partsAct button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#prim{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--panel);color:var(--fg);border-radius:20px;padding:10px 16px 12px;box-shadow:0 6px 26px var(--shadow);z-index:6}
+#prim[hidden]{display:none}
+.pHead{display:flex;align-items:center;gap:10px;margin-bottom:2px}.pHead b{font-size:16px}.pHead span{flex:1;color:var(--muted);font-size:12px}
+#pOk{min-height:40px;padding:0 18px;border:none;border-radius:20px;background:var(--accent);color:#fff;font:700 14px system-ui,-apple-system,sans-serif;cursor:pointer}
+.pRow{display:grid;grid-template-columns:76px 1fr 40px;align-items:center;gap:10px;min-height:40px;font-size:13px;font-weight:600}
+.pRow input{width:100%;height:32px;accent-color:var(--accent);margin:0}.pRow output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+body.primOpen #hint{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
+#ctx #cBack{background:var(--accent2);color:#000}
+@media (max-width:440px){#topBar{gap:2px}.ur{width:40px}}
+@media (max-width:380px){#topBar{left:calc(112px + env(safe-area-inset-left,0px));transform:none}.ur{width:38px}#bMenu{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){#hint,.ur,#viewPop i,#viewPop i::after{transition:none}}
 </style>
 <div id="ver"></div><div id="stats"></div>
 <div id="topBar"><button type="button" class="ur off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 11 3.8V9h10.5v6H11v5.2z"/></svg></button><button type="button" class="ur off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 13 3.8V9H2.5v6H13v5.2z"/></svg></button><button type="button" class="ur" id="bEye" title="View: wireframe and points" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12C4 7.2 7.6 4.8 12 4.8s8 2.4 10.5 7.2C20 16.8 16.4 19.2 12 19.2S4 16.8 1.5 12z"/><circle class="pupil" cx="12" cy="12" r="3.6"/><path class="slash" d="M4 2.6 21.6 20.2l-1.8 1.8L2.2 4.4z"/></svg></button>
+<button type="button" class="ur" id="bShape" title="Add a shape (tap: the last one again; hold: choose)" aria-label="Add a shape. Hold to choose cube, sphere, cone, cylinder or torus" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="wf"><path d="M12 2.6 3.2 16.8 9.6 21 20.8 17.2 15.2 13.6zM12 2.6 9.6 21M12 2.6l8.8 14.6"/><path class="back" d="M12 2.6l3.2 11M3.2 16.8l12-3.2 5.6 3.6"/></g></svg></button>
+<div id="shapePop" role="menu" aria-label="Shapes" hidden></div>
 <div id="viewPop" hidden><button type="button" role="switch" id="vWire"><span>Wireframe</span><i></i></button><button type="button" role="switch" id="vPts"><span>Points</span><i></i></button></div></div>
 <div id="tools">
 <button type="button" class="b" data-mode="draw" aria-label="Points" title="Points: tap to place, tap the first point again to make a face"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18 9 6l9 4-5 9z" stroke-dasharray="3 3"/><circle cx="5" cy="18" r="2.2" fill="currentColor"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><circle cx="18" cy="10" r="2.2" fill="currentColor"/></g></svg>Points</button>
@@ -88,7 +123,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <button type="button" class="b" id="bMir" aria-label="Mirror (hold for centre snapping)"><span class="dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7 3 12l6 5zM15 7l6 5-6 5z"/></g></svg>Mirror</button>
 </div>
 <svg id="knifeSvg" aria-hidden="true"></svg>
-<div id="ctx" hidden><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cDesel">Deselect</button><button type="button" id="cDel">Delete</button></div>
+<button type="button" id="bParts" aria-haspopup="true" aria-expanded="false">Parts <span id="partsN"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
+<div id="partsPop" hidden><div id="partsList"></div><div id="partsAct"><button type="button" id="pAll">All</button><button type="button" id="pGroup">Group</button><button type="button" id="pHide">Hide</button><button type="button" id="pDel">Delete</button></div></div>
+<div id="prim" hidden role="group" aria-labelledby="pName"><div class="pHead"><b id="pName">Cube</b><span>Tap anywhere to set it</span><button type="button" id="pOk">Done</button></div>
+<label class="pRow"><span>Rows</span><input type="range" id="pRows"><output id="pRowsO"></output></label>
+<label class="pRow"><span>Columns</span><input type="range" id="pCols"><output id="pColsO"></output></label>
+<label class="pRow"><span>Size</span><input type="range" id="pSize"><output id="pSizeO"></output></label>
+<label class="pRow"><span id="pHeightL">Height</span><input type="range" id="pHeight"><output id="pHeightO"></output></label></div>
+<div id="ctx" hidden><button type="button" id="cBack" hidden>‹ Back</button><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cDesel">Deselect</button><button type="button" id="cDel">Delete</button></div>
 <div id="hint" role="status" aria-live="polite"></div>
 <button type="button" id="bMenu" aria-haspopup="dialog">Menu</button>
 <div id="menu" hidden><div id="menuS" role="dialog" aria-modal="true" aria-labelledby="mTtl">
@@ -198,12 +240,16 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // Knife: drag a line across faces to cut them; faces facing you that the line crosses are split in two.
 // Mirror: copies new points, faces, moves, cuts and deletes across the centre (x = 0). Hold the mirror button to
 //   turn centre snapping on or off: with it on, points near the centre land on it and points on it stay there.
-const VERSION = '0.27';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+// v0.28: in Select, draw a loop to lasso, drag a mesh to move the whole part, and twist/pinch/drag with two fingers
+//   to turn, size and move a selection. The pyramid button adds shapes (sliders set them), and Parts (top left)
+//   groups, hides or deletes parts. Every point belongs to a part (VP); a face joining two parts merges them.
+const VERSION = '0.28';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
 let hist = [], redoS = [], SMOOTH = false;
+let VP = [], PARTS = [], HID = new Set(), primEdit = null, lastPrim = null;
 const SHOW = { wire: true, pts: true };   // view: wireframe and points on or off (selected points, lines and the chain always show)
 $('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>'; $('mVer').textContent = 'v' + VERSION;
 
@@ -288,37 +334,44 @@ function themeColours() {
 const C_FACE = new THREE.Color('#f4f4f2'), C_SEL = new THREE.Color('#ffc20e');
 function rebuild() {
   const a = new THREE.Color(css('--accent') || '#e0182d'); C_SEL.set(css('--accent2') || '#ffc20e');
+  fixParts(); HID = new Set(PARTS.filter(p => p.hidden).map(p => p.id));
+  for (const i of sel.p) if (i >= V.length || isHid(i)) sel.p.delete(i);
+  for (const fi of sel.f) if (fi >= F.length || isHid(F[fi][0])) sel.f.delete(fi);
+  for (const k of sel.e) { const [x, y] = k.split(',').map(Number); if (y >= V.length || isHid(x)) sel.e.delete(k); }
   const pos = [], col = []; triFace = [];
-  F.forEach((f, fi) => { const c = sel.f.has(fi) ? C_SEL : C_FACE;
+  F.forEach((f, fi) => { if (isHid(f[0])) return; const c = sel.f.has(fi) ? C_SEL : C_FACE;
     for (const t of CORE.triangulate(V, f)) { triFace.push(fi); for (const i of t) { pos.push(...V[i]); col.push(c.r, c.g, c.b); } } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   if (SMOOTH) {                    // smooth: each point gets the area-weighted average of the faces around it
     const acc = new Float32Array(V.length * 3); for (const f of F) { const n = CORE.normal(V, f); for (const i of f) { acc[i * 3] += n[0]; acc[i * 3 + 1] += n[1]; acc[i * 3 + 2] += n[2]; } }
-    const nn = []; F.forEach(f => { for (const t of CORE.triangulate(V, f)) for (const i of t) { const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2], l = Math.hypot(x, y, z) || 1; nn.push(x / l, y / l, z / l); } });
+    const nn = []; F.forEach(f => { if (isHid(f[0])) return; for (const t of CORE.triangulate(V, f)) for (const i of t) { const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2], l = Math.hypot(x, y, z) || 1; nn.push(x / l, y / l, z / l); } });
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
   } else g.computeVertexNormals();
   faceMesh.geometry.dispose(); faceMesh.geometry = g;
   const E = CORE.edges(F), wp = [], sp = [];
-  for (const [k, e] of E) { (sel.e.has(k) ? sp : wp).push(...V[e.a], ...V[e.b]); }
+  // the highlight outline: selected lines, the outer edge of selected faces, and lines between selected points
+  const fc = new Map(); for (const fi of sel.f) { const f = F[fi]; for (let i = 0; i < f.length; i++) { const k = CORE.ekey(f[i], f[(i + 1) % f.length]); fc.set(k, (fc.get(k) || 0) + 1); } }
+  for (const [k, e] of E) { if (isHid(e.a)) continue; (sel.e.has(k) || fc.get(k) === 1 || (sel.p.has(e.a) && sel.p.has(e.b)) ? sp : wp).push(...V[e.a], ...V[e.b]); }
   setLines(wires, wp); setLines(selWires, sp); wires.visible = SHOW.wire;
   const cp = []; for (let i = 1; i < chain.length; i++) cp.push(...V[chain[i - 1]], ...V[chain[i]]); setLines(chainLine, cp);
   const pc = [], ps = [], pp = [];
   V.forEach((p, i) => { pp.push(...p); const s = sel.p.has(i), first = chain.length && chain[0] === i, inChain = chain.includes(i);
-    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
+    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
   $('stats').textContent = V.length + ' points · ' + F.length + ' faces';
-  placeFloor(); ctxBar(); undoBtns(); saveSoon();
+  placeFloor(); ctxBar(); undoBtns(); saveSoon(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
 }
 function setLines(obj, arr) { obj.visible = arr.length > 0; if (!arr.length) return; const g = new LineSegmentsGeometry(); g.setPositions(arr); obj.geometry.dispose(); obj.geometry = g; }
 
 // ---- history ----
-function save() { hist.push(JSON.stringify([V, F])); if (hist.length > 100) hist.shift(); redoS = []; }
-function restore(s) { [V, F] = JSON.parse(s); chain = []; clearSel(false); rebuild(); }
-function undo() { if (!hist.length) return hint('Nothing to undo', 1200); redoS.push(JSON.stringify([V, F])); restore(hist.pop()); }
-function redo() { if (!redoS.length) return hint('Nothing to redo', 1200); hist.push(JSON.stringify([V, F])); restore(redoS.pop()); }
+const snap = () => JSON.stringify([V, F, VP, PARTS]);
+function save() { hist.push(snap()); if (hist.length > 100) { hist.shift(); if (lastPrim) lastPrim.stamp--; } redoS = []; }
+function restore(s) { const a = JSON.parse(s); V = a[0]; F = a[1]; VP = a[2] || []; PARTS = a[3] || []; if (primEdit) primClose(false); chain = []; clearSel(false); rebuild(); }
+function undo() { if (!hist.length) return hint('Nothing to undo', 1200); redoS.push(snap()); restore(hist.pop()); }
+function redo() { if (!redoS.length) return hint('Nothing to redo', 1200); hist.push(snap()); restore(redoS.pop()); }
 function undoBtns() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
-let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('polygo.v24', JSON.stringify({ V, F, mirOn, cSnap })); } catch (e) {} }, 800); }
+let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('polygo.v24', JSON.stringify({ V, F, VP, parts: PARTS, mirOn, cSnap })); } catch (e) {} }, 800); }
 
 // ---- screen helpers ----
 const ray = new THREE.Raycaster(), _v = new THREE.Vector3();
@@ -334,12 +387,12 @@ function onPlane(x, y, plane) { ray.setFromCamera(ndc(x, y), cam); const v = new
 function perPx(at) { const a = scr([at.x, at.y, at.z]), b = onPlane(a[0] + 10, a[1], viewPlaneAt(at)); return b ? b.distanceTo(at) / 10 : 0.01; }
 const TOUCH_R = () => matchMedia('(pointer: coarse)').matches ? 26 : 16;
 function pickPoint(x, y) {
-  const c = []; V.forEach((p, i) => { const s = scr(p); if (s[2] > 1) return; const d = Math.hypot(s[0] - x, s[1] - y); if (d < TOUCH_R()) c.push([d, i]); });
+  const c = []; V.forEach((p, i) => { if (isHid(i)) return; const s = scr(p); if (s[2] > 1) return; const d = Math.hypot(s[0] - x, s[1] - y); if (d < TOUCH_R()) c.push([d, i]); });
   c.sort((a, b) => a[0] - b[0]); for (const [, i] of c) if (visible(V[i])) return i; return -1;
 }
 function pickEdge(x, y) {
   let best = null, bd = TOUCH_R() * 0.65;
-  for (const [k, e] of CORE.edges(F)) { const a = scr(V[e.a]), b = scr(V[e.b]); if (a[2] > 1 || b[2] > 1) continue;
+  for (const [k, e] of CORE.edges(F)) { if (isHid(e.a)) continue; const a = scr(V[e.a]), b = scr(V[e.b]); if (a[2] > 1 || b[2] > 1) continue;
     const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
     if (d < bd) { const m = V[e.a].map((v, j) => v + (V[e.b][j] - v) * t); if (visible(m)) { bd = d; best = k; } } }
   return best;
@@ -360,8 +413,9 @@ function addPoint(x, y) {
   const h = faceHit(x, y); let p;
   if (h) p = h.point; else { const base = chain.length ? new THREE.Vector3(...V[chain[chain.length - 1]]) : controls.target; p = onPlane(x, y, viewPlaneAt(base)); }
   if (!p) return; save();
-  let q = snapX([p.x, p.y, p.z]); const i = V.push(q) - 1;
-  if (mirOn && Math.abs(q[0]) > MIR_EPS) V.push(mp(q));
+  const pid = chain.length ? VP[chain[0]] : newPart(nameFor('Mesh'));
+  let q = snapX([p.x, p.y, p.z]); const i = V.push(q) - 1; VP[i] = pid;
+  if (mirOn && Math.abs(q[0]) > MIR_EPS) VP[V.push(mp(q)) - 1] = pid;
   chain.push(i); rebuild();
   if (chain.length === 1) hint('Keep tapping to add points. Tap the first point again to make a face', 3200);
 }
@@ -400,25 +454,32 @@ function deleteSel() {
   if (mirOn) { for (const i of sel.p) { const t = CORE.twin(V, i, MIR_EPS); if (t >= 0) P.add(t); }
     for (const k of sel.e) { const [a, b] = k.split(',').map(Number), ta = CORE.twin(V, a, MIR_EPS), tb = CORE.twin(V, b, MIR_EPS); if (ta >= 0 && tb >= 0) E.add(CORE.ekey(ta, tb)); }
     for (const fi of sel.f) { const t = F[fi].map(i => CORE.twin(V, i, MIR_EPS)); if (t.every(j => j >= 0)) { const key = t.slice().sort((a, b) => a - b).join(); F.forEach((g, gi) => { if (g.slice().sort((a, b) => a - b).join() === key) Fs.add(gi); }); } } }
-  const r = CORE.remove(V, F, P, E, Fs); V = r.V; F = r.F; chain = []; clearSel(false); rebuild(); hint('Deleted', 1000);
+  applyRemove(CORE.remove(V, F, P, E, Fs)); chain = []; clearSel(false); rebuild(); hint('Deleted', 1000);
 }
 // ---- moving: hold, then slide ----
 let drag = null;
+const isSelHit = hit => hit.kind === 'p' ? sel.p.has(hit.id) : hit.kind === 'e' ? sel.e.has(hit.id) : sel.f.has(hit.id);
 function startMove(hit, x, y) {
-  let verts;
-  const isSel = hit.kind === 'p' ? sel.p.has(hit.id) : hit.kind === 'e' ? sel.e.has(hit.id) : sel.f.has(hit.id);
-  if (isSel) verts = selVerts();
-  else verts = new Set(hit.kind === 'p' ? [hit.id] : hit.kind === 'e' ? hit.id.split(',').map(Number) : F[hit.id]);
-  const twins = new Map(); if (mirOn) for (const v of verts) { const t = CORE.twin(V, v, MIR_EPS); if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); }
+  beginDrag(isSelHit(hit) ? selVerts() : new Set(hit.kind === 'p' ? [hit.id] : hit.kind === 'e' ? hit.id.split(',').map(Number) : F[hit.id]), x, y, false);
+}
+function startMovePart(hit, x, y) {     // Select: dragging a mesh moves the whole part it belongs to
+  const v0 = hit.kind === 'p' ? hit.id : hit.kind === 'e' ? +hit.id.split(',')[0] : F[hit.id][0], pid = VP[v0], verts = new Set();
+  VP.forEach((p, i) => { if (p === pid) verts.add(i); }); beginDrag(verts, x, y, true);
+  if (drag) hint('Moving ' + (partOf(pid) || {}).name, 1200);
+}
+function beginDrag(verts, x, y, rigid) {
+  const twins = new Map(); if (mirOn && !rigid) for (const v of verts) { const t = CORE.twin(V, v, MIR_EPS); if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); }
   const c = [...verts].reduce((a, v) => a.add(new THREE.Vector3(...V[v])), new THREE.Vector3()).multiplyScalar(1 / verts.size);
   const plane = viewPlaneAt(c), p0 = onPlane(x, y, plane); if (!p0) return;
-  save(); controls.enabled = false; if (navigator.vibrate) navigator.vibrate(12);
-  drag = { verts: [...verts], twins: [...twins], start: new Map([...verts, ...twins.keys()].map(v => [v, V[v].slice()])), plane, p0, onCentre: new Set([...verts].filter(v => Math.abs(V[v][0]) <= MIR_EPS)) };
+  controls.enabled = false; if (navigator.vibrate) navigator.vibrate(12);
+  drag = { rigid, saved: false, verts: [...verts], twins: [...twins], start: new Map([...verts, ...twins.keys()].map(v => [v, V[v].slice()])), plane, p0, onCentre: new Set([...verts].filter(v => Math.abs(V[v][0]) <= MIR_EPS)) };
   el.classList.add('moving');
 }
 function moveTo(x, y) {
   const p = onPlane(x, y, drag.plane); if (!p) return; const d = [p.x - drag.p0.x, p.y - drag.p0.y, p.z - drag.p0.z];
+  if (!drag.saved) { save(); drag.saved = true; }     // only a real move makes an undo step
   for (const v of drag.verts) { const s = drag.start.get(v); let q = [s[0] + d[0], s[1] + d[1], s[2] + d[2]];
+    if (drag.rigid) { V[v] = q; continue; }
     if (mirOn && cSnap && drag.onCentre.has(v)) q[0] = 0; else q = snapX(q); V[v] = q; }
   for (const [t, v] of drag.twins) V[t] = mp(V[v]);
   rebuild();
@@ -453,6 +514,7 @@ el.addEventListener('pointerdown', e => {
   if (touches > 1) { cancelDown(); if (knifeLine) { knifeLine = null; drawKnife(); controls.enabled = true; } return; }
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (mode === 'knife') { controls.enabled = false; knifeLine = [[e.clientX, e.clientY], [e.clientX, e.clientY]]; down = { id: e.pointerId, knife: true }; drawKnife(); return; }
+  if (primEdit) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, prim: true }; return; }   // a tap sets the shape; a drag turns the view
   const hit = pickAny(e.clientX, e.clientY);
   down = { id: e.pointerId, x: e.clientX, y: e.clientY, hit, moved: false };
   if (hit) down.timer = setTimeout(() => { if (down && !down.moved) { startMove(down.hit, down.x, down.y); if (drag) down.moving = true; } }, HOLD_MS);
@@ -461,19 +523,25 @@ el.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
   if (down.knife) { knifeLine[1] = [e.clientX, e.clientY]; drawKnife(); return; }
   if (down.moving) { moveTo(e.clientX, e.clientY); return; }
-  if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > SLOP) { down.moved = true; clearTimeout(down.timer); }
+  if (down.lasso) { const l = down.lasso[down.lasso.length - 1]; if (Math.hypot(e.clientX - l[0], e.clientY - l[1]) > 4) { down.lasso.push([e.clientX, e.clientY]); drawLasso(down.lasso); } return; }
+  if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > SLOP) { down.moved = true; clearTimeout(down.timer);
+    if (mode === 'select' && !down.prim) {
+      if (!down.hit) { down.lasso = [[down.x, down.y], [e.clientX, e.clientY]]; drawLasso(down.lasso); }
+      else { isSelHit(down.hit) ? startMove(down.hit, down.x, down.y) : startMovePart(down.hit, down.x, down.y); if (drag) { down.moving = true; moveTo(e.clientX, e.clientY); } } } }
 });
 const up = e => {
   touches = Math.max(0, touches - 1);
   if (!down || e.pointerId !== down.id) return;
   const d = down; down = null; clearTimeout(d.timer);
   if (d.knife) { const [a, b] = knifeLine; knifeLine = null; drawKnife(); setTimeout(() => controls.enabled = true, 0); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 12) doKnife(a, b); return; }
+  if (d.prim) { if (!d.moved && e.type !== 'pointercancel') primClose(true); return; }
+  if (d.lasso) { drawLasso(null); if (e.type !== 'pointercancel') lassoSelect(d.lasso); return; }
   if (d.moving) { endMove(); return; }
   if (d.moved || e.type === 'pointercancel') return;
   if (mode === 'draw') tapDraw(d.x, d.y); else if (mode === 'select') tapSelect(d.x, d.y);
 };
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-function cancelDown() { if (down) { clearTimeout(down.timer); if (down.moving) endMove(); down = null; } }
+function cancelDown() { if (down) { clearTimeout(down.timer); if (down.moving) endMove(); if (down.lasso) drawLasso(null); down = null; } }
 // two-finger tap undoes, three-finger tap redoes
 const MT = { pts: new Map(), max: 0, t0: 0, moved: false };
 el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; if (!MT.pts.size) { MT.max = 0; MT.t0 = performance.now(); MT.moved = false; } MT.pts.set(e.pointerId, [e.clientX, e.clientY]); MT.max = Math.max(MT.max, MT.pts.size); }, true);
@@ -484,16 +552,22 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
   else if ((k === 'delete' || k === 'backspace') && selCount()) { e.preventDefault(); deleteSel(); }
-  else if (k === 'escape') { if (!$('menu').hidden) menuClose(); else if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
+  else if (k === 'escape') { if (!$('menu').hidden) menuClose(); else if (primEdit) primClose(true); else if (!$('partsPop').hidden || !$('shapePop').hidden) { partsPop(false); shapePop(false); } else if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
 
 // ---- buttons ----
-function setMode(m) { mode = m; if (m !== 'draw' && chain.length) chain = [];
+// Select keeps one finger for the lasso and moving parts, so there two fingers turn and zoom the view (and transform a
+// selection, when there is one). Elsewhere one finger turns the view and two zoom and pan.
+function camConfig() { const s = mode === 'select' && !primEdit;
+  controls.touches = { ONE: s ? -1 : THREE.TOUCH.ROTATE, TWO: s ? THREE.TOUCH.DOLLY_ROTATE : THREE.TOUCH.DOLLY_PAN };
+  controls.mouseButtons = { LEFT: s ? -1 : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: s ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN }; }
+function setMode(m) { mode = m; if (m !== 'draw' && chain.length) chain = []; camConfig();
   document.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-  rebuild(); hint({ draw: 'Points: tap to place, tap the first point again to make a face', select: 'Select: tap points, lines or faces. Hold and slide to move', knife: 'Knife: drag a line across faces to cut them' }[m], 2400); }
+  rebuild(); hint({ draw: 'Points: tap to place, tap the first point again to make a face', select: 'Select: tap, or draw a loop around things. Drag a mesh to move it. Two fingers turn the view, or twist, pinch and drag a selection', knife: 'Knife: drag a line across faces to cut them' }[m], 2400); }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('bUndo').onclick = undo; $('bRedo').onclick = redo;
 $('cDone').onclick = () => { chain = []; rebuild(); };
 $('cDesel').onclick = () => clearSel();
+$('cBack').onclick = () => { if (backOK()) primOpen(lastPrim); };
 $('cDel').onclick = deleteSel;
 // mirror: tap to turn on or off; hold to turn centre snapping on or off
 function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.setAttribute('aria-pressed', String(mirOn)); b.classList.toggle('snap', cSnap);
@@ -507,9 +581,11 @@ function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.se
 function ctxBar() {
   const n = selCount(), c = $('ctx');
   $('cChain').hidden = $('cDone').hidden = !chain.length;
-  $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n;
+  $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; const bk = backOK() && !primEdit; $('cBack').hidden = !bk;
+  if (bk) $('cBack').textContent = '‹ Back to ' + lastPrim.name;
   $('cChain').textContent = chain.length < 3 ? 'Tap ' + (3 - chain.length) + ' more point' + (chain.length === 2 ? '' : 's') : 'Tap the first point to close the face';
-  $('cSelN').textContent = n + ' selected'; c.hidden = !chain.length && !n;
+  const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
+  $('cSelN').textContent = [sel.f.size && pl(sel.f.size, 'face'), sel.e.size && pl(sel.e.size, 'line'), !sel.f.size && sel.p.size && pl(sel.p.size, 'point')].filter(Boolean).join(' · ') + ' selected'; c.hidden = !!primEdit || (!chain.length && !n && !bk);
 }
 let hintT = 0; function hint(m, ms = 2000) { const h = $('hint'); h.textContent = m; h.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('show'), ms); }
 
@@ -546,10 +622,10 @@ async function unzip(file) {      // the first file inside a .zip (claude.ai sav
   throw new Error('zip'); }
 // New
 $('mNew').onclick = async () => { menuClose(); if (F.length || V.length) { if (!(await ask('Start a new, blank project? Save first if you want to keep this one. (Undo can still bring it back.)', 'Start new'))) return; }
-  save(); V = []; F = []; chain = []; clearSel(false); rebuild(); hint('New blank project', 1600); };
+  save(); V = []; F = []; VP = []; PARTS = []; chain = []; clearSel(false); rebuild(); hint('New blank project', 1600); };
 // Save: a .polygo file (readable JSON with the mesh and settings)
 $('mSave').onclick = async () => { menuClose();
-  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
+  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, VP, parts: PARTS, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
   await download(new Blob([json], { type: 'application/json' }), 'polygo-' + stamp + '.polygo'); };
 // Load: opens a .polygo file from this version or from v0.01–v0.23 (their mesh comes in; their sculpts don't)
@@ -561,7 +637,7 @@ $('fLoad').onchange = async () => { const f = $('fLoad').files[0]; if (!f) retur
     if (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01') { const jl = new DataView(u.buffer, u.byteOffset).getUint32(8, true); meta = JSON.parse(new TextDecoder().decode(u.subarray(16, 16 + jl))); }
     else meta = JSON.parse(new TextDecoder().decode(u));
     if (!meta || !Array.isArray(meta.V) || !Array.isArray(meta.F)) throw new Error('not a project');
-    save(); V = meta.V; F = meta.F; chain = []; clearSel(false);
+    save(); V = meta.V; F = meta.F; VP = Array.isArray(meta.VP) && meta.VP.length === V.length ? meta.VP : []; PARTS = Array.isArray(meta.parts) ? meta.parts : []; chain = []; clearSel(false);
     if (typeof meta.mirOn === 'boolean') mirOn = meta.mirOn; if (typeof meta.cSnap === 'boolean') cSnap = meta.cSnap; mirrorUI();
     if (meta.cam && meta.cam.length === 6) { cam.position.fromArray(meta.cam, 0); controls.target.fromArray(meta.cam, 3); controls.update(); }
     rebuild(); hint('Opened ' + f.name + (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01' ? ' (from an earlier Polygo; its sculpt isn\'t loaded)' : ''), 3200);
@@ -598,7 +674,7 @@ $('fImport').onchange = async () => { let f = $('fImport').files[0]; if (!f) ret
     let lo = [1e18, 1e18, 1e18], hi = [-1e18, -1e18, -1e18]; for (const p of m.P) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
     const size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1; let note = '';
     if (size > 30 || size < 0.05) { const k = 2 / size, c = [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]; m.P = m.P.map(p => [(p[0] - c[0]) * k, (p[1] - c[1]) * k, (p[2] - c[2]) * k]); note = ', resized to fit'; }
-    save(); const base = V.length; m.P.forEach(p => V.push(p)); m.F.forEach(f2 => F.push(f2.map(i => i + base))); chain = []; clearSel(false); rebuild();
+    save(); const base = V.length, pid = newPart(nameFor(f.name.replace(/\.[^.]+$/, ''), false)); m.P.forEach(p => { V.push(p); VP.push(pid); }); m.F.forEach(f2 => F.push(f2.map(i => i + base))); chain = []; clearSel(false); rebuild();
     hint('Imported ' + f.name + ': ' + m.F.length + ' faces' + note + (m.F.length > 40000 ? '. That\'s a lot of faces; editing may be slow' : ''), 4000);
   } catch (e) { console.error(e); hint('Couldn\'t import ' + f.name, 3200); } };
 // shading
@@ -647,14 +723,234 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && !$('viewPop').hidde
 try { Object.assign(SHOW, JSON.parse(localStorage.getItem('polygo.view') || '{}')); } catch (e) {}
 syncView();
 
+// ---------- parts: every point belongs to a part (VP[i] = part id); a face that joins two parts merges them ----------
+function partOf(id) { return PARTS.find(p => p.id === id); }
+function isHid(i) { return HID.size > 0 && HID.has(VP[i]); }
+function newPart(name) { let id = 1; for (const p of PARTS) id = Math.max(id, p.id + 1); for (const v of VP) if (v >= id) id = v + 1;
+  PARTS.push({ id, name: name || 'Part ' + id, hidden: false }); return id; }
+function nameFor(base, num = true) { if (!num && !PARTS.some(p => p.name === base)) return base;
+  let n = num ? 1 : 2; while (PARTS.some(p => p.name === base + ' ' + n)) n++; return base + ' ' + n; }
+function fixParts() {
+  VP.length = V.length;
+  // new points (the knife's) take the part of the points they share a face with
+  for (const f of F) { let id = null; for (const i of f) if (VP[i] != null) { id = VP[i]; break; } if (id != null) for (const i of f) if (VP[i] == null) VP[i] = id; }
+  // anything still without a part (a project from before parts) gets one part per joined-up piece
+  const und = []; for (let i = 0; i < V.length; i++) if (VP[i] == null) und.push(i);
+  if (und.length) { const par = new Map(und.map(i => [i, i])), fd = a => { while (par.get(a) !== a) { par.set(a, par.get(par.get(a))); a = par.get(a); } return a; };
+    for (const f of F) if (VP[f[0]] == null) for (let k = 1; k < f.length; k++) { const x = fd(f[0]), y = fd(f[k]); if (x !== y) par.set(y, x); }
+    const ids = new Map(); for (const i of und) { const r = fd(i); if (!ids.has(r)) ids.set(r, newPart(nameFor('Mesh'))); VP[i] = ids.get(r); } }
+  // a face using points of different parts joins them into the oldest
+  const up = new Map(), find = x => { while (up.has(x)) x = up.get(x); return x; };
+  for (const f of F) { let r = find(VP[f[0]]); for (const i of f) { const s = find(VP[i]); if (s !== r) { up.set(Math.max(r, s), Math.min(r, s)); r = Math.min(r, s); } } }
+  if (up.size) for (let i = 0; i < V.length; i++) VP[i] = find(VP[i]);
+  const used = new Set(VP); PARTS = PARTS.filter(p => used.has(p.id));
+  for (const id of used) if (!partOf(id)) PARTS.push({ id, name: 'Part ' + id, hidden: false });
+  PARTS.sort((x, y) => x.id - y.id);
+}
+function applyRemove(r) { const vp = []; for (let i = 0; i < r.map.length; i++) if (r.map[i] >= 0) vp[r.map[i]] = VP[i]; V = r.V; F = r.F; VP = vp; }
+function partVerts(ids) { const s = new Set(); VP.forEach((p, i) => { if (ids.has(p)) s.add(i); }); return s; }
+
+// ---------- lasso (Select): draw a loop on empty space; everything inside it, front and back, is selected ----------
+function drawLasso(P) { const s = $('knifeSvg'); s.innerHTML = P ? `<polygon class="lasso" points="${P.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}"/>` : ''; }
+function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function lassoSelect(P) {
+  let area = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) area += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]);
+  if (P.length < 3 || Math.abs(area / 2) < 150) return hint('Draw a loop around what you want to select', 1600);
+  const inside = new Set(); V.forEach((p, i) => { if (isHid(i)) return; const s = scr(p); if (s[2] <= 1 && inPoly(s[0], s[1], P)) inside.add(i); });
+  if (!inside.size) return hint('Nothing inside that loop', 1400);
+  let nf = 0; F.forEach((f, fi) => { if (f.every(i => inside.has(i))) { sel.f.add(fi); nf++; } });
+  for (const i of inside) sel.p.add(i);
+  rebuild(); hint('Selected ' + inside.size + (inside.size === 1 ? ' point' : ' points') + (nf ? ' and ' + nf + (nf === 1 ? ' face' : ' faces') : ''), 1600);
+}
+
+// ---------- two fingers on a selection (Select): twist to turn it, pinch to size it, drag to move it ----------
+// Turning is around the line you're looking along, through the middle of the selection.
+const XF = { pts: new Map(), on: false };
+function xfGeo() { const [a, b] = [...XF.pts.values()]; return { ang: Math.atan2(b[1] - a[1], b[0] - a[0]), dist: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; }
+function startXF() {
+  const verts = selVerts(); if (!verts.size) return;
+  const twins = new Map(); if (mirOn) for (const v of verts) { const t = CORE.twin(V, v, MIR_EPS); if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); }
+  const c = [...verts].reduce((s, v) => s.add(new THREE.Vector3(...V[v])), new THREE.Vector3()).multiplyScalar(1 / verts.size);
+  const plane = viewPlaneAt(c), g = xfGeo(), m0 = onPlane(g.mid[0], g.mid[1], plane); if (!m0) return;
+  controls.enabled = false;
+  Object.assign(XF, { on: true, saved: false, verts: [...verts], twins: [...twins], start: new Map([...verts].map(v => [v, V[v].slice()])), c, plane, g0: g, m0, axis: cam.getWorldDirection(new THREE.Vector3()).negate() });
+}
+function moveXF() {
+  const g = xfGeo(), m = onPlane(g.mid[0], g.mid[1], XF.plane); if (!m) return;
+  let da = g.ang - XF.g0.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  const k = g.dist / XF.g0.dist, t = m.clone().sub(XF.m0);
+  if (!XF.saved) {                 // wait for a real twist, pinch or drag, so a two-finger tap still undoes
+    if (Math.abs(da) < 0.06 && Math.abs(k - 1) < 0.06 && Math.hypot(g.mid[0] - XF.g0.mid[0], g.mid[1] - XF.g0.mid[1]) < 12) return;
+    save(); XF.saved = true; MT.moved = true; }
+  const q = new THREE.Quaternion().setFromAxisAngle(XF.axis, -da), v = new THREE.Vector3();
+  for (const i of XF.verts) { const s = XF.start.get(i); v.set(s[0], s[1], s[2]).sub(XF.c).multiplyScalar(k).applyQuaternion(q).add(XF.c).add(t); V[i] = [v.x, v.y, v.z]; }
+  for (const [tw, i] of XF.twins) V[tw] = mp(V[i]);
+  rebuild(); hint('Turn ' + Math.round(da * 180 / Math.PI) + '° · size ' + Math.round(k * 100) + '%', 900);
+}
+function endXF() { XF.on = false; }
+el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (XF.pts.size === 2 && mode === 'select' && selCount() && !primEdit) startXF(); else if (XF.pts.size > 2 && XF.on) endXF(); });
+el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) moveXF(); });
+const xfUp = e => { if (!XF.pts.delete(e.pointerId)) return; if (XF.on) endXF(); if (!XF.pts.size) setTimeout(() => { if (!drag && !knifeLine) controls.enabled = true; }, 0); };
+el.addEventListener('pointerup', xfUp); el.addEventListener('pointercancel', xfUp);
+
+// ---------- shapes (the pyramid button): cube, sphere, cone, cylinder, torus ----------
+// Tap adds the last shape again; hold to pick one. Each pops in, low-poly, with sliders for rows, columns, size and
+// height. A tap anywhere else sets it; "Back" in the bottom bar brings the sliders back until something else changes.
+const SHAPES = {
+  cube: { name: 'Cube', rows: [1, 1, 8], cols: [1, 1, 8], size: 1, height: 1, icon: '<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>' },
+  sphere: { name: 'Sphere', rows: [4, 2, 16], cols: [6, 3, 24], size: 1, height: 1, icon: '<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3"/>' },
+  cone: { name: 'Cone', rows: [1, 1, 12], cols: [6, 3, 24], size: 1, height: 1.2, icon: '<path d="M12 3 4 18M12 3l8 15"/><ellipse cx="12" cy="18" rx="8" ry="2.6"/>' },
+  cylinder: { name: 'Cylinder', rows: [1, 1, 12], cols: [6, 3, 24], size: 1, height: 1.2, icon: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12M19 6v12M5 18a7 2.5 0 0 0 14 0"/>' },
+  torus: { name: 'Torus', rows: [4, 3, 16], cols: [8, 3, 32], size: 1.4, height: 0.4, icon: '<ellipse cx="12" cy="12" rx="9" ry="5.5"/><ellipse cx="12" cy="11.6" rx="3.6" ry="1.7"/>' },
+};
+let lastShape = 'cube'; const shapeMem = {};
+try { lastShape = localStorage.getItem('polygo.shape') || 'cube'; if (!SHAPES[lastShape]) lastShape = 'cube'; } catch (e) {}
+function weld(faces) { const P = [], key = new Map(), Fs = [];
+  for (const f of faces) { const idx = []; for (const p of f) { const k = p.map(x => Math.round(x * 1e5)).join(); let i = key.get(k); if (i === undefined) { i = P.push(p) - 1; key.set(k, i); } if (idx[idx.length - 1] !== i) idx.push(i); }
+    if (idx.length > 1 && idx[0] === idx[idx.length - 1]) idx.pop(); if (new Set(idx).size >= 3) Fs.push(idx); }
+  return { P, F: Fs }; }
+function makeShape(type, o) {
+  const { rows: r, cols: c, size: s, height: h } = o, faces = [], TAU = Math.PI * 2;
+  const ang = j => TAU * j / c + Math.PI / 2;     // starting at the side keeps every shape mirror-symmetric across x = 0
+  const ring = (y, rad) => Array.from({ length: c }, (_, j) => [Math.cos(ang(j)) * rad, y, Math.sin(ang(j)) * rad]);
+  const band = (A, B) => { for (let j = 0; j < c; j++) faces.push([A[j], A[(j + 1) % c], B[(j + 1) % c], B[j]]); };
+  let ref = p => [0, h / 2, 0];
+  if (type === 'cube') {
+    const grid = (o0, U, W, nu, nw) => { const P = (i, j) => o0.map((v, k) => v + U[k] * i / nu + W[k] * j / nw);
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) faces.push([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]); };
+    const a = s / 2;
+    grid([-a, 0, -a], [s, 0, 0], [0, 0, s], c, c); grid([-a, h, -a], [s, 0, 0], [0, 0, s], c, c);
+    grid([-a, 0, a], [s, 0, 0], [0, h, 0], c, r); grid([-a, 0, -a], [s, 0, 0], [0, h, 0], c, r);
+    grid([-a, 0, -a], [0, 0, s], [0, h, 0], c, r); grid([a, 0, -a], [0, 0, s], [0, h, 0], c, r);
+  } else if (type === 'sphere') {
+    const rings = []; for (let k = 1; k < r; k++) { const ph = Math.PI * k / r; rings.push(ring(h / 2 + Math.cos(ph) * h / 2, Math.sin(ph) * s / 2)); }
+    const top = [0, h, 0], bot = [0, 0, 0];
+    for (let j = 0; j < c; j++) { faces.push([top, rings[0][(j + 1) % c], rings[0][j]]); faces.push([bot, rings[r - 2][j], rings[r - 2][(j + 1) % c]]); }
+    for (let k = 0; k < r - 2; k++) band(rings[k], rings[k + 1]);
+  } else if (type === 'cylinder') {
+    const rings = []; for (let k = 0; k <= r; k++) rings.push(ring(h * k / r, s / 2));
+    for (let k = 0; k < r; k++) band(rings[k], rings[k + 1]); faces.push(rings[0].slice(), rings[r].slice());
+  } else if (type === 'cone') {
+    const rings = []; for (let k = 0; k < r; k++) rings.push(ring(h * k / r, s / 2 * (1 - k / r))); const tip = [0, h, 0];
+    for (let k = 0; k < r - 1; k++) band(rings[k], rings[k + 1]);
+    for (let j = 0; j < c; j++) faces.push([rings[r - 1][j], rings[r - 1][(j + 1) % c], tip]); faces.push(rings[0].slice());
+  } else if (type === 'torus') {
+    const mi = h / 2, ma = Math.max(s / 2 - mi, mi * 1.15), P = (j, k) => { const t = ang(j), ph = TAU * k / r, d = ma + mi * Math.cos(ph); return [Math.cos(t) * d, h / 2 + mi * Math.sin(ph), Math.sin(t) * d]; };
+    for (let j = 0; j < c; j++) for (let k = 0; k < r; k++) faces.push([P(j, k), P(j + 1, k), P(j + 1, k + 1), P(j, k + 1)]);
+    ref = p => { const l = Math.hypot(p[0], p[2]) || 1; return [p[0] / l * ma, h / 2, p[2] / l * ma]; };
+  }
+  const m = weld(faces);
+  for (const f of m.F) { const n = CORE.normal(m.P, f), ce = CORE.centre(m.P, f), rf = ref(ce); if (CORE.dot(n, [ce[0] - rf[0], ce[1] - rf[1], ce[2] - rf[2]]) < 0) f.reverse(); }   // all faces outward
+  return m;
+}
+function primApply(scale = 1) {
+  const pe = primEdit; if (!pe) return;
+  const old = partVerts(new Set([pe.pid])); if (old.size) applyRemove(CORE.remove(V, F, old, new Set(), new Set()));
+  if (!partOf(pe.pid)) PARTS.push({ id: pe.pid, name: pe.name, hidden: false });
+  const g = makeShape(pe.type, pe.params), o = pe.origin, base = V.length;
+  for (const p of g.P) { V.push([o[0] + p[0] * scale, o[1] + p[1] * scale, o[2] + p[2] * scale]); VP.push(pe.pid); }
+  for (const f of g.F) F.push(f.map(i => i + base));
+  chain = []; clearSel(false); rebuild();
+}
+function addShape(type) {
+  if (primEdit) primClose(true); shapePop(false);
+  const S = SHAPES[type], params = shapeMem[type] ? { ...shapeMem[type] } : { rows: S.rows[0], cols: S.cols[0], size: S.size, height: S.height };
+  lastShape = type; try { localStorage.setItem('polygo.shape', type); } catch (e) {}
+  save(); const name = nameFor(S.name), pid = newPart(name), t = controls.target;
+  primEdit = { type, name, pid, params, origin: [mirOn ? 0 : t.x, Math.max(0, t.y - params.height / 2), t.z] };
+  primOpen(primEdit, true);
+  const t0 = performance.now(), c1 = 1.70158, step = now => { if (!primEdit || primEdit.pid !== pid) return;
+    const x = Math.min(1, (now - t0) / 280), e = 1 + (c1 + 1) * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    primApply(Math.max(0.02, e)); if (x < 1) requestAnimationFrame(step); };
+  primApply(0.02); requestAnimationFrame(step);
+}
+function primOpen(pe, fresh) {
+  primEdit = pe; camConfig(); const S = SHAPES[pe.type];
+  $('pName').textContent = pe.name;
+  for (const [k, id, lo, hi, st] of [['rows', 'pRows', S.rows[1], S.rows[2], 1], ['cols', 'pCols', S.cols[1], S.cols[2], 1], ['size', 'pSize', 0.2, 4, 0.05], ['height', 'pHeight', 0.1, 4, 0.05]]) {
+    const i = $(id); i.min = lo; i.max = hi; i.step = st; i.value = pe.params[k]; $(id + 'O').textContent = st === 1 ? pe.params[k] : (+pe.params[k]).toFixed(2); }
+  $('pHeightL').textContent = pe.type === 'torus' ? 'Thickness' : 'Height';
+  $('prim').hidden = false; document.body.classList.add('primOpen'); ctxBar();
+  if (!fresh) { hint('Change ' + pe.name + ', then tap anywhere to set it', 2200); rebuild(); } else hint('Slide to shape it, then tap anywhere to set it', 2400);
+}
+function primClose(commit) {
+  const pe = primEdit; if (pe && commit) primApply(1);
+  primEdit = null; $('prim').hidden = true; document.body.classList.remove('primOpen'); camConfig();
+  if (!pe) return;
+  if (commit) { shapeMem[pe.type] = { ...pe.params }; lastPrim = { ...pe, stamp: hist.length }; ctxBar(); hint(pe.name + ' set. "Back" brings its sliders back', 2000); }
+}
+const backOK = () => !!lastPrim && hist.length === lastPrim.stamp && !!partOf(lastPrim.pid);
+for (const [k, id] of [['rows', 'pRows'], ['cols', 'pCols'], ['size', 'pSize'], ['height', 'pHeight']]) $(id).oninput = () => {
+  if (!primEdit) return; const v = +$(id).value; primEdit.params[k] = v; $(id + 'O').textContent = k === 'rows' || k === 'cols' ? v : v.toFixed(2);
+  primApply(1); };
+$('pOk').onclick = () => primClose(true);
+// the shape picker
+function renderShapes() { $('shapePop').innerHTML = Object.entries(SHAPES).map(([k, s]) => `<button type="button" role="menuitem" data-shape="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg>${s.name}</button>`).join('');
+  $('shapePop').querySelectorAll('[data-shape]').forEach(b => b.onclick = () => addShape(b.dataset.shape)); }
+function shapePop(open) { $('shapePop').hidden = !open; $('bShape').setAttribute('aria-expanded', open); if (open) { viewPop(false); partsPop(false); } }
+{ const b = $('bShape'); let t = 0, held = false, downOn = false;
+  b.addEventListener('pointerdown', e => { downOn = true; held = false; t = setTimeout(() => { held = true; shapePop(true); if (navigator.vibrate) navigator.vibrate(15); }, 380); });
+  b.addEventListener('pointermove', e => { if (!held) return; const o = document.elementFromPoint(e.clientX, e.clientY), it = o && o.closest('[data-shape]');
+    $('shapePop').querySelectorAll('[data-shape]').forEach(x => x.classList.toggle('hov', x === it)); });
+  b.addEventListener('pointerup', e => { clearTimeout(t); if (!downOn) return; downOn = false;
+    if (held) { const o = document.elementFromPoint(e.clientX, e.clientY), it = o && o.closest('[data-shape]'); if (it) addShape(it.dataset.shape); }   // hold, slide onto a shape, let go
+    else if ($('shapePop').hidden) { addShape(lastShape); hint('Added a ' + SHAPES[lastShape].name.toLowerCase() + '. Hold the pyramid for other shapes', 2400); }
+    else shapePop(false); });
+  b.addEventListener('pointercancel', () => { clearTimeout(t); downOn = false; });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (e.detail === 0) shapePop($('shapePop').hidden); });   // keyboard: Enter opens the list
+}
+addEventListener('pointerdown', e => { if (!$('shapePop').hidden && !e.target.closest('#shapePop,#bShape')) shapePop(false); }, true);
+
+// ---------- Parts (top left): pick parts to group, hide or delete ----------
+// A visible part is ticked when all of it is selected, so ticking a part also selects it in the scene (and two
+// fingers can then turn, size and move it). Hidden parts can't be selected, so their ticks are kept here.
+const hidTick = new Set();
+function partState() { const sv = selVerts(), info = new Map(PARTS.map(p => [p.id, { n: 0, f: 0, all: true }]));
+  VP.forEach((p, i) => { const x = info.get(p); if (x) { x.n++; if (!sv.has(i)) x.all = false; } }); F.forEach(f => { const x = info.get(VP[f[0]]); if (x) x.f++; });
+  for (const id of [...hidTick]) if (!partOf(id) || !partOf(id).hidden) hidTick.delete(id);
+  return info; }
+const ticked = info => PARTS.filter(p => p.hidden ? hidTick.has(p.id) : info.get(p.id).all && info.get(p.id).n > 0);
+function renderParts() {
+  const info = partState(), tk = new Set(ticked(info).map(p => p.id));
+  $('partsList').innerHTML = PARTS.length ? PARTS.map(p => { const x = info.get(p.id);
+    return `<button type="button" class="pr${p.hidden ? ' hid' : ''}" role="checkbox" aria-checked="${tk.has(p.id)}" data-id="${p.id}"><i></i><span><b></b><small>${x.n} points · ${x.f} faces${p.hidden ? ' · hidden' : ''}</small></span></button>`; }).join('')
+    : '<p class="pEmpty">No parts yet. Draw some faces or add a shape with the pyramid.</p>';
+  $('partsList').querySelectorAll('.pr').forEach(b => { b.querySelector('b').textContent = partOf(+b.dataset.id).name; b.onclick = () => tickPart(+b.dataset.id); });
+  const T = ticked(info), allHid = T.length && T.every(p => p.hidden);
+  $('pGroup').disabled = T.length < 2; $('pHide').disabled = $('pDel').disabled = !T.length; $('pHide').textContent = allHid ? 'Show' : 'Hide';
+  $('pAll').textContent = PARTS.length && PARTS.every(p => tk.has(p.id)) ? 'None' : 'All';
+  $('partsN').textContent = PARTS.length ? PARTS.length : '';
+}
+function selectPart(id, on) { const vs = partVerts(new Set([id]));
+  if (on) { vs.forEach(i => sel.p.add(i)); F.forEach((f, fi) => { if (vs.has(f[0])) sel.f.add(fi); }); }
+  else { vs.forEach(i => sel.p.delete(i)); F.forEach((f, fi) => { if (vs.has(f[0])) sel.f.delete(fi); }); for (const k of [...sel.e]) if (vs.has(+k.split(',')[0])) sel.e.delete(k); } }
+function tickPart(id) { const p = partOf(id); if (!p) return; const on = !ticked(partState()).some(q => q.id === id);
+  if (p.hidden) on ? hidTick.add(id) : hidTick.delete(id); else selectPart(id, on); rebuild(); renderParts(); }
+function partsPop(open) { $('partsPop').hidden = !open; $('bParts').setAttribute('aria-expanded', open); if (open) { viewPop(false); shapePop(false); renderParts(); } }
+$('bParts').onclick = e => { e.stopPropagation(); partsPop($('partsPop').hidden); };
+addEventListener('pointerdown', e => { if (!$('partsPop').hidden && !e.target.closest('#partsPop,#bParts')) partsPop(false); }, true);
+$('pAll').onclick = () => { const all = $('pAll').textContent === 'All';
+  for (const p of PARTS) p.hidden ? (all ? hidTick.add(p.id) : hidTick.delete(p.id)) : selectPart(p.id, all); rebuild(); renderParts(); };
+$('pGroup').onclick = () => { const T = ticked(partState()); if (T.length < 2) return; save();
+  const to = T[0].id, ids = new Set(T.map(p => p.id)); VP = VP.map(p => ids.has(p) ? to : p); T[0].name = nameFor('Group'); T[0].hidden = T.every(p => p.hidden);
+  rebuild(); renderParts(); hint('Grouped ' + T.length + ' parts into ' + T[0].name, 1800); };
+$('pHide').onclick = () => { const T = ticked(partState()); if (!T.length) return; save(); const show = T.every(p => p.hidden);
+  for (const p of T) { if (show) { p.hidden = false; hidTick.delete(p.id); } else { p.hidden = true; hidTick.add(p.id); } }
+  rebuild(); if (show) { for (const p of T) selectPart(p.id, true); rebuild(); } renderParts(); hint((show ? 'Showing ' : 'Hid ') + T.length + (T.length === 1 ? ' part' : ' parts'), 1400); };
+$('pDel').onclick = () => { const T = ticked(partState()); if (!T.length) return; save();
+  applyRemove(CORE.remove(V, F, partVerts(new Set(T.map(p => p.id))), new Set(), new Set())); T.forEach(p => hidTick.delete(p.id));
+  chain = []; clearSel(false); rebuild(); renderParts(); hint('Deleted ' + T.length + (T.length === 1 ? ' part' : ' parts'), 1400); };
+
 // ---- start ----
 function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
   for (const l of [wires, selWires, chainLine]) l.material.resolution.set(innerWidth, innerHeight);
   mirror.getRenderTarget().setSize(...mirrorRes()); }
 addEventListener('resize', resize); resize();
-try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; if (Array.isArray(s.VP) && s.VP.length === V.length) { VP = s.VP; PARTS = s.parts || []; } mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
 try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;
-mirrorUI(); applyTheme(theme); setMode('draw');
+mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes();
 hint(V.length ? 'Welcome back' : 'Tap to place points. Tap the first point again to make a face', 3500);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
 

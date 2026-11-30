@@ -4,6 +4,22 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.28 (2026-11-30)
+- **Select mode:**
+  - **Lasso:** drag a loop on empty space to select everything inside it (front and back).
+  - **Highlight:** whatever is selected gets a yellow outline, even with the wireframe and points turned off.
+  - **Move a whole mesh:** drag on a mesh to move the whole part it belongs to. Dragging something already selected moves the selection.
+  - **Two fingers on a selection:** twist to turn it (around the direction you're looking), pinch or stretch to size it, drag to move it.
+  - **Camera:** with nothing selected, two fingers turn and zoom the view.
+- **Shapes (wireframe pyramid at the top):**
+  - Tap to add the last shape again; hold to choose a cube, sphere, cone, cylinder or torus.
+  - The shape pops in, very low-poly, with sliders for rows, columns, size and height (thickness for the torus).
+  - Tap anywhere to set it. **‹ Back** in the bottom bar brings the sliders back until you make another change.
+- **Parts (top left):**
+  - A pull-down list of parts. Tick one or more to **Group**, **Hide/Show** or **Delete** them.
+  - Ticking a part also selects it in the scene.
+  - Faces that join two parts merge them into one.
+
 ## v0.27 (2026-11-30)
 - **Floor shadow and slight reflection** are back from v0.23: a soft shadow under the model and a faint mirror image of the faces that fades out towards the edge of the floor. The floor sits at the grid, or under the model if it goes lower. In the Yellow theme the floor is flat yellow (no reflection) with strong shadows.
 
