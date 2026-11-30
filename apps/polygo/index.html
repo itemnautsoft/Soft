@@ -106,6 +106,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 .pRow input{width:100%;height:32px;accent-color:var(--accent);margin:0}.pRow output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 body.primOpen #hint{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
 #ctx #cBack{background:var(--accent2);color:#000}
+#bCam{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:64px;height:64px;z-index:6;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#bCam:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
+@media (max-width:600px){#ctx{left:calc(88px + env(safe-area-inset-left,0px));transform:none;max-width:calc(100% - 98px);padding-left:12px;gap:6px;bottom:calc(20px + env(safe-area-inset-bottom,0px))}#ctx button{padding:0 12px}}
 @media (max-width:440px){#topBar{gap:2px}.ur{width:40px}}
 @media (max-width:380px){#topBar{left:calc(112px + env(safe-area-inset-left,0px));transform:none}.ur{width:38px}#bMenu{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){#hint,.ur,#viewPop i,#viewPop i::after{transition:none}}
@@ -122,6 +126,7 @@ body.primOpen #hint{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
 <div class="sep"></div>
 <button type="button" class="b" id="bMir" aria-label="Mirror (hold for centre snapping)"><span class="dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3v18" stroke-dasharray="2.5 2.5"/><path d="M9 7 3 12l6 5zM15 7l6 5-6 5z"/></g></svg>Mirror</button>
 </div>
+<button type="button" class="b" id="bCam" aria-pressed="false" aria-label="Camera: hold to move the view" title="Hold to move the view (with a mouse: click to turn on or off; or hold Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8.5h4l1.8-2.5h6.4L17 8.5h4V19H3z"/><circle cx="12" cy="13.3" r="3.4"/></g></svg><span>Cam</span></button>
 <svg id="knifeSvg" aria-hidden="true"></svg>
 <button type="button" id="bParts" aria-haspopup="true" aria-expanded="false">Parts <span id="partsN"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
 <div id="partsPop" hidden><div id="partsList"></div><div id="partsAct"><button type="button" id="pAll">All</button><button type="button" id="pGroup">Group</button><button type="button" id="pHide">Hide</button><button type="button" id="pDel">Delete</button></div></div>
@@ -243,12 +248,13 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // v0.28: in Select, draw a loop to lasso, drag a mesh to move the whole part, and twist/pinch/drag with two fingers
 //   to turn, size and move a selection. The pyramid button adds shapes (sliders set them), and Parts (top left)
 //   groups, hides or deletes parts. Every point belongs to a part (VP); a face joining two parts merges them.
-const VERSION = '0.28';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.29';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
 let hist = [], redoS = [], SMOOTH = false;
+let camOn = false;   // the camera only moves while the Cam button (bottom left) is held
 let VP = [], PARTS = [], HID = new Set(), primEdit = null, lastPrim = null;
 const SHOW = { wire: true, pts: true };   // view: wireframe and points on or off (selected points, lines and the chain always show)
 $('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>'; $('mVer').textContent = 'v' + VERSION;
@@ -359,7 +365,7 @@ function rebuild() {
     const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
-  $('stats').textContent = V.length + ' points · ' + F.length + ' faces';
+  $('stats').textContent = V.length + (V.length === 1 ? ' point · ' : ' points · ') + F.length + (F.length === 1 ? ' face' : ' faces');
   placeFloor(); ctxBar(); undoBtns(); saveSoon(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
 }
 function setLines(obj, arr) { obj.visible = arr.length > 0; if (!arr.length) return; const g = new LineSegmentsGeometry(); g.setPositions(arr); obj.geometry.dispose(); obj.geometry = g; }
@@ -484,7 +490,7 @@ function moveTo(x, y) {
   for (const [t, v] of drag.twins) V[t] = mp(V[v]);
   rebuild();
 }
-function endMove() { drag = null; el.classList.remove('moving'); setTimeout(() => controls.enabled = true, 0); }
+function endMove() { drag = null; el.classList.remove('moving'); setTimeout(() => controls.enabled = camOn, 0); }
 // ---- knife ----
 let knifeLine = null;
 function facing(pts) { let x = 0, y = 0, z = 0, c = [0, 0, 0];
@@ -506,15 +512,16 @@ function doKnife(a, b) {
 }
 function drawKnife() { const s = $('knifeSvg'); if (!knifeLine) { s.innerHTML = ''; return; } const [a, b] = knifeLine; s.innerHTML = `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><circle cx="${a[0]}" cy="${a[1]}" r="5"/><circle cx="${b[0]}" cy="${b[1]}" r="5"/>`; }
 
-// ---- touch handling: tap, hold-and-slide, knife lines; one finger on empty space turns the view, two zoom ----
+// ---- touch handling: tap, hold-and-slide, knife lines, lasso. While Cam is held, fingers on the view move the camera instead ----
 let touches = 0, down = null;
 const HOLD_MS = 330, SLOP = 9;
 el.addEventListener('pointerdown', e => {
   touches++;
-  if (touches > 1) { cancelDown(); if (knifeLine) { knifeLine = null; drawKnife(); controls.enabled = true; } return; }
+  if (touches > 1) { cancelDown(); if (knifeLine) { knifeLine = null; drawKnife(); controls.enabled = camOn; } return; }
+  if (camOn) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (mode === 'knife') { controls.enabled = false; knifeLine = [[e.clientX, e.clientY], [e.clientX, e.clientY]]; down = { id: e.pointerId, knife: true }; drawKnife(); return; }
-  if (primEdit) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, prim: true }; return; }   // a tap sets the shape; a drag turns the view
+  if (primEdit) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, prim: true }; return; }   // a tap sets the shape
   const hit = pickAny(e.clientX, e.clientY);
   down = { id: e.pointerId, x: e.clientX, y: e.clientY, hit, moved: false };
   if (hit) down.timer = setTimeout(() => { if (down && !down.moved) { startMove(down.hit, down.x, down.y); if (drag) down.moving = true; } }, HOLD_MS);
@@ -533,7 +540,7 @@ const up = e => {
   touches = Math.max(0, touches - 1);
   if (!down || e.pointerId !== down.id) return;
   const d = down; down = null; clearTimeout(d.timer);
-  if (d.knife) { const [a, b] = knifeLine; knifeLine = null; drawKnife(); setTimeout(() => controls.enabled = true, 0); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 12) doKnife(a, b); return; }
+  if (d.knife) { const [a, b] = knifeLine; knifeLine = null; drawKnife(); setTimeout(() => controls.enabled = camOn, 0); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 12) doKnife(a, b); return; }
   if (d.prim) { if (!d.moved && e.type !== 'pointercancel') primClose(true); return; }
   if (d.lasso) { drawLasso(null); if (e.type !== 'pointercancel') lassoSelect(d.lasso); return; }
   if (d.moving) { endMove(); return; }
@@ -544,7 +551,7 @@ el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 function cancelDown() { if (down) { clearTimeout(down.timer); if (down.moving) endMove(); if (down.lasso) drawLasso(null); down = null; } }
 // two-finger tap undoes, three-finger tap redoes
 const MT = { pts: new Map(), max: 0, t0: 0, moved: false };
-el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; if (!MT.pts.size) { MT.max = 0; MT.t0 = performance.now(); MT.moved = false; } MT.pts.set(e.pointerId, [e.clientX, e.clientY]); MT.max = Math.max(MT.max, MT.pts.size); }, true);
+el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || camOn) return; if (!MT.pts.size) { MT.max = 0; MT.t0 = performance.now(); MT.moved = false; } MT.pts.set(e.pointerId, [e.clientX, e.clientY]); MT.max = Math.max(MT.max, MT.pts.size); }, true);
 el.addEventListener('pointermove', e => { const p = MT.pts.get(e.pointerId); if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18) MT.moved = true; }, true);
 const mtUp = e => { if (!MT.pts.delete(e.pointerId) || MT.pts.size) return; if (MT.moved || MT.max < 2 || performance.now() - MT.t0 > 350) return; MT.max === 2 ? undo() : redo(); };
 el.addEventListener('pointerup', mtUp, true); el.addEventListener('pointercancel', mtUp, true);
@@ -555,14 +562,29 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase();
   else if (k === 'escape') { if (!$('menu').hidden) menuClose(); else if (primEdit) primClose(true); else if (!$('partsPop').hidden || !$('shapePop').hidden) { partsPop(false); shapePop(false); } else if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
 
 // ---- buttons ----
-// Select keeps one finger for the lasso and moving parts, so there two fingers turn and zoom the view (and transform a
-// selection, when there is one). Elsewhere one finger turns the view and two zoom and pan.
-function camConfig() { const s = mode === 'select' && !primEdit;
-  controls.touches = { ONE: s ? -1 : THREE.TOUCH.ROTATE, TWO: s ? THREE.TOUCH.DOLLY_ROTATE : THREE.TOUCH.DOLLY_PAN };
-  controls.mouseButtons = { LEFT: s ? -1 : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: s ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN }; }
+// The camera: it only moves while Cam (bottom left) is held. Then one finger turns the view, two fingers pinch to
+// zoom and drag to pan. With a mouse, a click on Cam turns it on until the next click; holding Space works too.
+function camConfig() {
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }; }
+let camTipped = false;
+function setCam(on) {
+  if (on === camOn) return; camOn = on; if (on) { cancelDown(); if (XF.on) endXF(); if (knifeLine) { knifeLine = null; drawKnife(); } }
+  controls.enabled = on && !drag; const b = $('bCam'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  if (on && !camTipped) { camTipped = true; hint('Drag to turn the view. Two fingers: pinch to zoom, drag to pan', 2200); }
+}
+{ const b = $('bCam'); let latched = false;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType === 'mouse') { latched = !latched; setCam(latched); } else setCam(true); });
+  const off = e => { if (e.pointerType !== 'mouse') setCam(false); };
+  b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => { if (e.detail === 0) { latched = !latched; setCam(latched); } });   // keyboard: Enter/Space on the button
+  addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !e.target.closest('button,input,textarea')) { e.preventDefault(); setCam(true); } });
+  addEventListener('keyup', e => { if (e.code === 'Space' && !latched) setCam(false); });
+  addEventListener('blur', () => { if (!latched) setCam(false); }); }
 function setMode(m) { mode = m; if (m !== 'draw' && chain.length) chain = []; camConfig();
   document.querySelectorAll('[data-mode]').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-  rebuild(); hint({ draw: 'Points: tap to place, tap the first point again to make a face', select: 'Select: tap, or draw a loop around things. Drag a mesh to move it. Two fingers turn the view, or twist, pinch and drag a selection', knife: 'Knife: drag a line across faces to cut them' }[m], 2400); }
+  rebuild(); hint({ draw: 'Points: tap to place, tap the first point again to make a face', select: 'Select: tap, or draw a loop around things. Drag a mesh to move it. Two fingers twist, pinch and drag a selection', knife: 'Knife: drag a line across faces to cut them' }[m], 2400); }
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('bUndo').onclick = undo; $('bRedo').onclick = redo;
 $('cDone').onclick = () => { chain = []; rebuild(); };
@@ -581,8 +603,8 @@ function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.se
 function ctxBar() {
   const n = selCount(), c = $('ctx');
   $('cChain').hidden = $('cDone').hidden = !chain.length;
-  $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; const bk = backOK() && !primEdit; $('cBack').hidden = !bk;
-  if (bk) $('cBack').textContent = '‹ Back to ' + lastPrim.name;
+  $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; const bk = backOK() && !primEdit && !n && !chain.length; /* Back only shows when nothing else needs the bar */ $('cBack').hidden = !bk;
+  if (bk) { $('cBack').textContent = '‹ Back to ' + lastPrim.name; $('cBack').title = 'Back to ' + lastPrim.name + '\'s sliders'; }
   $('cChain').textContent = chain.length < 3 ? 'Tap ' + (3 - chain.length) + ' more point' + (chain.length === 2 ? '' : 's') : 'Tap the first point to close the face';
   const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
   $('cSelN').textContent = [sel.f.size && pl(sel.f.size, 'face'), sel.e.size && pl(sel.e.size, 'line'), !sel.f.size && sel.p.size && pl(sel.p.size, 'point')].filter(Boolean).join(' · ') + ' selected'; c.hidden = !!primEdit || (!chain.length && !n && !bk);
@@ -789,9 +811,9 @@ function moveXF() {
 }
 function endXF() { XF.on = false; }
 el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (XF.pts.size === 2 && mode === 'select' && selCount() && !primEdit) startXF(); else if (XF.pts.size > 2 && XF.on) endXF(); });
+  if (XF.pts.size === 2 && mode === 'select' && selCount() && !primEdit && !camOn) startXF(); else if (XF.pts.size > 2 && XF.on) endXF(); });
 el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) moveXF(); });
-const xfUp = e => { if (!XF.pts.delete(e.pointerId)) return; if (XF.on) endXF(); if (!XF.pts.size) setTimeout(() => { if (!drag && !knifeLine) controls.enabled = true; }, 0); };
+const xfUp = e => { if (!XF.pts.delete(e.pointerId)) return; if (XF.on) endXF(); if (!XF.pts.size) setTimeout(() => { if (!drag && !knifeLine) controls.enabled = camOn; }, 0); };
 el.addEventListener('pointerup', xfUp); el.addEventListener('pointercancel', xfUp);
 
 // ---------- shapes (the pyramid button): cube, sphere, cone, cylinder, torus ----------
@@ -915,7 +937,7 @@ const ticked = info => PARTS.filter(p => p.hidden ? hidTick.has(p.id) : info.get
 function renderParts() {
   const info = partState(), tk = new Set(ticked(info).map(p => p.id));
   $('partsList').innerHTML = PARTS.length ? PARTS.map(p => { const x = info.get(p.id);
-    return `<button type="button" class="pr${p.hidden ? ' hid' : ''}" role="checkbox" aria-checked="${tk.has(p.id)}" data-id="${p.id}"><i></i><span><b></b><small>${x.n} points · ${x.f} faces${p.hidden ? ' · hidden' : ''}</small></span></button>`; }).join('')
+    return `<button type="button" class="pr${p.hidden ? ' hid' : ''}" role="checkbox" aria-checked="${tk.has(p.id)}" data-id="${p.id}"><i></i><span><b></b><small>${x.n} point${x.n === 1 ? '' : 's'} · ${x.f} face${x.f === 1 ? '' : 's'}${p.hidden ? ' · hidden' : ''}</small></span></button>`; }).join('')
     : '<p class="pEmpty">No parts yet. Draw some faces or add a shape with the pyramid.</p>';
   $('partsList').querySelectorAll('.pr').forEach(b => { b.querySelector('b').textContent = partOf(+b.dataset.id).name; b.onclick = () => tickPart(+b.dataset.id); });
   const T = ticked(info), allHid = T.length && T.every(p => p.hidden);
@@ -951,7 +973,8 @@ addEventListener('resize', resize); resize();
 try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; if (Array.isArray(s.VP) && s.VP.length === V.length) { VP = s.VP; PARTS = s.parts || []; } mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
 try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;
 mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes();
-hint(V.length ? 'Welcome back' : 'Tap to place points. Tap the first point again to make a face', 3500);
+controls.enabled = false;
+hint(V.length ? 'Welcome back. Hold Cam to move the view' : 'Tap to place points. Tap the first point again to make a face. Hold Cam (bottom left) to move the view', 4000);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
 
 </script>
