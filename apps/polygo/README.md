@@ -4,6 +4,13 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.25 (2026-11-30)
+- **Menu** button (top right) opens a side sheet:
+  - **Project:** New (blank, asks first, undoable), Load (.polygo, including projects from earlier Polygo builds), Save (.polygo file).
+  - **Import:** OBJ (n-gons kept), GLB/glTF, STL and PLY, added to the scene as editable points and faces.
+  - **Shading:** Flat or Smooth.
+  - **Colour theme:** Auto, Light, Dark or Yellow (the high-contrast mode, carried over from the earlier build), with colour pickers for each theme and a reset.
+
 ## v0.24 (2026-11-30): a fresh start
 Polygo began as a retopology app (v0.01–v0.23). From v0.24 it's rebuilt from scratch as a 3D creation tool, starting small and adding features one at a time. The version number shows in the top-left corner (0.x until Polygo reaches 1.0). Earlier versions are in this repo's history (the last of them, v0.23, is commit `742d5b6`).
 

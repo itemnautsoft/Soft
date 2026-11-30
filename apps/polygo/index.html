@@ -17,7 +17,10 @@
 <body>
 <style>
 :root{--bg:#f3f4f6;--panel:#ffffff;--fg:#14213d;--muted:#5b6477;--accent:#e0182d;--accent2:#ffc20e;--scene:#eef0f4;--grid:#9aa0ae;--shadow:rgba(20,33,61,.18);color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1430;--panel:#1a2850;--fg:#f2f4f8;--muted:#a9b3c9;--scene:#0e1838;--grid:#3a4a78;--shadow:rgba(0,0,0,.45)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1430;--panel:#1a2850;--fg:#f2f4f8;--muted:#a9b3c9;--scene:#0e1838;--grid:#3a4a78;--shadow:rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1430;--panel:#1a2850;--fg:#f2f4f8;--muted:#a9b3c9;--scene:#0e1838;--grid:#3a4a78;--shadow:rgba(0,0,0,.45);color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-yellow]{--scene:#ffc20e;--grid:#8a6a00}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#view.moving{cursor:grabbing}
 #ver{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));font-size:14px;color:var(--muted);letter-spacing:.02em;pointer-events:none}
@@ -41,6 +44,29 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #ctx span{color:var(--muted)}
 #hint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(560px,calc(100% - 110px));text-align:center;background:var(--fg);color:var(--bg);font-size:14px;line-height:1.35;padding:9px 14px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
 #hint.show{opacity:.94}
+#bMenu{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--accent2);background:var(--panel);color:var(--fg);font:700 15px system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 2px 8px var(--shadow);cursor:pointer;z-index:5}
+#menu{position:fixed;inset:0;background:rgba(10,16,34,.35);z-index:20;display:flex;justify-content:flex-end}
+#menuS{background:var(--panel);color:var(--fg);width:min(360px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 16px;box-shadow:-8px 0 30px var(--shadow);display:flex;flex-direction:column;gap:20px;-webkit-user-select:none;user-select:none}
+#menuS section{display:flex;flex-direction:column}
+.mHead{display:flex;justify-content:space-between;align-items:center}.mHead b{font-size:20px}.mHead small{color:var(--muted);font-weight:600;margin-left:6px}
+#mClose{width:44px;height:44px;border-radius:50%;border:none;background:var(--bg);color:var(--fg);font-size:18px;cursor:pointer}
+#menuS h3{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.mRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mRow button,.mWide{min-height:48px;border:2px solid transparent;border-radius:12px;background:var(--bg);color:var(--fg);font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer}
+.mRow button:hover,.mWide:hover{border-color:var(--accent2)}.mWide{width:100%;text-align:left;padding:0 14px}.mWide:disabled{opacity:.45;cursor:default}
+.seg{display:grid;gap:4px;background:var(--bg);border-radius:12px;padding:4px}
+.seg button{min-height:40px;border:none;border-radius:9px;background:transparent;color:var(--fg);font:14px system-ui,-apple-system,sans-serif;cursor:pointer}
+.seg button.on{background:var(--panel);box-shadow:0 1px 4px var(--shadow);font-weight:700}
+#mShade{grid-template-columns:1fr 1fr}#mTheme{grid-template-columns:repeat(4,minmax(0,1fr))}
+#mColors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 10px}
+#mColors label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer}
+#mColors input{width:100%;height:40px;border:1px solid var(--muted);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.mNote{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+#menuS button:focus-visible,#mColors input:focus-visible,#bMenu:focus-visible,#ask button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#ask{position:fixed;inset:0;z-index:30;background:rgba(10,16,34,.4);display:flex;align-items:center;justify-content:center;padding:20px}
+#askBox{background:var(--panel);color:var(--fg);border-radius:18px;padding:20px;max-width:340px;box-shadow:0 10px 40px var(--shadow)}
+#askMsg{margin:0 0 16px;font-size:15px;line-height:1.45}#askBtns{display:flex;gap:8px;justify-content:flex-end}
+#askBtns button{min-height:44px;padding:0 18px;border-radius:22px;border:none;font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer;background:var(--bg);color:var(--fg)}#askBtns #askOk{background:var(--accent);color:#fff}
 @media (prefers-reduced-motion:reduce){#hint,.ur{transition:none}}
 </style>
 <div id="ver"></div><div id="stats"></div>
@@ -55,6 +81,19 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <svg id="knifeSvg" aria-hidden="true"></svg>
 <div id="ctx" hidden><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cDesel">Deselect</button><button type="button" id="cDel">Delete</button></div>
 <div id="hint" role="status" aria-live="polite"></div>
+<button type="button" id="bMenu" aria-haspopup="dialog">Menu</button>
+<div id="menu" hidden><div id="menuS" role="dialog" aria-modal="true" aria-labelledby="mTtl">
+<div class="mHead"><b id="mTtl">Polygo<small id="mVer"></small></b><button type="button" id="mClose" aria-label="Close the menu">✕</button></div>
+<section><h3>Project</h3><div class="mRow"><button type="button" id="mNew">New</button><button type="button" id="mLoad">Load</button><button type="button" id="mSave">Save</button></div>
+<p class="mNote">New starts a blank project. Save makes a .polygo file of your work; Load opens one (earlier Polygo projects too). Your work is also kept on this device as you go.</p></section>
+<section><h3>Import</h3><button type="button" class="mWide" id="mImport">Import a model…</button><p class="mNote">OBJ, GLB, glTF, STL or PLY. It's added to your scene as points and faces you can edit.</p></section>
+<section><h3>Shading</h3><div id="mShade" class="seg" role="group" aria-label="Shading"><button type="button" data-s="flat">Flat</button><button type="button" data-s="smooth">Smooth</button></div></section>
+<section><h3>Colour theme</h3><div id="mTheme" class="seg" role="group" aria-label="Colour theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="yellow">Yellow</button></div>
+<div id="mColors"></div><button type="button" class="mWide" id="mReset">Reset this theme's colours</button>
+<p class="mNote">Auto follows your device. Yellow is the high-contrast look. Colour changes are kept separately for each theme.</p></section>
+</div></div>
+<div id="ask" hidden><div id="askBox" role="alertdialog" aria-modal="true" aria-labelledby="askMsg"><p id="askMsg"></p><div id="askBtns"><button type="button" id="askNo">Cancel</button><button type="button" id="askOk">OK</button></div></div></div>
+<input type="file" id="fLoad" accept=".polygo,.json,.zip" hidden><input type="file" id="fImport" accept=".obj,.glb,.gltf,.stl,.ply,.zip" hidden>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -149,13 +188,13 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // Knife: drag a line across faces to cut them; faces facing you that the line crosses are split in two.
 // Mirror: copies new points, faces, moves, cuts and deletes across the centre (x = 0). Hold the mirror button to
 //   turn centre snapping on or off: with it on, points near the centre land on it and points on it stay there.
-const VERSION = '0.24';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.25';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
-let hist = [], redoS = [];
-$('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>';
+let hist = [], redoS = [], SMOOTH = false;
+$('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>'; $('mVer').textContent = 'v' + VERSION;
 
 // ---- scene ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -198,7 +237,12 @@ function rebuild() {
   const pos = [], col = []; triFace = [];
   F.forEach((f, fi) => { const c = sel.f.has(fi) ? C_SEL : C_FACE;
     for (const t of CORE.triangulate(V, f)) { triFace.push(fi); for (const i of t) { pos.push(...V[i]); col.push(c.r, c.g, c.b); } } });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  if (SMOOTH) {                    // smooth: each point gets the area-weighted average of the faces around it
+    const acc = new Float32Array(V.length * 3); for (const f of F) { const n = CORE.normal(V, f); for (const i of f) { acc[i * 3] += n[0]; acc[i * 3 + 1] += n[1]; acc[i * 3 + 2] += n[2]; } }
+    const nn = []; F.forEach(f => { for (const t of CORE.triangulate(V, f)) for (const i of t) { const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2], l = Math.hypot(x, y, z) || 1; nn.push(x / l, y / l, z / l); } });
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
+  } else g.computeVertexNormals();
   faceMesh.geometry.dispose(); faceMesh.geometry = g;
   const E = CORE.edges(F), wp = [], sp = [];
   for (const [k, e] of E) { (sel.e.has(k) ? sp : wp).push(...V[e.a], ...V[e.b]); }
@@ -386,7 +430,7 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
   else if ((k === 'delete' || k === 'backspace') && selCount()) { e.preventDefault(); deleteSel(); }
-  else if (k === 'escape') { if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
+  else if (k === 'escape') { if (!$('menu').hidden) menuClose(); else if (chain.length) { chain = []; rebuild(); } else if (selCount()) clearSel(); } });
 
 // ---- buttons ----
 function setMode(m) { mode = m; if (m !== 'draw' && chain.length) chain = [];
@@ -415,13 +459,131 @@ function ctxBar() {
 }
 let hintT = 0; function hint(m, ms = 2000) { const h = $('hint'); h.textContent = m; h.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('show'), ms); }
 
+
+// ---------- Menu (top right): New, Load, Save, Import, shading and colour themes ----------
+function menuOpen() { $('menu').hidden = false; syncThemeUI(); syncShadeUI(); setTimeout(() => $('mClose').focus(), 0); }
+function menuClose() { $('menu').hidden = true; }
+$('bMenu').onclick = menuOpen; $('mClose').onclick = menuClose;
+$('menu').addEventListener('pointerdown', e => { if (e.target === $('menu')) menuClose(); });
+// a small in-page question (the claude.ai page can't use the browser's own confirm boxes)
+function ask(msg, ok = 'OK') { return new Promise(res => { $('askMsg').textContent = msg; $('askOk').textContent = ok; $('ask').hidden = false; $('askOk').focus();
+  const done = v => { $('ask').hidden = true; $('askOk').onclick = $('askNo').onclick = null; res(v); }; $('askOk').onclick = () => done(true); $('askNo').onclick = () => done(false); }); }
+// downloads: a plain download on the website; on claude.ai through its downloads permission, wrapped in a zip
+function crc32(u) { let c = ~0; for (let i = 0; i < u.length; i++) { c ^= u[i]; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return (~c) >>> 0; }
+function zip1(name, d) { const n = new TextEncoder().encode(name), crc = crc32(d), dt = ((2026 - 1980) << 9) | (1 << 5) | 1;
+  const L = new DataView(new ArrayBuffer(30)); L.setUint32(0, 0x04034b50, true); L.setUint16(4, 20, true); L.setUint16(12, dt, true); L.setUint32(14, crc, true); L.setUint32(18, d.length, true); L.setUint32(22, d.length, true); L.setUint16(26, n.length, true);
+  const C = new DataView(new ArrayBuffer(46)); C.setUint32(0, 0x02014b50, true); C.setUint16(4, 20, true); C.setUint16(6, 20, true); C.setUint16(14, dt, true); C.setUint32(16, crc, true); C.setUint32(20, d.length, true); C.setUint32(24, d.length, true); C.setUint16(28, n.length, true);
+  const E = new DataView(new ArrayBuffer(22)); E.setUint32(0, 0x06054b50, true); E.setUint16(8, 1, true); E.setUint16(10, 1, true); E.setUint32(12, 46 + n.length, true); E.setUint32(16, 30 + n.length + d.length, true);
+  return new Blob([L, n, d, C, n, E], { type: 'application/zip' }); }
+async function download(blob, name) {
+  if (!(window.claude && window.claude.use)) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return hint('Saved ' + name, 2200); }
+  const d = await window.claude.use('downloads'); if (!d) return hint('Saving files isn\'t available in this view', 3000);
+  try { await d.save({ filename: name + '.zip', data: zip1(name, new Uint8Array(await blob.arrayBuffer())) }); hint('Saved ' + name + '.zip. Unzip it to get your project', 3500); }
+  catch (e) { hint('Not saved', 1800); }
+}
+async function unzip(file) {      // the first file inside a .zip (claude.ai saves arrive zipped)
+  const u = new Uint8Array(await file.arrayBuffer()), dv = new DataView(u.buffer); let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip'); let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) { const method = dv.getUint16(p + 10, true), csz = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl; if (name.endsWith('/') || name.startsWith('__MACOSX')) continue;
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), data = u.subarray(ds, ds + csz);
+    const bytes = method === 0 ? data : method === 8 ? new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : null;
+    if (bytes) return new File([bytes], name.split('/').pop()); }
+  throw new Error('zip'); }
+// New
+$('mNew').onclick = async () => { menuClose(); if (F.length || V.length) { if (!(await ask('Start a new, blank project? Save first if you want to keep this one. (Undo can still bring it back.)', 'Start new'))) return; }
+  save(); V = []; F = []; chain = []; clearSel(false); rebuild(); hint('New blank project', 1600); };
+// Save: a .polygo file (readable JSON with the mesh and settings)
+$('mSave').onclick = async () => { menuClose();
+  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
+  await download(new Blob([json], { type: 'application/json' }), 'polygo-' + stamp + '.polygo'); };
+// Load: opens a .polygo file from this version or from v0.01–v0.23 (their mesh comes in; their sculpts don't)
+$('mLoad').onclick = () => { menuClose(); $('fLoad').value = ''; $('fLoad').click(); };
+$('fLoad').onchange = async () => { const f = $('fLoad').files[0]; if (!f) return;
+  try { let file = f; if (/\.zip$/i.test(file.name)) file = await unzip(file);
+    let u = new Uint8Array(await file.arrayBuffer()); if (u[0] === 0x1f && u[1] === 0x8b) u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    let meta;
+    if (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01') { const jl = new DataView(u.buffer, u.byteOffset).getUint32(8, true); meta = JSON.parse(new TextDecoder().decode(u.subarray(16, 16 + jl))); }
+    else meta = JSON.parse(new TextDecoder().decode(u));
+    if (!meta || !Array.isArray(meta.V) || !Array.isArray(meta.F)) throw new Error('not a project');
+    save(); V = meta.V; F = meta.F; chain = []; clearSel(false);
+    if (typeof meta.mirOn === 'boolean') mirOn = meta.mirOn; if (typeof meta.cSnap === 'boolean') cSnap = meta.cSnap; mirrorUI();
+    if (meta.cam && meta.cam.length === 6) { cam.position.fromArray(meta.cam, 0); controls.target.fromArray(meta.cam, 3); controls.update(); }
+    rebuild(); hint('Opened ' + f.name + (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01' ? ' (from an earlier Polygo; its sculpt isn\'t loaded)' : ''), 3200);
+  } catch (e) { console.error(e); hint('That file couldn\'t be opened as a Polygo project', 3200); } };
+// Import: brings a model into the scene as editable points and faces (added to what's there)
+$('mImport').onclick = () => { menuClose(); $('fImport').value = ''; $('fImport').click(); };
+function parseOBJ(text) { const P = [], Fs = [];
+  for (const line of text.split(/\r?\n/)) { const t = line.trim().split(/\s+/);
+    if (t[0] === 'v') P.push([+t[1], +t[2], +t[3]]);
+    else if (t[0] === 'f') { const f = t.slice(1).map(s => { const i = parseInt(s.split('/')[0], 10); return i < 0 ? P.length + i : i - 1; }); if (f.length >= 3 && f.every(i => i >= 0 && i < P.length)) Fs.push(f); } }
+  return { P, F: Fs }; }
+async function meshFromGeometries(geos) {
+  const { mergeVertices } = await import('three/addons/utils/BufferGeometryUtils.js'); const P = [], Fs = [];
+  for (let g of geos) { const c = new THREE.BufferGeometry(); c.setAttribute('position', g.attributes.position); if (g.index) c.setIndex(g.index);
+    g = mergeVertices(c.index ? c.toNonIndexed() : c, 1e-6); const base = P.length, pos = g.attributes.position, ix = g.index;
+    for (let i = 0; i < pos.count; i++) P.push([pos.getX(i), pos.getY(i), pos.getZ(i)]);
+    for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i), b = ix.getX(i + 1), d = ix.getX(i + 2); if (a !== b && b !== d && a !== d) Fs.push([base + a, base + b, base + d]); } }
+  return { P, F: Fs }; }
+$('fImport').onchange = async () => { let f = $('fImport').files[0]; if (!f) return;
+  hint('Importing ' + f.name + '…', 20000);
+  try { if (/\.zip$/i.test(f.name)) f = await unzip(f);
+    const name = f.name.toLowerCase(); let m;
+    if (name.endsWith('.obj')) m = parseOBJ(await f.text());
+    else if (name.endsWith('.stl')) { const { STLLoader } = await import('three/addons/loaders/STLLoader.js'); m = await meshFromGeometries([new STLLoader().parse(await f.arrayBuffer())]); }
+    else if (name.endsWith('.ply')) { const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js'); m = await meshFromGeometries([new PLYLoader().parse(await f.arrayBuffer())]); }
+    else if (name.endsWith('.glb') || name.endsWith('.gltf')) { const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      const data = name.endsWith('.gltf') ? await f.text() : await f.arrayBuffer();   // a .gltf must have its data built in
+      const g2 = await new Promise((res, rej) => new GLTFLoader().parse(data, '', res, rej));
+      const geos = []; g2.scene.updateMatrixWorld(true); g2.scene.traverse(o => { if (o.isMesh && o.geometry && o.geometry.attributes.position) geos.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); });
+      m = await meshFromGeometries(geos); }
+    else return hint('Import takes OBJ, GLB, glTF, STL or PLY files', 3200);
+    if (!m.F.length && !m.P.length) return hint('No geometry found in ' + f.name, 3000);
+    // keep the model's own size unless it's far too big or small to work with, then fit it to about 2 units
+    let lo = [1e18, 1e18, 1e18], hi = [-1e18, -1e18, -1e18]; for (const p of m.P) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    const size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1; let note = '';
+    if (size > 30 || size < 0.05) { const k = 2 / size, c = [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]; m.P = m.P.map(p => [(p[0] - c[0]) * k, (p[1] - c[1]) * k, (p[2] - c[2]) * k]); note = ', resized to fit'; }
+    save(); const base = V.length; m.P.forEach(p => V.push(p)); m.F.forEach(f2 => F.push(f2.map(i => i + base))); chain = []; clearSel(false); rebuild();
+    hint('Imported ' + f.name + ': ' + m.F.length + ' faces' + note + (m.F.length > 40000 ? '. That\'s a lot of faces; editing may be slow' : ''), 4000);
+  } catch (e) { console.error(e); hint('Couldn\'t import ' + f.name, 3200); } };
+// shading
+function syncShadeUI() { document.querySelectorAll('#mShade button').forEach(b => { const on = (b.dataset.s === 'smooth') === SMOOTH; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+function setShade(s) { SMOOTH = s; faceMat.flatShading = !s; faceMat.needsUpdate = true; try { localStorage.setItem('polygo.shade', s ? 'smooth' : 'flat'); } catch (e) {} syncShadeUI(); rebuild(); }
+document.querySelectorAll('#mShade button').forEach(b => b.onclick = () => setShade(b.dataset.s === 'smooth'));
+// colour themes (from v0.23): Auto, Light, Dark or Yellow, each with its own colour changes
+const THEME_VARS = [['--accent', 'Accent'], ['--accent2', 'Highlight'], ['--scene', 'Background'], ['--panel', 'Panels'], ['--bg', 'Page'], ['--fg', 'Text']];
+let theme = 'auto', custom = {};
+try { theme = localStorage.getItem('polygo.theme') || 'auto'; custom = JSON.parse(localStorage.getItem('polygo.colors') || '{}') || {}; } catch (e) {}
+const _cc = document.createElement('canvas').getContext('2d');
+const toHex = c => { _cc.fillStyle = '#000'; _cc.fillStyle = c; const s = _cc.fillStyle; return /^#[0-9a-f]{6}$/i.test(s) ? s : '#000000'; };
+function applyTheme(t) {
+  theme = t; const r = document.documentElement;
+  if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+  r.toggleAttribute('data-yellow', t === 'yellow');
+  for (const [v] of THEME_VARS) r.style.removeProperty(v);
+  const c = custom[t] || {}; for (const v in c) r.style.setProperty(v, c[v]);
+  themeColours(); syncThemeUI(); try { localStorage.setItem('polygo.theme', t); } catch (e) {}
+}
+function syncThemeUI() {
+  document.querySelectorAll('#mTheme button').forEach(b => { const on = b.dataset.t === theme; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  for (const [v] of THEME_VARS) { const i = document.querySelector('#mColors input[data-v="' + v + '"]'); if (i) i.value = toHex(css(v)); }
+  $('mReset').disabled = !custom[theme] || !Object.keys(custom[theme]).length;
+}
+$('mColors').innerHTML = THEME_VARS.map(([v, n]) => `<label><input type="color" data-v="${v}"><span>${n}</span></label>`).join('');
+document.querySelectorAll('#mColors input').forEach(i => i.oninput = () => { (custom[theme] = custom[theme] || {})[i.dataset.v] = i.value; document.documentElement.style.setProperty(i.dataset.v, i.value);
+  themeColours(); $('mReset').disabled = false; try { localStorage.setItem('polygo.colors', JSON.stringify(custom)); } catch (e) {} });
+document.querySelectorAll('#mTheme button').forEach(b => b.onclick = () => applyTheme(b.dataset.t));
+$('mReset').onclick = () => { delete custom[theme]; try { localStorage.setItem('polygo.colors', JSON.stringify(custom)); } catch (e) {} applyTheme(theme); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') applyTheme('auto'); });
+
 // ---- start ----
 function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
   for (const l of [wires, selWires, chainLine]) l.material.resolution.set(innerWidth, innerHeight); }
 addEventListener('resize', resize); resize();
 try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
-mirrorUI(); themeColours(); setMode('draw');
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeColours);
+try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;
+mirrorUI(); applyTheme(theme); setMode('draw');
 hint(V.length ? 'Welcome back' : 'Tap to place points. Tap the first point again to make a face', 3500);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
 
