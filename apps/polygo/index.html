@@ -106,7 +106,48 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 #rigBar{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 92px);z-index:7}
 #rigBar span{background:var(--panel);color:var(--fg);border-radius:20px;padding:8px 14px;font-size:13px;box-shadow:0 2px 6px var(--shadow)}
 #rigBar button{min-height:40px;padding:6px 14px;border:none;border-radius:20px;background:var(--panel);color:var(--fg);box-shadow:0 2px 6px var(--shadow);font-size:14px;cursor:pointer}
-body.teddyOn>*:not(#teddy):not(canvas):not(#ask){visibility:hidden!important}
+body.p3On>*:not(#p3):not(canvas):not(#ask){visibility:hidden!important}
+#p3{position:fixed;inset:0;z-index:40;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#1f1f1f}
+#p3Work{position:absolute;inset:0;touch-action:none}
+#p3Top{position:absolute;left:0;right:0;top:0;height:calc(60px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 8px 0;background:#f3f3f3;border-bottom:1px solid #dedede;display:flex;align-items:stretch;justify-content:space-between;gap:8px}
+#p3Tabs{display:flex;gap:2px}
+#p3Tabs button{border:none;border-bottom:3px solid transparent;background:none;min-width:70px;padding:6px 8px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:12px 'Segoe UI',system-ui,sans-serif;color:#333;cursor:pointer}
+#p3Tabs button svg{width:24px;height:24px}#p3Tabs button:hover{background:#e7e7e7}#p3Tabs button.on{color:#0063b1;border-bottom-color:#0078d7}
+#p3Acts{display:flex;align-items:center;gap:2px}
+#p3Acts button{min-height:40px;min-width:40px;padding:0 10px;border:none;background:none;border-radius:2px;font:13px 'Segoe UI',system-ui,sans-serif;color:#1f1f1f;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#p3Acts button svg{width:22px;height:22px}#p3Acts button:hover{background:#e7e7e7}#p3Acts button:disabled{opacity:.3;cursor:default}
+#p3View.on{background:#0078d7;color:#fff}#p3View.on:hover{background:#006cc1}
+#p3Acts .sm{display:none}
+#p3 button:focus-visible{outline:2px solid #0078d7;outline-offset:1px}
+#p3Panel{position:absolute;right:0;top:calc(60px + env(safe-area-inset-top,0px));bottom:0;width:300px;background:#fff;border-left:1px solid #dedede;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#p3Title{margin:0 0 4px;font-size:20px;font-weight:600}
+#p3Panel h3{margin:16px 0 8px;font-size:13px;font-weight:600;color:#555}
+.p3g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.p3t{aspect-ratio:1;border:2px solid transparent;background:#f3f3f3;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#333;cursor:pointer;padding:3px;font:10.5px 'Segoe UI',system-ui,sans-serif}
+.p3t svg{width:26px;height:26px}.p3t span{line-height:1.1;text-align:center}.p3t:hover{background:#e7e7e7}.p3t.on{border-color:#0078d7;background:#e5f1fb;color:#0063b1}
+.p3c{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.sw{aspect-ratio:1;border:1px solid #c4c4c4;border-radius:50%;cursor:pointer;padding:0}.sw.on{outline:2px solid #0078d7;outline-offset:2px}
+.p3row{display:flex;flex-wrap:wrap;gap:6px}
+.p3b{min-height:36px;padding:0 12px;border:1px solid #d0d0d0;background:#f3f3f3;border-radius:2px;font:13px 'Segoe UI',system-ui,sans-serif;cursor:pointer;color:#1f1f1f}
+.p3b:hover{background:#e7e7e7}.p3b.on{border-color:#0078d7;background:#e5f1fb;color:#0063b1}
+.p3s{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}.p3s input{flex:1;accent-color:#0078d7}
+.p3n{font-size:12px;color:#666;margin:8px 0 0;line-height:1.4}
+#p3Svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#p3Svg .dl{fill:none;stroke:#1f1f1f;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#p3Svg .st{fill:#0078d7;stroke:#fff;stroke-width:3}
+#p3Svg .pl{fill:rgba(0,120,215,.08);stroke:#0078d7;stroke-width:1.5;stroke-dasharray:5 4}
+#p3Giz{position:absolute;pointer-events:none;border:1.5px solid #0078d7;box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+#p3Giz button{position:absolute;pointer-events:auto;touch-action:none;cursor:pointer;padding:0}
+#p3Giz .gc{width:14px;height:14px;background:#fff;border:1.5px solid #0078d7;cursor:nwse-resize}
+.gc.tl{left:-8px;top:-8px}.gc.tr{right:-8px;top:-8px;cursor:nesw-resize}.gc.bl{left:-8px;bottom:-8px;cursor:nesw-resize}.gc.br{right:-8px;bottom:-8px}
+#p3Giz .gr{width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid #0078d7;color:#0078d7;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#p3Giz .gr svg{width:20px;height:20px}
+.gr.l{left:-50px;top:50%;margin-top:-18px}.gr.t{top:-50px;left:50%;margin-left:-18px}.gr.r{right:-50px;top:50%;margin-top:-18px}.gr.b{bottom:-50px;left:50%;margin-left:-18px}
+#p3Toast{position:absolute;left:50%;top:calc(72px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#1f1f1f;color:#fff;font-size:13px;padding:8px 14px;border-radius:2px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80%;text-align:center}
+#p3Toast.show{opacity:.92}
+@media (max-width:760px){#p3Panel{top:auto;left:0;width:auto;height:40vh;border-left:none;border-top:1px solid #dedede}.p3g{grid-template-columns:repeat(5,minmax(0,1fr))}.p3c{grid-template-columns:repeat(9,minmax(0,1fr))}
+  #p3Tabs button{min-width:48px}#p3Tabs button span{display:none}#p3Acts .lg{display:none}#p3Acts .sm{display:inline}#p3Acts button{padding:0 7px}}
+body.teddyOn>*:not(#teddy):not(canvas):not(#ask):not(#p3){visibility:hidden!important}
 #teddy{position:fixed;inset:0;z-index:40;font-family:Tahoma,Verdana,Arial,sans-serif;color:#000}
 #tdSurf{position:absolute;inset:0;touch-action:none;cursor:crosshair}
 #tdLabel{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));color:#e0182d;font-size:12px;letter-spacing:.06em;pointer-events:none}
@@ -198,12 +239,19 @@ body.teddyOn>*:not(#teddy):not(canvas):not(#ask){visibility:hidden!important}
 <section><h3>Export model</h3><div class="mRow" id="mExp"><button type="button" data-f="obj">OBJ</button><button type="button" data-f="glb">GLB</button><button type="button" data-f="stl">STL</button><button type="button" data-f="ply">PLY</button></div></section>
 <section><h3>Tools</h3><button type="button" class="mWide" id="mAuto">✨ Auto retopology (quads)</button>
 <button type="button" class="mWide" id="mTeddy" style="margin-top:8px">🧸 Teddy mode</button>
-<p class="mNote">A recreation of Teddy, Takeo Igarashi's 1999 sketch modeller: draw outlines and strokes to create, paint, extrude, cut, smooth and bend.</p></section>
+<button type="button" class="mWide" id="mPaint3d" style="margin-top:8px">🖌️ Paint 3D mode</button>
+<p class="mNote">A recreation of Teddy, Takeo Igarashi's 1999 sketch modeller: draw outlines and strokes to create, paint, extrude, cut, smooth and bend. Paint 3D mode recreates Microsoft Paint 3D: 3D models and objects, 3D doodles, brushes and the canvas.</p></section>
 <section><h3>Theme</h3><div id="mTheme" role="group" aria-label="Theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="yellow">Yellow</button></div>
 <div id="mColors"></div><button type="button" class="mWide" id="mReset">Reset this theme's colours</button>
 <p class="mNote">Yellow is the high-contrast look: yellow background and floor, white meshes, hard black shadows. Colour changes are kept for each theme.</p></section>
 <section><h3>Buttons and gestures</h3><div id="mHelp"></div></section>
 </div></div>
+<div id="p3" hidden><div id="p3Work"></div><svg id="p3Svg" aria-hidden="true"></svg>
+<div id="p3Giz" hidden><button type="button" class="gc tl" data-h="scale" aria-label="Scale"></button><button type="button" class="gc tr" data-h="scale" aria-label="Scale"></button><button type="button" class="gc bl" data-h="scale" aria-label="Scale"></button><button type="button" class="gc br" data-h="scale" aria-label="Scale"></button>
+<button type="button" class="gr l" data-h="rx" aria-label="Turn forwards or back" title="Turn forwards or back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="gr t" data-h="rz" aria-label="Spin" title="Spin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="gr r" data-h="ry" aria-label="Turn sideways" title="Turn sideways"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="gr b" data-h="z" aria-label="Nearer or further" title="Nearer or further"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div id="p3Top"><div id="p3Tabs" role="tablist" aria-label="Tools"><button type="button" role="tab" data-tab="brushes" aria-label="Brushes"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4l6 6-9 9H5v-6z M12.5 5.5l6 6"/></g></svg><span>Brushes</span></button><button type="button" role="tab" data-tab="shapes" aria-label="3D shapes"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></g></svg><span>3D shapes</span></button><button type="button" role="tab" data-tab="canvas" aria-label="Canvas"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="14" rx="1"/><path d="M3.5 15l5-4 4 3 3-2 5 4"/></g></svg><span>Canvas</span></button></div>
+<div id="p3Acts"><button type="button" id="p3Undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="p3Redo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="p3View" aria-pressed="false"><span class="lg">3D view</span><span class="sm">3D</span></button><button type="button" id="p3To"><span class="lg">To Polygo</span><span class="sm">→ Polygo</span></button><button type="button" id="p3Exit" aria-label="Exit Paint 3D mode"><span class="lg">Exit</span><span class="sm">✕</span></button></div></div>
+<aside id="p3Panel" aria-label="Tool options"><h2 id="p3Title"></h2><div id="p3Body"></div></aside><div id="p3Toast" role="status" aria-live="polite"></div></div>
 <div id="teddy" hidden><div id="tdSurf"></div><svg id="tdSvg" aria-hidden="true"><path id="tdRef" d=""/><path id="tdPath" d=""/></svg>
 <div id="tdLabel" aria-live="polite"></div><div id="tdHelp" aria-live="polite"></div>
 <div id="tdBar"><button type="button" id="tdInit">Init</button><button type="button" id="tdUndo">Undo</button><button type="button" id="tdBend">Bend</button><button type="button" id="tdStyle">Style</button><button type="button" id="tdUse">To Polygo</button><button type="button" id="tdExit">Exit</button></div></div>
@@ -1366,7 +1414,7 @@ $('bTex').onclick=()=>{texOn=!texOn;$('bTex').classList.toggle('off',!texOn);
   if(texOn){sampleAll();if(!texMat)hint('No material found on the sculpt');else hint('Low-poly uses the sculpt texture')}else hint('Plain white view');meshGeo()};
 $('bExp').onclick=()=>{const m=$('expMenu'),r=$('bExp').getBoundingClientRect();m.style.top=r.top+'px';m.style.display=m.style.display==='flex'?'none':'flex'};
 document.querySelectorAll('#expMenu button').forEach(b=>b.onclick=()=>{$('expMenu').style.display='none';exportAs(b.dataset.f)});
-addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;if(TD.on){if(e.key.toLowerCase()==='z'){e.preventDefault();tdUndo()}return}const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;if(TD.on){if(e.key.toLowerCase()==='z'){e.preventDefault();tdUndo()}return}if(P3.on)return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();undo()}else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo()}});
 
 // ======================= TUTO =======================
 // Tuto, from itemnautsoft/Tuto (Tuto Maker). His body, poses and dribble below are copied from that game unchanged,
@@ -3231,6 +3279,7 @@ const HELP_ITEMS = [
   ['✏️', 'Draw', 'Draw an outline to puff up a shape (Soft) or cut one out (Sharp), or a line for a tube. A see-through preview shows the shape as you draw. With a pen, fingers only turn the view'],
   ['🦴', 'Rig', 'Every shape has a skeleton. Drag a dot to bend it; the big ringed dot moves the whole shape'],
   ['🧸', 'Teddy mode', 'In the menu: a recreation of Teddy (1999). Draw outlines and strokes to create, paint, extrude, cut, smooth and bend'],
+  ['🖌️', 'Paint 3D mode', 'In the menu: a recreation of Microsoft Paint 3D, with 3D models and objects, 3D doodles, brushes and a canvas'],
   ['⬇', 'Export', 'Download the low-poly mesh as OBJ, GLB, STL or PLY'],
   ['💾', 'Save project', 'A .polygo file with your mesh and sculpt, to carry on later or on another device'],
   ['📂', 'Open', 'Open a .polygo project, or import a sculpt (BLEND, OBJ, GLB, STL, PLY, FBX, DAE)'],
@@ -3735,7 +3784,7 @@ function tdUp(e) {
 }
 // ---- opening and closing ----
 async function teddyOpen() {
-  menuClose(); if (LS.on) lassoOff(); if (DR.on) drawOff(); if (RG.on) rigOff();
+  menuClose(); if (LS.on) lassoOff(); if (DR.on) drawOff(); if (RG.on) rigOff(); if (P3.on) p3Close();
   TD.on = true; document.body.classList.add('teddyOn'); $('teddy').hidden = false;
   if (!tdControls) {
     tdControls = new OrbitControls(tdCam, $('tdSurf')); tdControls.enableDamping = true; tdControls.enablePan = false;
@@ -3763,12 +3812,390 @@ $('tdUse').onclick = () => {   // carry the Teddy model over into Polygo as an e
   teddyClose(); pend = []; rebuild(); hint('The Teddy model is now part of your mesh (' + TD.T.length + ' triangles). 🦴 gives it a rig', 4000);
 };
 addEventListener('resize', () => { if (tdRT) tdSize(); });
+// ---------- Paint 3D mode: a recreation of Microsoft Paint 3D (2017–2024), opened from the menu ----------
+// A white canvas in a grey workspace, a tab bar (Brushes, 3D shapes, Canvas) and a side panel, as in Paint 3D.
+//   3D shapes: 3D models (man, woman, dog, cat, fish), 3D objects (cube, sphere, hemisphere, cone, pyramid, cylinder,
+//              capsule, donut): pick one, then drag on the canvas to place and size it, or tap for the default size.
+//              3D doodle: Sharp edge (flat cut-out), Soft edge (puffed) and Tube. A blue dot marks where the outline
+//              started; connect back to it (in one stroke or several) to make the doodle 3D. A tube is made on release.
+//   Selecting an object (tap it) shows Paint 3D's box: drag inside to move, the corner squares to scale, the round
+//              handles to turn it (left: tip forwards/back, top: spin, right: turn sideways) and the bottom one to push
+//              it nearer or further. Colours and finishes apply to the selection.
+//   Brushes: Marker, Pencil, Crayon, Spray can, Eraser and Fill paint on 3D objects and on the canvas.
+//   3D view: off, the camera faces the canvas (two fingers pan and zoom); on, one finger on empty space turns the view.
+const P3 = { on: false, ready: false, tab: 'shapes', tool: null, color: '#3f48cc', finish: 'matte', thick: 12, opacity: 1, tubeR: 14,
+  objs: [], sel: null, view3d: false, undo: [], redo: [], stroke: null, doodle: null, drag: null };
+const p3Scene = new THREE.Scene(); p3Scene.background = new THREE.Color(0xd9d9d9);
+const p3Cam = new THREE.PerspectiveCamera(30, 1, 0.05, 200); p3Cam.position.set(0, 0, 14);
+let p3Controls = null;
+p3Scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 1.3));
+{ const l = new THREE.DirectionalLight(0xffffff, 1.6); l.position.set(-3, 5, 8); p3Scene.add(l); const l2 = new THREE.DirectionalLight(0xffffff, 0.5); l2.position.set(4, -2, 5); p3Scene.add(l2); }
+// the canvas: a white sheet you can paint on
+const P3W = 1600, P3H = 1000, p3cv = document.createElement('canvas'); p3cv.width = P3W; p3cv.height = P3H;
+const p3ctx = p3cv.getContext('2d'); p3ctx.fillStyle = '#fff'; p3ctx.fillRect(0, 0, P3W, P3H);
+const p3Tex = new THREE.CanvasTexture(p3cv); p3Tex.colorSpace = THREE.SRGBColorSpace;
+const p3Sheet = new THREE.Mesh(new THREE.PlaneGeometry(8, 5), new THREE.MeshBasicMaterial({ map: p3Tex })); p3Scene.add(p3Sheet);
+const p3Shadow = new THREE.Mesh(new THREE.PlaneGeometry(8.12, 5.12), new THREE.MeshBasicMaterial({ color: 0xbdbdbd })); p3Shadow.position.set(0.05, -0.06, -0.01); p3Scene.add(p3Shadow);
+const FINISH = { matte: [0.9, 0], gloss: [0.22, 0], dull: [0.5, 0.75], polished: [0.12, 1] };
+const PALETTE = ['#000000', '#7f7f7f', '#c3c3c3', '#ffffff', '#880015', '#ed1c24', '#ff7f27', '#fff200', '#22b14c', '#00a2e8', '#3f48cc', '#a349a4',
+  '#b97a57', '#ffaec9', '#ffc90e', '#efe4b0', '#b5e61d', '#99d9ea'];
+
+// ---- objects ----
+function p3Mat(fin) { const [r, m] = FINISH[fin] || FINISH.matte; return new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: m }); }
+function p3Colorize(g, hex) { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
+function p3Clean(g) { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k); return g; }
+function p3Add(g, opts = {}) {      // g: geometry with colours, centred on its own middle
+  g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, p3Mat(opts.finish || P3.finish)); m.position.copy(opts.at || c); if (opts.scale) m.scale.setScalar(opts.scale);
+  m.userData = { base: opts.base || P3.color, finish: opts.finish || P3.finish }; p3Scene.add(m); P3.objs.push(m); return m;
+}
+// 3D objects, about 1 unit across
+function p3Object(kind) {
+  const G = {
+    cube: () => new THREE.BoxGeometry(1, 1, 1, 18, 18, 18), sphere: () => new THREE.SphereGeometry(0.55, 64, 40),
+    hemisphere: () => { const s = new THREE.SphereGeometry(0.6, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), b = new THREE.CircleGeometry(0.6, 64, 0, Math.PI * 2); b.rotateX(Math.PI / 2); return mergeGeometries([p3Clean(s), p3Clean(b)]); },
+    cone: () => new THREE.ConeGeometry(0.5, 1.1, 64, 16), pyramid: () => new THREE.ConeGeometry(0.62, 1, 4, 16).rotateY(Math.PI / 4),
+    cylinder: () => new THREE.CylinderGeometry(0.45, 0.45, 1.1, 64, 16), capsule: () => new THREE.CapsuleGeometry(0.35, 0.6, 16, 48),
+    donut: () => new THREE.TorusGeometry(0.42, 0.18, 32, 72) };
+  const g = p3Clean(G[kind]()); return p3Colorize(g.index ? g : g, P3.color);
+}
+// 3D models: built from simple parts with their own colours (body in the chosen colour, eyes black)
+function p3Model(kind) {
+  const body = P3.color, dark = '#222222', parts = [];
+  const part = (g, hex, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
+    g = p3Clean(g.index ? g.toNonIndexed() : g); g.scale(sx, sy, sz); g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); parts.push(p3Colorize(g, hex)); };
+  const S = (r) => new THREE.SphereGeometry(r, 32, 20), C = (r, l) => new THREE.CapsuleGeometry(r, l, 8, 20), K = (r, h, s = 24) => new THREE.ConeGeometry(r, h, s, 4), Y = (r, h) => new THREE.CylinderGeometry(r, r, h, 20, 4);
+  if (kind === 'man' || kind === 'woman') {
+    part(S(0.21), body, 0, 0.82, 0); part(S(0.03), dark, -0.07, 0.86, 0.19); part(S(0.03), dark, 0.07, 0.86, 0.19);
+    part(C(0.2, 0.32), body, 0, 0.33, 0, 0, 0, 0, 1, 1, 0.75);
+    part(C(0.065, 0.42), body, -0.3, 0.36, 0, 0, 0, -0.25); part(C(0.065, 0.42), body, 0.3, 0.36, 0, 0, 0, 0.25);
+    part(C(0.085, 0.46), body, -0.11, -0.25, 0); part(C(0.085, 0.46), body, 0.11, -0.25, 0);
+    if (kind === 'woman') { part(K(0.32, 0.5, 32), body, 0, 0.0, 0); part(S(0.11), body, 0, 0.92, -0.17); }
+  } else if (kind === 'dog' || kind === 'cat') {
+    const cat = kind === 'cat';
+    part(C(0.19, cat ? 0.45 : 0.5), body, 0, 0, 0, 0, 0, Math.PI / 2, 1, 1, 0.9);
+    part(S(cat ? 0.17 : 0.18), body, 0.48, 0.2, 0); part(S(0.025), dark, 0.6, 0.25, -0.07); part(S(0.025), dark, 0.6, 0.25, 0.07);
+    if (cat) { part(K(0.06, 0.14, 12), body, 0.46, 0.38, -0.08); part(K(0.06, 0.14, 12), body, 0.46, 0.38, 0.08); part(C(0.035, 0.5), body, -0.42, 0.28, 0, 0, 0, 0.5); }
+    else { part(C(0.07, 0.08), body, 0.64, 0.15, 0, 0, 0, Math.PI / 2); part(S(0.03), dark, 0.74, 0.16, 0);
+      part(S(0.07), body, 0.42, 0.24, -0.16, 0, 0, 0, 0.5, 1.4, 0.6); part(S(0.07), body, 0.42, 0.24, 0.16, 0, 0, 0, 0.5, 1.4, 0.6);
+      part(C(0.035, 0.22), body, -0.48, 0.15, 0, 0, 0, 0.9); }
+    for (const [x, z] of [[0.26, -0.1], [0.26, 0.1], [-0.26, -0.1], [-0.26, 0.1]]) part(Y(0.055, 0.3), body, x, -0.27, z);
+  } else if (kind === 'fish') {
+    part(S(0.4), body, 0, 0, 0, 0, 0, 0, 1.45, 0.85, 0.45);
+    part(K(0.3, 0.32, 24), body, -0.66, 0, 0, 0, 0, Math.PI / 2, 1, 1, 0.25);
+    part(K(0.14, 0.22, 16), body, 0.0, 0.38, 0, 0, 0, -0.4, 1, 1, 0.25);
+    part(S(0.05), '#ffffff', 0.36, 0.08, 0.15); part(S(0.03), dark, 0.38, 0.08, 0.18); part(S(0.05), '#ffffff', 0.36, 0.08, -0.15); part(S(0.03), dark, 0.38, 0.08, -0.18);
+  }
+  return mergeGeometries(parts);
+}
+// doodles: the outline in plane units → geometry. Sharp edges keep flat, finely split faces so they can be painted.
+function p3SharpGeo(out, depth) {
+  const poly = DRAWG.area(out) < 0 ? out.slice().reverse() : out, bb = DRAWG.bbox(poly);
+  let maxE = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], c = poly[(i + 1) % poly.length]; maxE = Math.max(maxE, Math.hypot(a[0] - c[0], a[1] - c[1])); }
+  const { P, T } = DRAWG.triangulate(poly, Math.max(bb.diag / 40, maxE * 1.05), true);   // never split the outline, so the sides meet the faces exactly
+  const pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c);
+  for (const t of T) { const [a, b, c] = t.map(i => P[i]); tri([a[0], a[1], depth], [b[0], b[1], depth], [c[0], c[1], depth]); tri([a[0], a[1], -depth], [c[0], c[1], -depth], [b[0], b[1], -depth]); }
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length];
+    tri([a[0], a[1], depth], [a[0], a[1], -depth], [b[0], b[1], -depth]); tri([a[0], a[1], depth], [b[0], b[1], -depth], [b[0], b[1], depth]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
+}
+function p3GeoFrom(P, F, smooth) {
+  const idx = []; for (const f of F) for (let i = 1; i < f.length - 1; i++) idx.push(f[0], f[i], f[i + 1]);
+  let g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setIndex(idx);
+  if (!smooth) g = g.toNonIndexed(); g.computeVertexNormals(); return g;
+}
+
+// ---- undo: each entry holds the objects as they were (and the canvas, if the step painted it) ----
+function p3State(withCanvas) { return { objs: P3.objs.map(o => ({ o, col: o.geometry.attributes.color.array.slice(), m: new THREE.Matrix4().compose(o.position, o.quaternion, o.scale), base: o.userData.base, fin: o.userData.finish })),
+  canvas: withCanvas ? p3ctx.getImageData(0, 0, P3W, P3H) : null }; }
+function p3Push(withCanvas) { P3.undo.push(p3State(withCanvas)); if (P3.undo.length > 30) P3.undo.shift(); P3.redo = []; p3UndoBtns(); }
+function p3Apply(s) {
+  for (const o of P3.objs) if (!s.objs.some(x => x.o === o)) p3Scene.remove(o);
+  P3.objs = s.objs.map(x => { const o = x.o; o.geometry.attributes.color.array.set(x.col); o.geometry.attributes.color.needsUpdate = true;
+    x.m.decompose(o.position, o.quaternion, o.scale); o.userData.base = x.base; if (o.userData.finish !== x.fin) { o.userData.finish = x.fin; o.material = p3Mat(x.fin); }
+    if (!o.parent) p3Scene.add(o); return o; });
+  if (s.canvas) { p3ctx.putImageData(s.canvas, 0, 0); p3Tex.needsUpdate = true; }
+  if (P3.sel && !P3.objs.includes(P3.sel)) P3.sel = null; p3UndoBtns();
+}
+function p3Undo() { const s = P3.undo.pop(); if (!s) return; P3.redo.push(p3State(!!s.canvas)); p3Apply(s); }
+function p3Redo() { const s = P3.redo.pop(); if (!s) return; P3.undo.push(p3State(!!s.canvas)); p3Apply(s); }
+function p3UndoBtns() { $('p3Undo').disabled = !P3.undo.length; $('p3Redo').disabled = !P3.redo.length; }
+
+// ---- screen helpers ----
+const p3Ray = new THREE.Raycaster(), _p3v = new THREE.Vector3();
+const p3NDC = (x, y) => new THREE.Vector2(x / innerWidth * 2 - 1, -y / innerHeight * 2 + 1);
+function p3HitObj(x, y) { p3Ray.setFromCamera(p3NDC(x, y), p3Cam); return p3Ray.intersectObjects(P3.objs, false)[0] || null; }
+function p3HitSheet(x, y) { p3Ray.setFromCamera(p3NDC(x, y), p3Cam); return p3Ray.intersectObject(p3Sheet, false)[0] || null; }
+function p3OnPlane(x, y, plane) { p3Ray.setFromCamera(p3NDC(x, y), p3Cam); return p3Ray.ray.intersectPlane(plane, new THREE.Vector3()); }
+const p3ViewPlane = through => new THREE.Plane().setFromNormalAndCoplanarPoint(p3Cam.getWorldDirection(new THREE.Vector3()).negate(), through);
+function p3Scr(v) { _p3v.copy(v).project(p3Cam); return [(_p3v.x + 1) / 2 * innerWidth, (1 - _p3v.y) / 2 * innerHeight, _p3v.z]; }
+function p3PxWorld(at) { const a = p3Scr(at), pl = p3ViewPlane(at), b = p3OnPlane(a[0] + 10, a[1], pl); return b ? b.distanceTo(at) / 10 : 0.01; }
+let p3MsgT = 0; function p3Say(m, ms = 2600) { const t = $('p3Toast'); t.textContent = m; t.classList.add('show'); clearTimeout(p3MsgT); p3MsgT = setTimeout(() => t.classList.remove('show'), ms); }
+
+// ---- the selection box and its handles ----
+function p3Gizmo() {
+  const g = $('p3Giz'), o = P3.sel;
+  if (!o || P3.tab !== 'shapes' || P3.tool) { g.hidden = true; return; }
+  const b = new THREE.Box3().setFromObject(o); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < 8; i++) { const s = p3Scr(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); x0 = Math.min(x0, s[0]); y0 = Math.min(y0, s[1]); x1 = Math.max(x1, s[0]); y1 = Math.max(y1, s[1]); }
+  g.hidden = false; Object.assign(g.style, { left: x0 + 'px', top: y0 + 'px', width: Math.max(8, x1 - x0) + 'px', height: Math.max(8, y1 - y0) + 'px' });
+}
+function p3HandleDown(e) {
+  e.stopPropagation(); e.preventDefault(); const h = e.currentTarget.dataset.h, o = P3.sel; if (!o) return;
+  p3Push(false); e.currentTarget.setPointerCapture(e.pointerId);
+  const c = p3Scr(o.position); P3.drag = { kind: h, x: e.clientX, y: e.clientY, cx: c[0], cy: c[1], s0: o.scale.x, q0: o.quaternion.clone(), p0: o.position.clone(),
+    a0: Math.atan2(e.clientY - c[1], e.clientX - c[0]), d0: Math.hypot(e.clientX - c[0], e.clientY - c[1]) || 1 };
+}
+function p3HandleMove(e) {
+  const D = P3.drag, o = P3.sel; if (!D || !o || D.kind === 'move') return;
+  const dx = e.clientX - D.x, dy = e.clientY - D.y, view = p3Cam.getWorldDirection(new THREE.Vector3());
+  const right = new THREE.Vector3().setFromMatrixColumn(p3Cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(p3Cam.matrixWorld, 1);
+  const turn = (axis, ang) => { o.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(axis.normalize(), ang).multiply(D.q0)); };
+  if (D.kind === 'scale') o.scale.setScalar(Math.max(0.05, D.s0 * Math.hypot(e.clientX - D.cx, e.clientY - D.cy) / D.d0));
+  else if (D.kind === 'rz') turn(view.clone().negate(), -(Math.atan2(e.clientY - D.cy, e.clientX - D.cx) - D.a0));
+  else if (D.kind === 'rx') turn(right, dy * 0.012);
+  else if (D.kind === 'ry') turn(up, dx * 0.012);
+  else if (D.kind === 'z') o.position.copy(D.p0).addScaledVector(view, dy * 0.02);
+}
+function p3HandleUp() { P3.drag = null; }
+
+// ---- painting ----
+function p3PaintObj(o, point, rWorld, kind, hex, alpha) {
+  const g = o.geometry, pos = g.attributes.position, col = g.attributes.color, inv = o.matrixWorld.clone().invert(), lp = point.clone().applyMatrix4(inv);
+  const r = rWorld / o.scale.x, c = new THREE.Color(kind === 'eraser' ? o.userData.base : hex), a = col.array;
+  for (let i = 0; i < pos.count; i++) {
+    const dx = pos.getX(i) - lp.x, dy = pos.getY(i) - lp.y, dz = pos.getZ(i) - lp.z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > r * r) continue;
+    let w = alpha * (kind === 'marker' || kind === 'eraser' ? (d2 < r * r * 0.64 ? 1 : 1 - (Math.sqrt(d2) / r - 0.8) / 0.2) : kind === 'pencil' ? 0.9 : kind === 'crayon' ? 0.35 + 0.5 * Math.random() : (Math.random() < 0.12 ? 1 : 0));
+    w = Math.max(0, Math.min(1, w)); a[i * 3] += (c.r - a[i * 3]) * w; a[i * 3 + 1] += (c.g - a[i * 3 + 1]) * w; a[i * 3 + 2] += (c.b - a[i * 3 + 2]) * w;
+  }
+  col.needsUpdate = true;
+}
+function p3PaintSheet(uv, last, kind, hex, alpha, px) {
+  const x = uv.x * P3W, y = (1 - uv.y) * P3H, ctx = p3ctx; ctx.save(); ctx.globalAlpha = alpha;
+  const col = kind === 'eraser' ? '#ffffff' : hex; ctx.strokeStyle = ctx.fillStyle = col; ctx.lineCap = ctx.lineJoin = 'round';
+  if (kind === 'marker' || kind === 'eraser' || kind === 'pencil') { ctx.lineWidth = kind === 'pencil' ? Math.max(1.5, px * 0.25) : px; ctx.beginPath(); ctx.moveTo(last ? last[0] : x, last ? last[1] : y); ctx.lineTo(x + 0.01, y); ctx.stroke(); }
+  else { const n = kind === 'spray' ? 30 : 22, r = px * (kind === 'spray' ? 1.4 : 0.6);
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = r * Math.sqrt(Math.random()); ctx.globalAlpha = alpha * (kind === 'crayon' ? 0.5 + 0.5 * Math.random() : 0.9);
+      ctx.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, kind === 'spray' ? 1.6 : 2.4, kind === 'spray' ? 1.6 : 2.4); } }
+  ctx.restore(); p3Tex.needsUpdate = true; return [x, y];
+}
+
+// ---- pointer handling on the workspace ----
+const p3Svg = () => $('p3Svg');
+function p3DrawPath() {
+  const d = P3.doodle; let s = '';
+  if (d && d.pts.length > 1) s += `<path class="dl" d="M${d.pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}"/>`;
+  if (d && d.kind !== 'tube' && d.pts.length) s += `<circle class="st" cx="${d.pts[0][0]}" cy="${d.pts[0][1]}" r="9"/>`;
+  if (P3.drag && P3.drag.kind === 'place') { const D = P3.drag; s += `<rect class="pl" x="${Math.min(D.x, D.x2)}" y="${Math.min(D.y, D.y2)}" width="${Math.abs(D.x2 - D.x)}" height="${Math.abs(D.y2 - D.y)}"/>`; }
+  p3Svg().innerHTML = s;
+}
+function p3Down(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (P3.stroke) { if (e.pointerType === 'touch') { P3.stroke = null; P3.drag = null; if (P3.doodle && P3.doodle.live) P3.doodle = null; p3DrawPath(); p3Controls.enabled = true; } return; }
+  const x = e.clientX, y = e.clientY, T = P3.tool;
+  P3.stroke = { id: e.pointerId };
+  if (P3.tab === 'brushes') {
+    p3Controls.enabled = false; const k = T || 'marker';
+    if (k === 'fill') { const h = p3HitObj(x, y); p3Push(!h);
+      if (h) { const o = h.object; o.userData.base = P3.color; p3Colorize(o.geometry, P3.color); } else { p3ctx.fillStyle = P3.color; p3ctx.fillRect(0, 0, P3W, P3H); p3Tex.needsUpdate = true; }
+      P3.stroke = null; return; }
+    const h = p3HitObj(x, y); P3.stroke.paint = { kind: k, obj: h ? h.object : null, last: null }; p3Push(!h); p3PaintAt(x, y); return;
+  }
+  if (P3.tab === 'canvas') { P3.stroke = null; return; }
+  if (T && T.startsWith('doodle:')) {
+    p3Controls.enabled = false; const kind = T.slice(7), d = P3.doodle;
+    if (d && d.kind === kind && !d.live && Math.hypot(d.pts[d.pts.length - 1][0] - x, d.pts[d.pts.length - 1][1] - y) < 40) d.live = true;   // carry on from where you stopped
+    else P3.doodle = { kind, pts: [[x, y, e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5]], live: true };
+    p3DrawPath(); return;
+  }
+  if (T && T.startsWith('add:')) { p3Controls.enabled = false; P3.drag = { kind: 'place', x, y, x2: x, y2: y }; p3DrawPath(); return; }
+  // select / move
+  const h = p3HitObj(x, y);
+  if (h) { p3Controls.enabled = false; P3.sel = h.object; p3Panel(); p3Push(false);
+    const o = P3.sel, pl = p3ViewPlane(o.position), p = p3OnPlane(x, y, pl); P3.drag = { kind: 'move', plane: pl, off: p ? o.position.clone().sub(p) : new THREE.Vector3(), moved: false }; return; }
+  if (P3.sel) { P3.sel = null; p3Panel(); }
+  p3Controls.enabled = true;            // empty space: the camera (turns only in 3D view)
+}
+function p3PaintAt(x, y) {
+  const S = P3.stroke && P3.stroke.paint; if (!S) return;
+  if (S.obj) { const h = p3HitObj(x, y); if (h && h.object === S.obj) p3PaintObj(S.obj, h.point, P3.thick * p3PxWorld(h.point) * 0.5, S.kind, P3.color, P3.opacity); }
+  else { const h = p3HitSheet(x, y); if (h && h.uv) { const px = P3.thick * (P3W / 8) * p3PxWorld(h.point) * 0.5 * 2; S.last = p3PaintSheet(h.uv, S.last, S.kind, P3.color, P3.opacity, px); } else S.last = null; }
+}
+function p3Move(e) {
+  if (P3.drag && P3.drag.kind !== 'move' && P3.drag.kind !== 'place') return p3HandleMove(e);
+  const S = P3.stroke; if (!S || e.pointerId !== S.id) return;
+  const evs = e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e];
+  if (S.paint) { for (const c of evs) p3PaintAt(c.clientX, c.clientY); return; }
+  if (P3.doodle && P3.doodle.live) { const d = P3.doodle; for (const c of evs) { const l = d.pts[d.pts.length - 1]; if (Math.hypot(c.clientX - l[0], c.clientY - l[1]) > 2) d.pts.push([c.clientX, c.clientY, c.pointerType === 'pen' && c.pressure > 0 ? c.pressure : 0.5]); }
+    p3DrawPath(); if (d.kind !== 'tube' && d.pts.length > 12 && Math.hypot(d.pts[0][0] - e.clientX, d.pts[0][1] - e.clientY) < 16) p3DoodleClose(); return; }
+  const D = P3.drag; if (!D) return;
+  if (D.kind === 'place') { D.x2 = e.clientX; D.y2 = e.clientY; p3DrawPath(); return; }
+  if (D.kind === 'move' && P3.sel) { const p = p3OnPlane(e.clientX, e.clientY, D.plane); if (p) { P3.sel.position.copy(p.add(D.off)); D.moved = true; } }
+}
+function p3Up(e) {
+  if (P3.drag && P3.drag.kind !== 'move' && P3.drag.kind !== 'place') { p3HandleUp(); return; }
+  const S = P3.stroke; if (!S || e.pointerId !== S.id) { setTimeout(() => p3Controls.enabled = true, 0); return; }
+  P3.stroke = null; setTimeout(() => p3Controls.enabled = true, 0);
+  if (P3.doodle && P3.doodle.live) { const d = P3.doodle; d.live = false;
+    if (d.kind === 'tube') { p3DoodleTube(); return; }
+    if (d.pts.length > 12 && Math.hypot(d.pts[0][0] - d.pts[d.pts.length - 1][0], d.pts[0][1] - d.pts[d.pts.length - 1][1]) < 36) p3DoodleClose();
+    else p3Say('Connect back to the blue dot to make your doodle 3D', 2200);
+    return; }
+  const D = P3.drag; P3.drag = null;
+  if (D && D.kind === 'place') { p3Place(D); p3DrawPath(); return; }
+  if (D && D.kind === 'move' && !D.moved) P3.undo.pop(), p3UndoBtns();
+}
+function p3Place(D) {
+  const kind = P3.tool.slice(4), w = Math.abs(D.x2 - D.x), h = Math.abs(D.y2 - D.y), small = w < 14 && h < 14;
+  const cx = small ? D.x : (D.x + D.x2) / 2, cy = small ? D.y : (D.y + D.y2) / 2;
+  const front = p3ViewPlane(new THREE.Vector3(0, 0, 0.9)), at = p3OnPlane(cx, cy, front) || new THREE.Vector3(0, 0, 0.9);
+  const px = p3PxWorld(at), size = small ? 1.4 : Math.max(w, h) * px;
+  p3Push(false);
+  const model = ['man', 'woman', 'dog', 'cat', 'fish'].includes(kind), g = model ? p3Model(kind) : p3Object(kind);
+  g.computeBoundingBox(); const ext = g.boundingBox.getSize(new THREE.Vector3()), k = size / Math.max(ext.x, ext.y, 1e-6);
+  const o = p3Add(g, { at, scale: k }); o.position.z = Math.max(o.position.z, ext.z * k / 2 + 0.05);
+  if (model) o.rotation.y = kind === 'fish' || kind === 'dog' || kind === 'cat' ? -0.5 : 0.25;
+  P3.sel = o; P3.tool = null; p3Panel();
+}
+function p3DoodlePlane() { const z = 0.9; return p3ViewPlane(new THREE.Vector3(0, 0, z)); }
+function p3To2(pl, pts) {
+  const e = p3Cam.matrixWorld.elements, u = new THREE.Vector3(e[0], e[1], e[2]), v = new THREE.Vector3(e[4], e[5], e[6]), n = new THREE.Vector3(e[8], e[9], e[10]);
+  const W = pl.coplanarPoint(new THREE.Vector3()), out = [];
+  for (const p of pts) { const q = p3OnPlane(p[0], p[1], pl); if (q) { q.sub(W); out.push([q.dot(u), q.dot(v), p[2]]); } }
+  return { pts: out, to3: q => [W.x + u.x * q[0] + v.x * q[1] + n.x * q[2], W.y + u.y * q[0] + v.y * q[1] + n.y * q[2], W.z + u.z * q[0] + v.z * q[1] + n.z * q[2]] };
+}
+function p3DoodleClose() {
+  const d = P3.doodle; P3.doodle = null; P3.stroke = null; p3Controls.enabled = true; p3DrawPath();
+  const { pts, to3 } = p3To2(p3DoodlePlane(), d.pts); if (pts.length < 8) return;
+  const L = DRAWG.strokeLength(pts, true); let out = DRAWG.smooth(DRAWG.resample(pts, L / 110, true), true, 2).map(p => [p[0], p[1]]);
+  if (DRAWG.selfCrosses(out)) return p3Say('That outline crosses itself. Try again');
+  const bb = DRAWG.bbox(out); let g;
+  if (d.kind === 'sharp') g = p3SharpGeo(out, bb.diag * 0.05);
+  else { const s = DRAWG.soft(out, { cell: bb.diag / 40, puff: 1 }); g = p3GeoFrom(s.P, s.F, true); }
+  // place it from plane units into the world
+  const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const w = to3([a.getX(i), a.getY(i), a.getZ(i)]); a.setXYZ(i, w[0], w[1], w[2]); }
+  g.computeVertexNormals(); p3Colorize(g, P3.color); p3Push(false); P3.sel = p3Add(g); p3Panel();
+}
+function p3DoodleTube() {
+  const d = P3.doodle; P3.doodle = null; p3DrawPath();
+  const { pts, to3 } = p3To2(p3DoodlePlane(), d.pts); if (pts.length < 2 || DRAWG.strokeLength(pts, false) < 0.05) return;
+  const perPx = p3PxWorld(new THREE.Vector3(0, 0, 0.9)), r = P3.tubeR * perPx * 0.5, step = Math.max(r * 0.9, DRAWG.strokeLength(pts, false) / 120);
+  const path = DRAWG.smooth(DRAWG.resample(pts, step, false), false, 2).map(p => [p[0], p[1], r * (d.pts.length && p[2] !== 0.5 ? 0.4 + 1.2 * p[2] : 1)]);
+  if (path.length < 2) return;
+  const t = DRAWG.tube(path, { seg: 16 }), g = p3GeoFrom(t.P.map(to3), t.F, true); p3Colorize(g, P3.color); p3Push(false); P3.sel = p3Add(g); p3Panel();
+}
+
+// ---- the panel ----
+const ICON = {
+  cube: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/>', sphere: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c3 3 14 3 17 0"/>',
+  hemisphere: '<path d="M3.5 15a8.5 8.5 0 0 1 17 0z"/><ellipse cx="12" cy="15" rx="8.5" ry="2.2"/>', cone: '<path d="M12 3 4.5 18M12 3l7.5 15"/><ellipse cx="12" cy="18" rx="7.5" ry="2.5"/>',
+  pyramid: '<path d="M12 3 3.5 17 12 21l8.5-4z M12 3v18"/>', cylinder: '<ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13"/>',
+  capsule: '<rect x="7" y="2.5" width="10" height="19" rx="5"/>', donut: '<ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="11.5" rx="3.5" ry="1.8"/>',
+  man: '<circle cx="12" cy="5" r="2.6"/><path d="M8 21v-7l-2.5-4.5M16 21v-7l2.5-4.5M8.5 9h7v6h-7z"/>', woman: '<circle cx="12" cy="5" r="2.6"/><path d="M9 9h6l3 9H6zM10 18v3M14 18v3"/>',
+  dog: '<path d="M4 13h11l3-5 3 2-2 3v6M6 13v6M14 19v-6M4 13 2.5 10"/><path d="M17.5 8l-1-2.5"/>', cat: '<path d="M4 14h11l2-4 1-3 1.5 3 1 3-1.5 2v4M6 14v5M14 19v-5M4 14C2 12 2 9 3 7"/>',
+  fish: '<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0zM17 12l4-4v8z"/><circle cx="7" cy="11" r=".9"/>',
+  sharp: '<path d="M4 18 8 6l6 3 6-4-3 13z"/>', soft: '<path d="M6 17c-3 0-3-5 0-5 0-4 6-5 7-2 2-2 6-1 6 2 3 0 3 5 0 5z"/>', tube: '<path d="M3 17c4-12 8 4 12-6 1.5-3.5 4-4 6-3"/>',
+  marker: '<path d="M14 4l6 6-9 9H5v-6z M12.5 5.5l6 6"/>', pencil: '<path d="M4 20l2-6L16 4l4 4L10 18z M14 6l4 4"/>', crayon: '<path d="M5 19l3-9 6-6 6 6-6 6z M8 10l6 6"/>',
+  spray: '<rect x="7" y="9" width="8" height="12" rx="1.5"/><path d="M9 9V6h4v3M17 5h1M19 7h1M17 9h1"/>', eraser: '<path d="M3 16l9-9 7 7-6 6H7z M8 11l7 7"/>', fill: '<path d="M5 12l7-7 7 7-7 7z M19 15c0 2 1.5 2 1.5 3.3a1.5 1.5 0 0 1-3 0C17.5 17 19 17 19 15z"/>' };
+const svgI = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">${ICON[k]}</g></svg>`;
+const tile = (tool, key, name) => `<button type="button" class="p3t${P3.tool === tool ? ' on' : ''}" data-tool="${tool}" title="${name}" aria-label="${name}" aria-pressed="${P3.tool === tool}">${svgI(key)}<span>${name}</span></button>`;
+function p3Panel() {
+  const T = $('p3Title'), B = $('p3Body'); let h = '';
+  document.querySelectorAll('#p3Tabs button').forEach(b => { const on = b.dataset.tab === P3.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  if (P3.tab === 'shapes') {
+    T.textContent = '3D shapes';
+    h += '<h3>3D models</h3><div class="p3g">' + [['man', 'Man'], ['woman', 'Woman'], ['dog', 'Dog'], ['cat', 'Cat'], ['fish', 'Fish']].map(([k, n]) => tile('add:' + k, k, n)).join('') + '</div>';
+    h += '<h3>3D objects</h3><div class="p3g">' + [['cube', 'Cube'], ['sphere', 'Sphere'], ['hemisphere', 'Hemisphere'], ['cone', 'Cone'], ['pyramid', 'Pyramid'], ['cylinder', 'Cylinder'], ['capsule', 'Capsule'], ['donut', 'Donut']].map(([k, n]) => tile('add:' + k, k, n)).join('') + '</div>';
+    h += '<h3>3D doodle</h3><div class="p3g">' + [['sharp', 'Sharp edge'], ['soft', 'Soft edge'], ['tube', 'Tube']].map(([k, n]) => tile('doodle:' + k, k, n)).join('') + '</div>';
+    if (P3.tool === 'doodle:tube') h += `<label class="p3s">Thickness <input id="p3TubeR" type="range" min="4" max="60" value="${P3.tubeR}"></label>`;
+    if (P3.sel) h += '<h3>Selection</h3><div class="p3row"><button type="button" class="p3b" id="p3Dup">Copy</button><button type="button" class="p3b" id="p3Del">Delete</button></div><p class="p3n">Tap a colour or finish below to change the selected object.</p>';
+  } else if (P3.tab === 'brushes') {
+    T.textContent = 'Brushes';
+    h += '<div class="p3g">' + [['marker', 'Marker'], ['pencil', 'Pencil'], ['crayon', 'Crayon'], ['spray', 'Spray can'], ['eraser', 'Eraser'], ['fill', 'Fill']].map(([k, n]) => tile(k, k, n)).join('') + '</div>';
+    h += `<label class="p3s">Thickness <input id="p3Thick" type="range" min="2" max="80" value="${P3.thick}"></label><label class="p3s">Opacity <input id="p3Op" type="range" min="5" max="100" value="${Math.round(P3.opacity * 100)}"></label>`;
+  } else {
+    T.textContent = 'Canvas';
+    h += '<div class="p3row"><button type="button" class="p3b" id="p3Show">' + (p3Sheet.visible ? 'Hide canvas' : 'Show canvas') + '</button><button type="button" class="p3b" id="p3Clear">Clear canvas</button></div><p class="p3n">The canvas is the white sheet behind your objects. Paint on it with Brushes.</p>';
+  }
+  h += '<h3>Colour</h3><div class="p3c">' + PALETTE.map(c => `<button type="button" class="sw${c === P3.color ? ' on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${c === P3.color}"></button>`).join('') + '</div>';
+  if (P3.tab === 'shapes') h += '<h3>Finish</h3><div class="p3row p3fin">' + [['matte', 'Matte'], ['gloss', 'Gloss'], ['dull', 'Dull metal'], ['polished', 'Polished metal']].map(([k, n]) => `<button type="button" class="p3b${(P3.sel ? P3.sel.userData.finish : P3.finish) === k ? ' on' : ''}" data-fin="${k}">${n}</button>`).join('') + '</div>';
+  B.innerHTML = h;
+  B.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { const t = b.dataset.tool; P3.tool = P3.tool === t && P3.tab === 'shapes' ? null : t; P3.doodle = null; p3DrawPath(); if (P3.tool) P3.sel = null; p3Panel();
+    if (P3.tool && P3.tool.startsWith('add:')) p3Say('Drag on the canvas to place it, or tap for the usual size', 2200);
+    if (P3.tool && P3.tool.startsWith('doodle:')) p3Say(P3.tool === 'doodle:tube' ? 'Draw a line to make a tube' : 'Draw an outline and connect back to the blue dot', 2400); });
+  B.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { P3.color = b.dataset.c;
+    if (P3.sel && P3.tab === 'shapes') { p3Push(false); P3.sel.userData.base = P3.color; p3Colorize(P3.sel.geometry, P3.color); } p3Panel(); });
+  B.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { P3.finish = b.dataset.fin; if (P3.sel) { p3Push(false); P3.sel.userData.finish = P3.finish; P3.sel.material = p3Mat(P3.finish); } p3Panel(); });
+  const on = (id, f) => { const x = $(id); if (x) f(x); };
+  on('p3TubeR', x => x.oninput = () => P3.tubeR = +x.value); on('p3Thick', x => x.oninput = () => P3.thick = +x.value); on('p3Op', x => x.oninput = () => P3.opacity = x.value / 100);
+  on('p3Dup', x => x.onclick = () => { if (!P3.sel) return; p3Push(false); const o = P3.sel, g = o.geometry.clone(), n = new THREE.Mesh(g, p3Mat(o.userData.finish));
+    n.position.copy(o.position).add(new THREE.Vector3(0.35, -0.25, 0)); n.quaternion.copy(o.quaternion); n.scale.copy(o.scale); n.userData = { ...o.userData }; p3Scene.add(n); P3.objs.push(n); P3.sel = n; p3Panel(); });
+  on('p3Del', x => x.onclick = () => { if (!P3.sel) return; p3Push(false); p3Scene.remove(P3.sel); P3.objs = P3.objs.filter(o => o !== P3.sel); P3.sel = null; p3Panel(); });
+  on('p3Show', x => x.onclick = () => { p3Sheet.visible = p3Shadow.visible = !p3Sheet.visible; p3Panel(); });
+  on('p3Clear', x => x.onclick = () => { p3Push(true); p3ctx.fillStyle = '#fff'; p3ctx.fillRect(0, 0, P3W, P3H); p3Tex.needsUpdate = true; });
+}
+// ---- 3D view: off faces the canvas; on lets one finger turn the scene ----
+function p3SetView(on) {
+  P3.view3d = on; $('p3View').classList.toggle('on', on); $('p3View').setAttribute('aria-pressed', String(on));
+  p3Controls.enableRotate = true; p3Controls.mouseButtons = { LEFT: on ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  p3Controls.touches = { ONE: on ? THREE.TOUCH.ROTATE : THREE.TOUCH.PAN, TWO: on ? THREE.TOUCH.DOLLY_ROTATE : THREE.TOUCH.DOLLY_PAN };
+  if (!on) { P3.home = performance.now(); P3.homeFrom = p3Cam.position.clone(); P3.homeT = p3Controls.target.clone(); }
+}
+function p3Frame() {
+  if (P3.home) { const u = Math.min(1, (performance.now() - P3.home) / 450), k = 1 - Math.pow(1 - u, 3), d = P3.homeFrom.distanceTo(P3.homeT);
+    const t = P3.homeT.clone(); p3Controls.target.copy(t); p3Cam.position.copy(P3.homeFrom).lerp(t.clone().add(new THREE.Vector3(0, 0, d)), k); if (u >= 1) P3.home = 0; }
+  p3Controls.update(); p3Gizmo();
+  const sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.render(p3Scene, p3Cam); renderer.shadowMap.enabled = sh;
+}
+function p3Size(fit) {
+  const W = innerWidth, H = innerHeight, wide = W > 760, top = 60, panel = wide ? 300 : Math.round(H * 0.4);
+  const aw = wide ? W - panel : W, ah = wide ? H - top : H - top - panel, dx = wide ? panel / 2 : 0, dy = wide ? -top / 2 : (panel - top) / 2;
+  p3Cam.aspect = W / H; p3Cam.setViewOffset(W, H, dx, dy, W, H); p3Cam.updateProjectionMatrix();
+  if (fit && !P3.view3d) { const t = Math.tan(THREE.MathUtils.degToRad(15));
+    const D2 = Math.max(8.8 * H / (2 * t * aw), 5.6 * H / (2 * t * ah));
+    p3Controls.target.set(0, 0, 0); p3Cam.position.set(0, 0, D2); p3Controls.update(); }
+}
+async function p3Open() {
+  menuClose(); if (LS.on) lassoOff(); if (DR.on) drawOff(); if (RG.on) rigOff(); if (TD.on) teddyClose();
+  P3.on = true; document.body.classList.add('p3On'); $('p3').hidden = false;
+  if (!p3Controls) {
+    const w = $('p3Work');
+    w.addEventListener('pointerdown', p3Down); addEventListener('pointermove', e => { if (P3.on) p3Move(e); }); addEventListener('pointerup', e => { if (P3.on) p3Up(e); });
+    addEventListener('pointercancel', e => { if (P3.on && P3.stroke && P3.stroke.id === e.pointerId) { P3.stroke = null; P3.drag = null; p3DrawPath(); } });
+    w.addEventListener('contextmenu', e => e.preventDefault());
+    p3Controls = new OrbitControls(p3Cam, w); p3Controls.enableDamping = true; p3Controls.screenSpacePanning = true; p3SetView(false); P3.home = 0;
+    document.querySelectorAll('#p3Giz [data-h]').forEach(h => { h.addEventListener('pointerdown', p3HandleDown); h.addEventListener('pointermove', p3HandleMove); h.addEventListener('pointerup', p3HandleUp); });
+    p3Size(true); p3Panel(); p3UndoBtns(); P3.ready = true;
+    try { const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'); const pm = new THREE.PMREMGenerator(renderer);
+      p3Scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; } catch (e) { /* metals look flatter without it */ }
+    p3Say('Pick a 3D shape or a doodle on the right, then draw on the canvas', 3200);
+  }
+  p3Size(true);
+}
+function p3Close() { P3.on = false; P3.stroke = null; P3.drag = null; document.body.classList.remove('p3On'); $('p3').hidden = true; }
+$('mPaint3d').onclick = p3Open; $('p3Exit').onclick = p3Close;
+$('p3Undo').onclick = p3Undo; $('p3Redo').onclick = p3Redo; $('p3View').onclick = () => p3SetView(!P3.view3d);
+document.querySelectorAll('#p3Tabs button').forEach(b => b.onclick = () => { P3.tab = b.dataset.tab; P3.tool = P3.tab === 'brushes' ? 'marker' : null; P3.doodle = null; p3DrawPath(); p3Panel(); });
+$('p3To').onclick = () => {      // carry every object into Polygo as plain mesh (colours stay behind)
+  if (!P3.objs.length) return p3Say('Make something first');
+  save(); let n = 0;
+  for (const o of P3.objs) { o.updateMatrixWorld(); const g = o.geometry.index ? mergeVertices(o.geometry.clone().deleteAttribute('color').deleteAttribute('normal')) : mergeVertices(o.geometry.clone().deleteAttribute('color').deleteAttribute('normal'));
+    const pos = g.attributes.position, base = V.length, v = new THREE.Vector3();
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); V.push([v.x, v.y, v.z]); }
+    const ix = g.index; for (let i = 0; i < ix.count; i += 3) { F.push([base + ix.getX(i), base + ix.getX(i + 1), base + ix.getX(i + 2)]); n++; } }
+  p3Close(); pend = []; rebuild(); hint('Your Paint 3D scene is now part of your mesh (' + n + ' triangles). 🦴 gives each part a rig', 4500);
+};
+addEventListener('resize', () => { if (P3.ready) p3Size(true); });
+addEventListener('keydown', e => { if (!P3.on) return; const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.stopImmediatePropagation(); e.shiftKey ? p3Redo() : p3Undo(); }
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && P3.sel && !/input/i.test(document.activeElement.tagName)) { const d = $('p3Del'); if (d) d.click(); } }, true);
 
 function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);applyView();
 restoreAutosave().then(r=>{if(!r)hint('Tap ☰ for the menu and a list of every button',4500)});
 const clock=new THREE.Clock();
-renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(TD.on){if(TD.ready)tdFrame();return}controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(TD.on){if(TD.ready)tdFrame();return}if(P3.on){if(P3.ready)p3Frame();return}controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
   if(LS.on){lassoFrame(dt);if(PK.hud)PK.hud.root.visible=false}else peekFrame(dt);
   renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCam);renderer.autoClear=true});
 </script>

@@ -89,6 +89,18 @@ A recreation of Teddy, Takeo Igarashi's 1999 sketch modeller (Igarashi, Matsuoka
 - Two fingers (or the right mouse button) turn the camera; pinch or scroll zooms.
 - Differences from the original: cuts are straight (from the stroke's start to its end), undo keeps 30 steps instead of 2, and the built-in sample models (teddy, dragon, bunny…) aren't included.
 
+## Paint 3D mode (☰ → Tools → 🖌️ Paint 3D mode)
+A recreation of Microsoft Paint 3D (2017–2024): a white canvas in a grey workspace, a tab bar (Brushes, 3D shapes, Canvas) and a side panel (a bottom sheet on phones).
+- **3D models** (man, woman, dog, cat, fish) and **3D objects** (cube, sphere, hemisphere, cone, pyramid, cylinder, capsule, donut): pick one, then drag on the canvas to place and size it, or tap for the usual size.
+- **3D doodle:** *Sharp edge* (flat cut-out), *Soft edge* (puffed) and *Tube*. A blue dot marks where the outline started; connect back to it, in one stroke or several, to make the doodle 3D. A tube is made when you lift your finger, and Apple Pencil pressure sets its thickness.
+- **Selection box:** tap an object for Paint 3D's blue box. Drag inside to move it, the corner squares to scale it, the round handles to turn it (left: tip forwards or back, top: spin, right: turn sideways) and the bottom one to push it nearer or further. Copy and Delete are in the panel.
+- **Colours and finishes:** 18 colours and Matte, Gloss, Dull metal and Polished metal, for new objects or the selected one.
+- **Brushes:** Marker, Pencil, Crayon, Spray can, Eraser and Fill, with thickness and opacity, painting on 3D objects and on the canvas.
+- **Canvas:** show or hide it, or clear it.
+- **3D view:** off, the camera faces the canvas (one finger on empty space pans, two fingers zoom); on, one finger turns the scene. Turning it off swings back to the front.
+- Undo and redo (30 steps), **To Polygo** (carries every object into your mesh, without the colours) and **Exit** (the scene is kept).
+- Not included: Paint 3D's 2D shapes, stickers, text, effects, Magic select, Remix 3D and the other brushes.
+
 ## Fixes (2026-11-29)
 - The low-poly mesh no longer vanishes (leaving only its wires) when the camera looks down at the floor: the see-through mesh didn't block the floor drawn after it, so the floor is now drawn first.
 - The lasso rope and the draw stroke now actually show: hiding them used a switch SVG elements don't have.
