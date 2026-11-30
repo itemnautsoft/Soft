@@ -19,7 +19,8 @@ the old address `apps/retopo-studio/` redirects here.
   - Shapes sit at the depth of whatever is under the stroke, so drawing on the sculpt adds parts to it. With mirror on, each shape gets a mirrored twin.
   - Once a pen has touched the screen, fingers only turn the view, and a resting palm is ignored.
   - The stroke shows as you draw, with a see-through preview of the shape you'd get if you let go now.
-  - Vertex dots are hidden while drawing.
+  - Draw mode starts with the wireframe and points off, so you see only the mesh you're making.
+- **Wireframe and Points buttons** (under the see-through slider) show or hide the wires and the points. Draw mode keeps its own setting; both are remembered on the device.
 - **Rig (🦴):** every shape has a skeleton. Drawn outlines get Teddy's centre line (a branch into each arm or leg), tubes get a chain along the stroke, and any other mesh part gets a straight chain along its length.
   - Drag a dot and the bones between it and the big ringed root dot bend, keeping their lengths, while the mesh follows. Drag the root to move the whole shape.
   - With mirror on, a shape's mirrored twin bends the same way. Rigs are part of undo, saved projects and autosave.
@@ -31,8 +32,7 @@ the old address `apps/retopo-studio/` redirects here.
   field, then extraction), written in JavaScript in `qremeshSrc` inside the page. It runs in a background worker that
   starts only when you press Make quads, with a progress bar and Cancel. Tested: 83 to 97% quads and closed meshes on
   test shapes; a 330,000-triangle sculpt becomes 1,500 quads in about 3 s on a laptop.
-- **Overlap warnings:** faces that overlap or cross, fold back over a neighbour, or twist into a bow-tie turn red.
-  The ⚠ counter at the top left jumps to each one. Faces are also kept wound the same way, so exports have clean normals.
+- **Overlap warnings:** removed on 2026-11-29 at itemnaut's request. Faces are still kept wound the same way, so exported normals are clean.
 - **Ring tool:** hold a quad and two arrows appear along its directions. Tap one and Polygo cuts a slice through the
   sculpt along each side of the quad, then lays evenly spaced quads along those two slice loops. A slice through a
   closed sculpt is always a closed loop, so the ring always reconnects exactly onto the first quad. On an open sculpt

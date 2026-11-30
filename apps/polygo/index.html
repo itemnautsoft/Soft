@@ -27,6 +27,7 @@ canvas{display:block;position:fixed;inset:0}
 .b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .b.off{opacity:.4}
 .b.on{background:var(--accent);color:#fff}
+.b .ic{width:22px;height:22px;display:block;margin:auto}.b.off .ic{opacity:.45}
 #lassoSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
 #lassoSvg .rope{fill:none;stroke:#c9a06a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #lassoSvg #lsPath{fill:rgba(255,194,14,.3)}
@@ -68,7 +69,6 @@ canvas{display:block;position:fixed;inset:0}
 #autoF .row{display:flex;gap:8px;justify-content:flex-end}
 #autoF .row button{font-size:15px;min-height:44px;padding:8px 16px;border-radius:22px;border:none;background:var(--bg);color:var(--fg);cursor:pointer}
 #autoF #aGo{background:var(--accent);color:#fff;font-weight:600}#autoF #aGo:disabled{opacity:.5}
-#warn{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(30px + env(safe-area-inset-top,0px));border:none;border-radius:16px;min-height:32px;padding:6px 12px;background:var(--danger);color:#fff;font-size:13px;font-weight:600;box-shadow:0 2px 6px var(--shadow);cursor:pointer;max-width:calc(100% - 90px);text-align:left}
 #ringUI .b{position:fixed;z-index:15;background:var(--accent);color:#fff;font-size:22px}#ringUI .b span{display:inline-block}
 #leftBar{transition:transform .32s cubic-bezier(.2,.9,.3,1.25) .2s,opacity .2s .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(188px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:7}
 #pad{transition:transform .32s cubic-bezier(.2,.9,.3,1.25) .2s,opacity .2s .2s;position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;z-index:7;width:132px}
@@ -138,6 +138,8 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <button class="b" id="bMenu" title="Menu: projects, export, theme, help" aria-label="Menu">☰</button>
 <button class="b" id="bHi" title="Show/hide sculpt">👁</button>
 <input type="range" id="op" min="0.1" max="1" step="0.05" value="0.85" title="Low-poly opacity">
+<button class="b" id="bWire" title="Wireframe on/off" aria-label="Wireframe" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M4 4h16v16H4zM4 12h16M12 4v16M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+<button class="b" id="bPts" title="Points on/off" aria-label="Points" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><g fill="currentColor"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><circle cx="12" cy="12" r="2.6"/></g></svg></button>
 <button class="b" id="bSnap" title="Snap to sculpt on/off">🧲</button>
 <button class="b off" id="bMir" title="Mirror edits across the centre">🪞</button>
 <button class="b" id="bTex" title="Use sculpt texture on low-poly">🎨</button>
@@ -167,7 +169,6 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <div id="aProg" hidden><div class="bar"><i id="aBar"></i></div><span id="aStage">Starting</span></div>
 <div class="row"><button type="button" id="aNo">Cancel</button><button type="submit" id="aGo">Make quads</button></div>
 </form></div>
-<button id="warn" hidden title="Show the next problem face"></button>
 <svg id="lassoSvg" hidden aria-hidden="true"><path id="lsTether" class="rope" d=""/><path id="lsPath" class="rope" d=""/><path id="lsPath2" class="ropeTwist" d=""/></svg>
 <div id="lassoBar" hidden><div id="lsMode"><button type="button" data-k="pts" class="on">Points</button><button type="button" data-k="faces">Faces</button></div>
 <span id="lsCount"></span><button type="button" id="lsScale" disabled title="Drag left or right to scale">⤢ Scale</button><button type="button" id="lsDel" disabled>Delete</button><button type="button" id="lsClear" disabled>Deselect</button><button type="button" id="lsDone">Done</button></div>
@@ -1214,37 +1215,15 @@ function runTri(n) {
     const p = s.attributes.position, ix = s.index; save(); V = []; for (let i = 0; i < p.count; i++) V.push([p.getX(i), p.getY(i), p.getZ(i)]);
     F = []; for (let i = 0; i < ix.count; i += 3) F.push([ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]); pend = []; rebuild(); hint('Triangles made: ' + F.length); }, 50);
 }
-// ---------- mesh health: tint problem faces red, count them, jump to each ----------
-const badMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false,
-  polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-const badMesh = new THREE.Mesh(new THREE.BufferGeometry(), badMat); badMesh.renderOrder = 3; scene.add(badMesh);
-let bad = [], badAt = -1;
+// ---------- keep faces wound the same way (outward), so exported normals are clean ----------
+// (The overlap / fold warnings were removed on 2026-11-29 at itemnaut's request.)
 function checkSoon() { if (checkSoon.t) return; checkSoon.t = setTimeout(() => { checkSoon.t = 0; runCheck(); }, 160); }
 function runCheck() {
-  if (woodMode || !F.length) { bad = []; return showBad(); }
+  if (!F.length) return;
   const c = high ? new THREE.Box3().setFromObject(high).getCenter(new THREE.Vector3()).toArray()
     : V.reduce((a, p) => [a[0] + p[0] / V.length, a[1] + p[1] / V.length, a[2] + p[2] / V.length], [0, 0, 0]);
   if (fixWinding(F, V, c)) meshGeo();
-  bad = findProblems(V, F); showBad();
 }
-function showBad() {
-  const tp = []; for (const b of bad) { const f = F[b.f]; if (!f) continue; for (let i = 1; i < f.length - 1; i++) tp.push(...V[f[0]], ...V[f[i]], ...V[f[i + 1]]); }
-  badMesh.geometry.dispose(); badMesh.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
-  badMesh.visible = !woodMode && bad.length > 0;
-  const n = { overlap: 0, fold: 0, twist: 0 }; bad.forEach(b => n[b.kind]++);
-  const parts = []; if (n.overlap) parts.push(n.overlap + ' overlapping'); if (n.fold) parts.push(n.fold + ' folded'); if (n.twist) parts.push(n.twist + ' twisted');
-  $('warn').hidden = !bad.length || woodMode; $('warn').textContent = '⚠ ' + parts.join(' · ');
-  if (badAt >= bad.length) badAt = -1;
-}
-$('warn').onclick = () => {      // swing the camera round to the next problem face
-  if (!bad.length) return; badAt = (badAt + 1) % bad.length; const f = F[bad[badAt].f]; if (!f) return;
-  const C = new THREE.Vector3(); f.forEach(v => C.add(new THREE.Vector3(...V[v]))); C.divideScalar(f.length);
-  const N = new THREE.Vector3(...fnorm(f)); if (N.dot(cam.position.clone().sub(C)) < 0) N.negate();
-  const dist = Math.max(size * .6, Math.min(size * 2, cam.position.distanceTo(controls.target)));
-  controls.target.copy(C); cam.position.copy(C).addScaledVector(N, dist); controls.update();
-  const what = { overlap: 'overlaps another face', fold: 'is folded back over its neighbour', twist: 'is twisted' }[bad[badAt].kind];
-  hint('Problem ' + (badAt + 1) + ' of ' + bad.length + ': this face ' + what, 4000);
-};
 // ---------- ring tool: hold a quad, tap an arrow ----------
 let ringAt = null;
 function holdQuad(x, y) {
@@ -2462,7 +2441,7 @@ function placeFloor() {
 function placeFloorSoon() { if (placeFloor.t) return; placeFloor.t = setTimeout(() => { placeFloor.t = 0; placeFloor(); }, 200); }
 rebuildHooks.push(placeFloorSoon);
 grid.position.y += 0.004;   // keep the free-modelling grid just above the floor
-for (const o of [lines, pts, pendL, mirPlane, grid, badMesh, selPts, selFaces]) noReflect(o);
+for (const o of [lines, pts, pendL, mirPlane, grid, selPts, selFaces]) noReflect(o);
 lowMesh.castShadow = true;
 placeFloor();
 
@@ -2903,12 +2882,12 @@ function strokeCloses(pts) {
 function drawOn() {
   if (LS.on) lassoOff(); if (RG.on) rigOff();
   DR.on = true; $('bDraw').classList.add('on'); $('drawBar').hidden = false; $('drawSvg').toggleAttribute('hidden', false); document.body.classList.add('drawOn');
-  hideRing(); pend = []; pts.visible = false; rebuild();
+  hideRing(); pend = []; applyView(); rebuild();
   hint('Draw an outline to puff up a shape, or a line for a tube. Two fingers turn the view', 5000);
 }
 function drawOff() {
   DR.on = false; DR.stroke = null; drPathSet(); $('bDraw').classList.remove('on'); $('drawBar').hidden = true; $('drawSvg').toggleAttribute('hidden', true);
-  document.body.classList.remove('drawOn'); controls.enabled = true; pts.visible = !RG.on; clearTimeout(DR.pvT); DR.pvT = 0; if (!DR.busy) dropPreview();
+  document.body.classList.remove('drawOn'); controls.enabled = true; applyView(); clearTimeout(DR.pvT); DR.pvT = 0; if (!DR.busy) dropPreview();
 }
 $('bDraw').onclick = () => DR.on ? drawOff() : drawOn();
 $('drDone').onclick = drawOff;
@@ -3077,12 +3056,12 @@ function rigOn() {
   if (!F.length) return hint('Make a shape first: draw one with ✏️, or place some faces', 3500);
   RG.on = true; const made = ensureRigs();
   $('bRig').classList.add('on'); $('rigBar').hidden = false; rigSvg.toggleAttribute('hidden', false); document.body.classList.add('rigOn');
-  pts.visible = false; hideRing(); pend = []; rebuild(); RG.key = ''; rigLoop();
+  applyView(); hideRing(); pend = []; rebuild(); RG.key = ''; rigLoop();
   hint('Drag a dot to bend the shape. The big ringed dot moves the whole shape' + (made ? '. Parts that weren\'t drawn got a simple rig' : ''), 5000);
 }
 function rigOff() {
   RG.on = false; RG.drag = null; cancelAnimationFrame(RG.raf); rigSvg.innerHTML = ''; rigSvg.toggleAttribute('hidden', true);
-  $('bRig').classList.remove('on'); $('rigBar').hidden = true; document.body.classList.remove('rigOn'); pts.visible = !DR.on; controls.enabled = true;
+  $('bRig').classList.remove('on'); $('rigBar').hidden = true; document.body.classList.remove('rigOn'); applyView(); controls.enabled = true;
 }
 $('bRig').onclick = () => RG.on ? rigOff() : rigOn();
 $('rgDone').onclick = rigOff;
@@ -3140,6 +3119,22 @@ function rgMove(e) {
 }
 function rgUp(e) { const D = RG.drag; if (!D || e.pointerId !== D.id) { setTimeout(() => controls.enabled = true, 0); return; }
   RG.drag = null; if (!D.n) hist.pop(); setTimeout(() => controls.enabled = true, 0); RG.key = ''; rebuild(); }
+
+// ---------- view: wireframe and points on or off. Draw mode keeps its own setting (both off to start), so drawing
+// shows only the mesh being made; editing keeps the other. Both are remembered on the device. ----------
+const VIEW = { edit: { wires: true, pts: true }, draw: { wires: false, pts: false } };
+try { const sv = JSON.parse(localStorage.getItem('polygo.view') || 'null'); if (sv && sv.edit && sv.draw) Object.assign(VIEW, sv); } catch (e) {}
+const viewNow = () => DR.on ? VIEW.draw : VIEW.edit;
+function applyView() {
+  const v = viewNow(); lines.visible = v.wires; pts.visible = v.pts && !RG.on;
+  $('bWire').classList.toggle('off', !v.wires); $('bWire').setAttribute('aria-pressed', String(v.wires));
+  $('bPts').classList.toggle('off', !v.pts); $('bPts').setAttribute('aria-pressed', String(v.pts));
+}
+function toggleView(k, name) { const v = viewNow(); v[k] = !v[k]; applyView();
+  try { localStorage.setItem('polygo.view', JSON.stringify(VIEW)); } catch (e) {}
+  hint(name + (v[k] ? ' on' : ' off') + (DR.on ? ' while drawing' : ''), 1400); }
+$('bWire').onclick = () => toggleView('wires', 'Wireframe');
+$('bPts').onclick = () => toggleView('pts', 'Points');
 // ---------- undo / redo: buttons at the top, two-finger tap undoes, three-finger tap redoes ----------
 function redo() { meshVer++; if (!redoS.length) return; hist.push(JSON.stringify([V, F, RIGS])); const h = JSON.parse(redoS.pop()); V = h[0]; F = h[1]; if (h[2]) RIGS = h[2]; pend = []; rebuild(); }
 function undoRedoState() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
@@ -3212,6 +3207,8 @@ const HELP_ITEMS = [
   ['→', 'Redo', 'Step forward again. Or tap with three fingers'],
   ['👁', 'Sculpt', 'Show or hide the imported sculpt'],
   ['▮', 'See-through', 'The slider under 👁 sets how solid the low-poly mesh looks'],
+  ['▦', 'Wireframe', 'Show or hide the mesh wires. Draw mode has its own setting, off to start'],
+  ['⁘', 'Points', 'Show or hide the points. Draw mode has its own setting, off to start'],
   ['🧲', 'Snap', 'On: points stick to the sculpt. Off: free modelling on a plane facing you'],
   ['🪞', 'Mirror', 'Copies every edit across the centre line'],
   ['🎨', 'Texture', 'Puts the sculpt\'s own texture on the low-poly mesh'],
@@ -3226,7 +3223,6 @@ const HELP_ITEMS = [
   ['🏀', 'Tuto', 'Let Tuto play on your model, or send him away'],
   ['➰', 'Lasso', 'Draw a loop and Tuto ropes in the points or faces inside. Deselect lets go of the catch'],
   ['✕', 'Cancel', 'Drops an unfinished face'],
-  ['⚠', 'Problems', 'Faces that overlap or fold. Tap to jump to each one'],
   ['👆', 'Tap', 'On the sculpt: drop a point. 4 points make a quad, or tap the first again for a triangle'],
   ['↔', 'Drag', 'A point or an edge to move it. One finger on empty space turns the view, two fingers zoom and pan'],
   ['⇉', 'Double-tap an edge', 'Extrude it'],
@@ -3328,7 +3324,7 @@ async function restoreAutosave() {
   } catch (e) { AS.ready = true; return false; }
 }
 function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);
+addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);applyView();
 restoreAutosave().then(r=>{if(!r)hint('Tap ☰ for the menu and a list of every button',4500)});
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=clock.getDelta();controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
