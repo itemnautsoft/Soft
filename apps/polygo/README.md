@@ -20,6 +20,7 @@ the old address `apps/retopo-studio/` redirects here.
   - Once a pen has touched the screen, fingers only turn the view, and a resting palm is ignored.
   - The stroke shows as you draw, with a see-through preview of the shape you'd get if you let go now.
   - Draw mode starts with the wireframe and points off, so you see only the mesh you're making.
+- **Shading button** (◍, under Points) switches the mesh between flat shading (every face its own tone) and smooth shading (tones blend across the surface). It's remembered on the device.
 - **Wireframe and Points buttons** (under the see-through slider) show or hide the wires and the points. Draw mode keeps its own setting; both are remembered on the device.
 - **Rig (🦴):** every shape has a skeleton. Drawn outlines get Teddy's centre line (a branch into each arm or leg), tubes get a chain along the stroke, and any other mesh part gets a straight chain along its length.
   - Drag a dot and the bones between it and the big ringed root dot bend, keeping their lengths, while the mesh follows. Drag the root to move the whole shape.

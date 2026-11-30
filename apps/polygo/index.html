@@ -192,6 +192,7 @@ body.teddyOn>*:not(#teddy):not(canvas):not(#ask):not(#p3){visibility:hidden!impo
 <input type="range" id="op" min="0.1" max="1" step="0.05" value="0.85" title="Low-poly opacity">
 <button class="b" id="bWire" title="Wireframe on/off" aria-label="Wireframe" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><path d="M4 4h16v16H4zM4 12h16M12 4v16M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
 <button class="b" id="bPts" title="Points on/off" aria-label="Points" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><g fill="currentColor"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/><circle cx="12" cy="12" r="2.6"/></g></svg></button>
+<button class="b" id="bShade" title="Smooth shading on/off" aria-label="Smooth shading" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" class="ic"><defs><radialGradient id="shg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="currentColor" stop-opacity=".15"/><stop offset="1" stop-color="currentColor" stop-opacity=".85"/></radialGradient></defs><circle cx="12" cy="12" r="8.5" fill="url(#shg)" stroke="currentColor" stroke-width="1.5"/></svg></button>
 <button class="b" id="bSnap" title="Snap to sculpt on/off">🧲</button>
 <button class="b off" id="bMir" title="Mirror edits across the centre">🪞</button>
 <button class="b" id="bTex" title="Use sculpt texture on low-poly">🎨</button>
@@ -766,6 +767,7 @@ const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,3,4);scene.a
 const el=renderer.domElement;
 
 // ---------- state ----------
+const SHADE={smooth:false};try{SHADE.smooth=localStorage.getItem('polygo.shade')==='smooth'}catch(e){}
 let V=[],F=[],RIGS=[],pend=[],hist=[],redoS=[],VU=[],texOn=false,texMat=null,hcOn=false;let SRC={kind:'demo'},SRC_NEXT=null,AFTER_LOAD=null;const hcSaved=new Map();
 let high=null, size=2, snapOn=true;
 const free=()=>!high||!snapOn;
@@ -1008,12 +1010,18 @@ function sampleAll(){const cnt=new Map();
   let best=null,bc=0;cnt.forEach((c,m)=>{if(c>bc){bc=c;best=m}});
   if(best&&(!texMat||texMat.userData.src!==best)){texMat=best.clone();texMat.userData.src=best;
     Object.assign(texMat,{transparent:true,opacity:lowMat.opacity,side:THREE.DoubleSide,polygonOffset:true,
-      polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false});texMat.needsUpdate=true}}
+      polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false,flatShading:!SHADE.smooth});texMat.needsUpdate=true}}
 let triFace=[];
 function meshGeo(){const useU=texOn&&texMat&&VU.length===V.length,tp=[],tu=[];triFace=[];
   F.forEach((f,fi)=>{for(let i=1;i<f.length-1;i++){triFace.push(fi);for(const j of [f[0],f[i],f[i+1]]){tp.push(...V[j]);if(useU)tu.push(...VU[j])}}});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(tp,3));
-  if(useU)g.setAttribute('uv',new THREE.Float32BufferAttribute(tu,2));g.computeVertexNormals();
+  if(useU)g.setAttribute('uv',new THREE.Float32BufferAttribute(tu,2));
+  if(SHADE.smooth){const acc=new Float32Array(V.length*3);   // smooth: average the faces around each point (area-weighted)
+    for(const f of F){let nx=0,ny=0,nz=0;for(let i=0;i<f.length;i++){const a=V[f[i]],b=V[f[(i+1)%f.length]];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1])}
+      for(const j of f){acc[j*3]+=nx;acc[j*3+1]+=ny;acc[j*3+2]+=nz}}
+    const nn=[];F.forEach(f=>{for(let i=1;i<f.length-1;i++)for(const j of [f[0],f[i],f[i+1]]){const x=acc[j*3],y=acc[j*3+1],z=acc[j*3+2],l=Math.hypot(x,y,z)||1;nn.push(x/l,y/l,z/l)}});
+    g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3))}
+  else g.computeVertexNormals();
   lowMesh.geometry.dispose();lowMesh.geometry=g;lowMesh.material=useU&&!hcOn?texMat:lowMat}
 const rebuildHooks=[];
 function rebuild(){meshGeo();
@@ -3199,6 +3207,15 @@ function toggleView(k, name) { const v = viewNow(); v[k] = !v[k]; applyView();
   hint(name + (v[k] ? ' on' : ' off') + (DR.on ? ' while drawing' : ''), 1400); }
 $('bWire').onclick = () => toggleView('wires', 'Wireframe');
 $('bPts').onclick = () => toggleView('pts', 'Points');
+
+// ---------- shading: flat (every face its own tone) or smooth (tones blend across points), remembered on the device ----------
+function applyShade() {
+  for (const m of [lowMat, texMat]) if (m) { m.flatShading = !SHADE.smooth; m.needsUpdate = true; }
+  $('bShade').classList.toggle('off', !SHADE.smooth); $('bShade').setAttribute('aria-pressed', String(SHADE.smooth));
+  $('bShade').title = SHADE.smooth ? 'Smooth shading (tap for flat)' : 'Flat shading (tap for smooth)';
+}
+$('bShade').onclick = () => { SHADE.smooth = !SHADE.smooth; try { localStorage.setItem('polygo.shade', SHADE.smooth ? 'smooth' : 'flat'); } catch (e) {}
+  applyShade(); meshGeo(); hint(SHADE.smooth ? 'Smooth shading' : 'Flat shading', 1300); };
 // ---------- undo / redo: buttons at the top, two-finger tap undoes, three-finger tap redoes ----------
 function redo() { meshVer++; if (!redoS.length) return; hist.push(JSON.stringify([V, F, RIGS])); const h = JSON.parse(redoS.pop()); V = h[0]; F = h[1]; if (h[2]) RIGS = h[2]; pend = []; rebuild(); }
 function undoRedoState() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
@@ -3273,6 +3290,7 @@ const HELP_ITEMS = [
   ['▮', 'See-through', 'The slider under 👁 sets how solid the low-poly mesh looks'],
   ['▦', 'Wireframe', 'Show or hide the mesh wires. Draw mode has its own setting, off to start'],
   ['⁘', 'Points', 'Show or hide the points. Draw mode has its own setting, off to start'],
+  ['◍', 'Shading', 'Flat shows every face as its own tone; smooth blends the tones across the surface'],
   ['🧲', 'Snap', 'On: points stick to the sculpt. Off: free modelling on a plane facing you'],
   ['🪞', 'Mirror', 'Copies every edit across the centre line'],
   ['🎨', 'Texture', 'Puts the sculpt\'s own texture on the low-poly mesh'],
@@ -4192,7 +4210,7 @@ addEventListener('keydown', e => { if (!P3.on) return; const k = e.key.toLowerCa
   else if ((e.key === 'Delete' || e.key === 'Backspace') && P3.sel && !/input/i.test(document.activeElement.tagName)) { const d = $('p3Del'); if (d) d.click(); } }, true);
 
 function resize(){hudResize();mirror.getRenderTarget().setSize(...mirrorRes());renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);applyView();
+addEventListener('resize',resize);resize();demo();TUTO.setOn(true);applyTheme(theme);applyView();applyShade();
 restoreAutosave().then(r=>{if(!r)hint('Tap ☰ for the menu and a list of every button',4500)});
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{const dt=clock.getDelta();if(TD.on){if(TD.ready)tdFrame();return}if(P3.on){if(P3.ready)p3Frame();return}controls.update();TUTO.update(dt);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);
