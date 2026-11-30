@@ -18,6 +18,11 @@ the old address `apps/retopo-studio/` redirects here.
   - Soft shapes come out as clean quads (the same quad maker as auto retopology), so they stay editable with every other tool.
   - Shapes sit at the depth of whatever is under the stroke, so drawing on the sculpt adds parts to it. With mirror on, each shape gets a mirrored twin.
   - Once a pen has touched the screen, fingers only turn the view, and a resting palm is ignored.
+  - The stroke shows as you draw, with a see-through preview of the shape you'd get if you let go now.
+  - Vertex dots are hidden while drawing.
+- **Rig (🦴):** every shape has a skeleton. Drawn outlines get Teddy's centre line (a branch into each arm or leg), tubes get a chain along the stroke, and any other mesh part gets a straight chain along its length.
+  - Drag a dot and the bones between it and the big ringed root dot bend, keeping their lengths, while the mesh follows. Drag the root to move the whole shape.
+  - With mirror on, a shape's mirrored twin bends the same way. Rigs are part of undo, saved projects and autosave.
 
 ## Retopology helpers
 - **Auto retopology (✨):** choose *Quads that follow the shape* or *Quick triangles*, a face count (slider from 100 to
@@ -70,6 +75,11 @@ hangs on no longer; drag him to carry him somewhere else. 🏀 turns him on or o
 - Drag one finger on empty space to orbit. Use two fingers to zoom and pan.
 - Undo (←) and redo (→) are plain white arrows with a thin black outline at the top. Tap the screen with two fingers to undo, three fingers to redo.
 - ✕ cancels an unfinished face.
+
+## Fixes (2026-11-29)
+- The low-poly mesh no longer vanishes (leaving only its wires) when the camera looks down at the floor: the see-through mesh didn't block the floor drawn after it, so the floor is now drawn first.
+- The lasso rope and the draw stroke now actually show: hiding them used a switch SVG elements don't have.
+- Lasso has a *Deselect* button.
 
 ## Files
 - **Projects:** *Save* makes a `.polygo` file (gzip) holding the mesh, the settings, the camera and the original sculpt file, so work can carry on later or on another device. *Open* takes it back (zipped saves from the claude.ai version open too). Work is also kept on the device as you go, so reopening the app picks up where you left off; *New* starts fresh.

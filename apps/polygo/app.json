@@ -9,6 +9,6 @@
     "modelling",
     "tool"
   ],
-  "controls": "Tap to place points, drag to move, ✏️ to draw shapes; ☰ for the menu; two-finger tap undoes, three-finger tap redoes",
+  "controls": "Draw shapes with ✏️, bend them with 🦴, tap to place points, drag to move; ☰ for the menu; two-finger tap undoes, three-finger tap redoes",
   "artifact": "https://claude.ai/artifact/9r6kfueP1DJ5TWi8ZPS6yf"
 }

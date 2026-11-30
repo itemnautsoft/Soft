@@ -100,6 +100,12 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 #drawSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
 #drPath{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #drawSvg.closing #drPath{fill:var(--accent2);fill-opacity:.35;stroke-dasharray:none}
+#rigSvg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+#rigSvg .bo{stroke:#000;stroke-width:5;stroke-linecap:round}#rigSvg .bi{stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+#rigSvg circle{stroke:#000;stroke-width:1.5}#rigSvg .jt{fill:var(--accent2)}#rigSvg .rt{fill:#fff;stroke-width:3;stroke:var(--accent)}#rigSvg .hot{fill:var(--accent);r:11px}
+#rigBar{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 92px);z-index:7}
+#rigBar span{background:var(--panel);color:var(--fg);border-radius:20px;padding:8px 14px;font-size:13px;box-shadow:0 2px 6px var(--shadow)}
+#rigBar button{min-height:40px;padding:6px 14px;border:none;border-radius:20px;background:var(--panel);color:var(--fg);box-shadow:0 2px 6px var(--shadow);font-size:14px;cursor:pointer}
 #menu{position:fixed;inset:0;background:var(--scrim);z-index:30;display:flex;justify-content:flex-end}
 #menuS{background:var(--panel);color:var(--fg);width:min(380px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 16px;box-shadow:-8px 0 30px var(--shadow);display:flex;flex-direction:column;gap:20px;font-family:system-ui,-apple-system,sans-serif}
 #menuS section{display:flex;flex-direction:column}
@@ -136,6 +142,7 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <button class="b off" id="bMir" title="Mirror edits across the centre">🪞</button>
 <button class="b" id="bTex" title="Use sculpt texture on low-poly">🎨</button>
 <button class="b" id="bDraw" title="Draw: outlines puff up into shapes, lines become tubes" aria-label="Draw mode">✏️</button>
+<button class="b" id="bRig" title="Rig: drag the joints to bend shapes" aria-label="Rig mode">🦴</button>
 <button class="b" id="bExp" title="Export the low-poly mesh">⬇</button>
 </div>
 <div id="topBar"><button type="button" class="ur off" id="bUndo" title="Undo (or tap with two fingers)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 11 3.8V9h10.5v6H11v5.2z"/></svg></button><button type="button" class="ur off" id="bRedo" title="Redo (or tap with three fingers)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12 13 3.8V9H2.5v6H13v5.2z"/></svg></button></div>
@@ -163,9 +170,11 @@ body.lassoOn #peekBtn,body.ctlOpen #peekBtn{display:none}
 <button id="warn" hidden title="Show the next problem face"></button>
 <svg id="lassoSvg" hidden aria-hidden="true"><path id="lsTether" class="rope" d=""/><path id="lsPath" class="rope" d=""/><path id="lsPath2" class="ropeTwist" d=""/></svg>
 <div id="lassoBar" hidden><div id="lsMode"><button type="button" data-k="pts" class="on">Points</button><button type="button" data-k="faces">Faces</button></div>
-<span id="lsCount"></span><button type="button" id="lsScale" disabled title="Drag left or right to scale">⤢ Scale</button><button type="button" id="lsDel" disabled>Delete</button><button type="button" id="lsDone">Done</button></div>
+<span id="lsCount"></span><button type="button" id="lsScale" disabled title="Drag left or right to scale">⤢ Scale</button><button type="button" id="lsDel" disabled>Delete</button><button type="button" id="lsClear" disabled>Deselect</button><button type="button" id="lsDone">Done</button></div>
 <div id="ringUI" hidden><button class="b" id="rA" title="Wrap a ring this way"><span>⟷</span></button><button class="b" id="rB" title="Wrap a ring this way"><span>⟷</span></button></div>
 <svg id="drawSvg" hidden aria-hidden="true"><path id="drPath" d=""/></svg>
+<svg id="rigSvg" hidden aria-hidden="true"></svg>
+<div id="rigBar" hidden><span>Drag a dot to bend · the big ringed dot moves the whole shape</span><button type="button" id="rgDone">Done</button></div>
 <div id="drawBar" hidden><div id="drStyle" class="seg" role="group" aria-label="Shape style"><button type="button" data-s="soft" class="on">Soft</button><button type="button" data-s="sharp">Sharp</button></div>
 <label id="drPuffL">Puff <input id="drPuff" type="range" min="0.4" max="2" step="0.05" value="1.15" aria-label="Puff and thickness"></label>
 <div id="drDetail" class="seg" role="group" aria-label="Detail"><button type="button" data-d="low">Low</button><button type="button" data-d="mid" class="on">Mid</button><button type="button" data-d="high">High</button></div>
@@ -692,7 +701,7 @@ const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(2,3,4);scene.a
 const el=renderer.domElement;
 
 // ---------- state ----------
-let V=[],F=[],pend=[],hist=[],redoS=[],VU=[],texOn=false,texMat=null,hcOn=false;let SRC={kind:'demo'},SRC_NEXT=null,AFTER_LOAD=null;const hcSaved=new Map();
+let V=[],F=[],RIGS=[],pend=[],hist=[],redoS=[],VU=[],texOn=false,texMat=null,hcOn=false;let SRC={kind:'demo'},SRC_NEXT=null,AFTER_LOAD=null;const hcSaved=new Map();
 let high=null, size=2, snapOn=true;
 const free=()=>!high||!snapOn;
 const grid=new THREE.GridHelper(4,20,0x999999,0xdddddd);grid.position.y=-1.3;grid.visible=false;scene.add(grid);
@@ -704,8 +713,8 @@ function ask(text,{value,ok='OK'}={}){return new Promise(res=>{const A=$('ask'),
   $('askNo').onclick=()=>done(value===undefined?false:null);
   setTimeout(()=>(value===undefined?$('askYes'):I).focus(),0)})}
 let meshVer=0;
-const save=()=>{meshVer++;redoS=[];hist.push(JSON.stringify([V,F]));if(hist.length>80)hist.shift()};
-const undo=()=>{meshVer++;if(!hist.length)return;redoS.push(JSON.stringify([V,F]));if(redoS.length>80)redoS.shift();[V,F]=JSON.parse(hist.pop());pend=[];rebuild()};
+const save=()=>{meshVer++;redoS=[];hist.push(JSON.stringify([V,F,RIGS]));if(hist.length>80)hist.shift()};
+const undo=()=>{meshVer++;if(!hist.length)return;redoS.push(JSON.stringify([V,F,RIGS]));if(redoS.length>80)redoS.shift();const h=JSON.parse(hist.pop());V=h[0];F=h[1];if(h[2])RIGS=h[2];pend=[];rebuild()};
 
 // ---------- high-res sculpt ----------
 const hiMat=new THREE.MeshStandardMaterial({color:0xb7bac2,roughness:.8,flatShading:false});
@@ -721,7 +730,7 @@ function setHigh(root){
   const w=new THREE.Group();w.add(root);w.scale.setScalar(k);w.position.copy(c).multiplyScalar(-k);
   w.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(w);w.updateMatrixWorld(true);high=w;highGeo=null;size=2;
-  V=[];F=[];VU=[];pend=[];hist=[];redoS=[];rebuild();
+  V=[];F=[];RIGS=[];VU=[];pend=[];hist=[];redoS=[];rebuild();
   if(AFTER_LOAD){const f=AFTER_LOAD;AFTER_LOAD=null;f()}
 }
 function getHighGeo(){if(highGeo)return highGeo;const gs=[];high.updateMatrixWorld(true);
@@ -1311,6 +1320,7 @@ el.addEventListener('pointerdown',e=>{touches++;if(!$('ringUI').hidden)hideRing(
   if(LS.on&&touches>1){if(LS.phase==='draw'){LS.phase='idle';LS.poly=null;drawPath();lsTether.setAttribute('d','')}if(LS.drag)endDrag();controls.enabled=true;return}
   if(LS.on){lsDown(e);return}
   if(DR.on){drDown(e);return}
+  if(RG.on){rgDown(e);return}
   if(touches>1){if(G){clearTimeout(G.lp);G=null}if(TG){if(TG.moved)TUTO.release();TG=null}controls.enabled=true;return}
   if(TUTO.hit(e.clientX,e.clientY)){TG={x:e.clientX,y:e.clientY,moved:false};controls.enabled=false;return}
   const x=e.clientX,y=e.clientY,vi=pickV(x,y),ed=vi<0?pickE(x,y):null;
@@ -1318,7 +1328,7 @@ el.addEventListener('pointerdown',e=>{touches++;if(!$('ringUI').hidden)hideRing(
   controls.enabled=!(vi>=0||ed);
   G.lp=setTimeout(()=>{if(!G||G.moved)return;
     if(G.vi>=0)delV(G.vi);else if(G.ed)loopCut(G.ed);else holdQuad(G.x,G.y);G=null;controls.enabled=true},550)});
-el.addEventListener('pointermove',e=>{if(LS.on){lsMove(e);return}if(DR.on){drMove(e);return}if(TG){if(!TG.moved&&Math.hypot(e.clientX-TG.x,e.clientY-TG.y)>7){TG.moved=true;TUTO.grabAt(TG.x,TG.y)}if(TG.moved)TUTO.dragTo(e.clientX,e.clientY);return}
+el.addEventListener('pointermove',e=>{if(LS.on){lsMove(e);return}if(DR.on){drMove(e);return}if(RG.on){rgMove(e);return}if(TG){if(!TG.moved&&Math.hypot(e.clientX-TG.x,e.clientY-TG.y)>7){TG.moved=true;TUTO.grabAt(TG.x,TG.y)}if(TG.moved)TUTO.dragTo(e.clientX,e.clientY);return}
 if(!G)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;
   if(!G.moved&&Math.hypot(dx,dy)>7){G.moved=true;clearTimeout(G.lp)}
   if(!G.moved||controls.enabled)return;
@@ -1331,7 +1341,7 @@ if(!G)return;const dx=e.clientX-G.x,dy=e.clientY-G.y;
     if(mirOn&&G.me){const ab=[G.ed.a,G.ed.b];ab.forEach((i,k)=>{const m=G.me[k];if(m===i)V[i][0]=0;else if(m>=0&&!ab.includes(m))V[m]=mp(V[i])});
       if(G.me[0]===G.ed.b)V[G.ed.b]=mp(V[G.ed.a])}}
   rebuild()});
-const up=e=>{touches=Math.max(0,touches-1);if(LS.on){lsUp(e);return}if(DR.on){drUp(e);return}if(TG){const g=TG;TG=null;if(g.moved)TUTO.release();else TUTO.poke(g.x);setTimeout(()=>controls.enabled=true,0);return}
+const up=e=>{touches=Math.max(0,touches-1);if(LS.on){lsUp(e);return}if(DR.on){drUp(e);return}if(RG.on){rgUp(e);return}if(TG){const g=TG;TG=null;if(g.moved)TUTO.release();else TUTO.poke(g.x);setTimeout(()=>controls.enabled=true,0);return}
   if(!G)return;clearTimeout(G.lp);const g=G;G=null;
   setTimeout(()=>controls.enabled=true,0);
   if(g.moved||performance.now()-g.t>400)return;
@@ -2199,24 +2209,25 @@ function lassoRefresh() {
   const tp = []; if (LS.kind === 'faces') for (const fi of shown) { const f = F[fi]; if (f) for (let i = 1; i < f.length - 1; i++) tp.push(...V[f[0]], ...V[f[i]], ...V[f[i + 1]]); }
   selFaces.geometry.dispose(); selFaces.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
   selPts.visible = ids.length > 0; selFaces.visible = tp.length > 0;
-  $('lsScale').disabled = $('lsDel').disabled = !LS.sel.size;
+  $('lsScale').disabled = $('lsDel').disabled = $('lsClear').disabled = !LS.sel.size;
   const n = shown.size; $('lsCount').textContent = n ? n + (LS.kind === 'pts' ? (n === 1 ? ' point' : ' points') : (n === 1 ? ' face' : ' faces')) : '';
 }
 rebuildHooks.push(lassoRefresh);
 function clearSel() { LS.sel.clear(); LS.pending = null; LS.preview = null; LS.phase = 'idle'; LS.poly = null; drawPath(); lsTether.setAttribute('d', ''); if (LS.hud) LS.hud.setMode('swing'); lassoRefresh(); }
 function lassoOn() {
-  if (DR.on) drawOff();
-  LS.on = true; $('bLasso').classList.add('on'); document.body.classList.add('lassoOn'); $('lassoBar').hidden = false; $('lassoSvg').hidden = false; hideRing(); $('bX').style.display = 'none';
+  if (DR.on) drawOff(); if (RG.on) rigOff();
+  LS.on = true; $('bLasso').classList.add('on'); document.body.classList.add('lassoOn'); $('lassoBar').hidden = false; $('lassoSvg').toggleAttribute('hidden', false); hideRing(); $('bX').style.display = 'none';
   if (!LS.hud) LS.hud = TUTO.makeLassoHud(hudScene);
   LS.hud.root.visible = true; LS.tutoWas = TUTO.on; if (TUTO.on) TUTO.setOn(false);
   clearSel(); hint('Draw a loop around the ' + (LS.kind === 'pts' ? 'points' : 'faces') + ' you want, or tap them one by one. Tap again to let one go', 5500);
 }
 function lassoOff() {
-  LS.on = false; LS.drag = null; $('bLasso').classList.remove('on'); document.body.classList.remove('lassoOn'); $('lassoBar').hidden = true; $('lassoSvg').hidden = true;
+  LS.on = false; LS.drag = null; $('bLasso').classList.remove('on'); document.body.classList.remove('lassoOn'); $('lassoBar').hidden = true; $('lassoSvg').toggleAttribute('hidden', true);
   clearSel(); if (LS.hud) LS.hud.root.visible = false; if (LS.tutoWas) TUTO.setOn(true); controls.enabled = true; rebuild();
 }
 $('bLasso').onclick = () => LS.on ? lassoOff() : lassoOn();
 $('lsDone').onclick = lassoOff;
+$('lsClear').onclick = () => { clearSel(); hint('Let go of everything', 1500); };
 document.querySelectorAll('#lsMode button').forEach(b => b.onclick = () => { LS.kind = b.dataset.k;
   document.querySelectorAll('#lsMode button').forEach(x => x.classList.toggle('on', x === b)); clearSel(); });
 // touches: a tap toggles one point (or face); a drag that starts on the catch moves it; any other drag draws a loop
@@ -2429,9 +2440,9 @@ const fade = document.createElement('canvas'); fade.width = fade.height = 256;
   r.addColorStop(0, 'rgb(230,230,230)'); r.addColorStop(0.35, 'rgb(234,234,234)'); r.addColorStop(0.85, 'rgb(255,255,255)'); r.addColorStop(1, 'rgb(255,255,255)');
   g.fillStyle = r; g.fillRect(0, 0, 256, 256); }
 const floorTint = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.MeshBasicMaterial({ transparent: true, alphaMap: new THREE.CanvasTexture(fade), depthWrite: false }));
-floorTint.rotation.x = -Math.PI / 2; floorTint.position.y = 0.0015; floorTint.renderOrder = 1; floorG.add(floorTint);
+floorTint.rotation.x = -Math.PI / 2; floorTint.position.y = 0.0015; floorTint.renderOrder = -2; floorG.add(floorTint);
 const catcher = new THREE.Mesh(new THREE.CircleGeometry(1, 72), new THREE.ShadowMaterial({ opacity: 0.22, depthWrite: false }));
-catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.003; catcher.receiveShadow = true; catcher.renderOrder = 2; floorG.add(catcher);
+catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.003; catcher.receiveShadow = true; catcher.renderOrder = -1; floorG.add(catcher);
 noReflect(floorTint); noReflect(catcher);
 function floorColor() { const c = getComputedStyle(document.documentElement).getPropertyValue('--scene').trim(); floorTint.material.color.set(c || '#eceef2'); }
 floorColor(); try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', floorColor); } catch (e) {}
@@ -2695,12 +2706,188 @@ function tube(path, opt = {}) {
 return { resample, smooth, strokeLength, bbox, area, selfCrosses, simplifyClosed, earClip, triangulate, soft, sharp, tube, orient };
 })();
 if (typeof module !== 'undefined') module.exports = DRAWG;
+// ---------- rigs: a skeleton inside each shape, so it can be bent by grabbing joints (plain maths, no three.js) ----------
+// skeleton2D(): Teddy's chordal axis of a closed outline (the centre line of its triangles), pruned of small twigs and
+//               turned into joints spaced along it. pathChain(): joints along a tube's stroke. pcaChain(): a straight
+//               chain along the long axis of any mesh. A rig is { j: [[x,y,z]], r: [radius], p: [parent] } with the
+//               root (p = -1) at the middle of the shape: grabbing it moves the whole shape, grabbing any other joint
+//               bends the chain between it and the root (FABRIK, bone lengths kept) and carries everything beyond along.
+const RIGG = (() => {
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]), norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// quaternions [x, y, z, w]
+function qFrom(a, b) {      // shortest rotation taking unit vector a to unit vector b
+  const d = dot(a, b);
+  if (d < -0.999999) { let ax = crs([1, 0, 0], a); if (len(ax) < 1e-6) ax = crs([0, 1, 0], a); ax = norm(ax); return [ax[0], ax[1], ax[2], 0]; }
+  const c = crs(a, b), q = [c[0], c[1], c[2], 1 + d], l = Math.hypot(...q); return q.map(v => v / l);
+}
+function qRot(q, v) { const u = [q[0], q[1], q[2]], s = q[3], t = mul(crs(u, v), 2); return add(add(v, mul(t, s)), crs(u, t)); }
+const segDist = (x, a, b) => { const ab = sub(b, a), L = dot(ab, ab) || 1e-12, k = Math.max(0, Math.min(1, dot(sub(x, a), ab) / L)); return len(sub(x, add(a, mul(ab, k)))); };
+
+// root at the joint whose farthest joint (along the bones) is nearest: the middle of the shape
+function rootAndParents(J, E) {
+  const n = J.length, adj = Array.from({ length: n }, () => []);
+  for (const [a, b] of E) { const w = Math.hypot(...J[a].map((v, k) => v - J[b][k])); adj[a].push([b, w]); adj[b].push([a, w]); }
+  const far = s => { const d = new Array(n).fill(Infinity); d[s] = 0; const q = [s]; while (q.length) { const u = q.shift(); for (const [v, w] of adj[u]) if (d[v] === Infinity) { d[v] = d[u] + w; q.push(v); } } return d; };
+  let root = 0, best = Infinity; for (let i = 0; i < n; i++) { const m = Math.max(...far(i)); if (m < best) { best = m; root = i; } }
+  const p = new Array(n).fill(-2); p[root] = -1; const q = [root];
+  while (q.length) { const u = q.shift(); for (const [v] of adj[u]) if (p[v] === -2) { p[v] = u; q.push(v); } }
+  return p.map(x => x === -2 ? root : x);
+}
+
+// ---- Teddy's chordal axis → joints, for a closed outline [[x, y]] ----
+function skeleton2D(outline) {
+  let poly = outline.map(q => [q[0], q[1]]); if (DRAWG.area(poly) < 0) poly.reverse();
+  const bb = DRAWG.bbox(poly);
+  poly = DRAWG.simplifyClosed(poly, bb.diag * 0.012); if (DRAWG.area(poly) < 0) poly.reverse();
+  const n = poly.length, { T } = DRAWG.triangulate(poly, 0, false);
+  const isB = (a, b) => b === (a + 1) % n || a === (b + 1) % n;
+  const nodes = [], adj = [], mids = new Map();
+  const node = (x, y, w) => { nodes.push([x, y, w]); adj.push(new Set()); return nodes.length - 1; };
+  const link = (a, b) => { adj[a].add(b); adj[b].add(a); };
+  const mid = (a, b) => { const k = a < b ? a + ',' + b : b + ',' + a; if (!mids.has(k)) mids.set(k, node((poly[a][0] + poly[b][0]) / 2, (poly[a][1] + poly[b][1]) / 2, d2(poly[a], poly[b]) / 2)); return mids.get(k); };
+  for (const t of T) {
+    const ie = []; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3]; if (!isB(a, b)) ie.push([a, b]); }
+    const cx = (poly[t[0]][0] + poly[t[1]][0] + poly[t[2]][0]) / 3, cy = (poly[t[0]][1] + poly[t[1]][1] + poly[t[2]][1]) / 3;
+    if (ie.length === 1) { const m = mid(...ie[0]); link(node(cx, cy, nodes[m][2] * 0.6), m); }
+    else if (ie.length === 2) link(mid(...ie[0]), mid(...ie[1]));
+    else if (ie.length === 3) { const ms = ie.map(e => mid(...e)), c = node(cx, cy, ms.reduce((s, m) => s + nodes[m][2], 0) / 3); ms.forEach(m => link(c, m)); }
+  }
+  const area = Math.abs(DRAWG.area(poly));
+  let cx = 0, cy = 0; poly.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= n; cy /= n;
+  const single = () => ({ j: [[cx, cy]], r: [Math.sqrt(area / Math.PI)], p: [-1] });
+  if (!nodes.length) return single();
+  // prune twigs: a branch from a tip to a fork shorter than the width at the fork (as Teddy does)
+  const alive = nodes.map(() => true), deg = i => [...adj[i]].filter(j => alive[j]).length;
+  for (let changed = true, guard = 0; changed && guard < 200; guard++) {
+    changed = false;
+    for (let i = 0; i < nodes.length; i++) {
+      if (!alive[i] || deg(i) !== 1) continue;
+      const path = [i]; let prev = -1, cur = i, L = 0;
+      while (true) { if (cur !== i && deg(cur) !== 2) break; const nx = [...adj[cur]].filter(j => alive[j] && j !== prev); if (!nx.length) break;
+        L += d2(nodes[cur], nodes[nx[0]]); prev = cur; cur = nx[0]; path.push(cur); }
+      if (deg(cur) >= 3 && L < 1.15 * nodes[cur][2]) { path.slice(0, -1).forEach(k => alive[k] = false); changed = true; }
+    }
+  }
+  const live = nodes.map((_, i) => i).filter(i => alive[i]);
+  if (live.length < 2) return single();
+  // walk the chains between forks and tips, placing joints along each
+  const key = i => deg(i) !== 2, spacing = Math.max(bb.diag / 9, 1e-9);
+  const J = [], R = [], E = [], jOf = new Map(), seen = new Set();
+  const joint = (x, y, w) => { J.push([x, y]); R.push(w); return J.length - 1; };
+  const keyJoint = i => { if (!jOf.has(i)) jOf.set(i, joint(nodes[i][0], nodes[i][1], nodes[i][2])); return jOf.get(i); };
+  const starts = live.filter(key); if (!starts.length) starts.push(live[0]);
+  for (const s of starts) for (const first of [...adj[s]].filter(j => alive[j])) {
+    const ek = s + '>' + first; if (seen.has(ek)) continue;
+    const chain = [s]; let prev = s, cur = first; chain.push(cur);
+    while (!key(cur)) { const nx = [...adj[cur]].filter(j => alive[j] && j !== prev); if (!nx.length) break; prev = cur; cur = nx[0]; chain.push(cur); }
+    seen.add(s + '>' + first); seen.add(cur + '>' + chain[chain.length - 2]);
+    let Ltot = 0; for (let k = 1; k < chain.length; k++) Ltot += d2(nodes[chain[k - 1]], nodes[chain[k]]);
+    const wAvg = chain.reduce((a, k) => a + nodes[k][2], 0) / chain.length, step = Math.max(spacing, wAvg * 1.1), cuts = Math.max(0, Math.round(Ltot / step) - 1);
+    let last = keyJoint(s), k = 1, acc = 0;
+    for (let c = 1; c <= cuts; c++) {
+      const want = Ltot * c / (cuts + 1);
+      while (k < chain.length && acc + d2(nodes[chain[k - 1]], nodes[chain[k]]) < want) { acc += d2(nodes[chain[k - 1]], nodes[chain[k]]); k++; }
+      if (k >= chain.length) break;
+      const a = nodes[chain[k - 1]], b = nodes[chain[k]], seg = d2(a, b) || 1e-12, u = (want - acc) / seg;
+      const j = joint(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u); E.push([last, j]); last = j;
+    }
+    E.push([last, keyJoint(cur)]);
+  }
+  if (J.length < 2) return single();
+  const J3 = J.map(q => [q[0], q[1], 0]);
+  return { j: J, r: R, p: rootAndParents(J3, E) };
+}
+// ---- joints along a tube's path [[x, y, r]] ----
+function pathChain(path) {
+  let L = 0; for (let i = 1; i < path.length; i++) L += d2(path[i - 1], path[i]);
+  const rAvg = path.reduce((a, q) => a + q[2], 0) / path.length, k = Math.max(2, Math.min(12, Math.round(L / (rAvg * 3.5)))) ;
+  const pts = DRAWG.resample(path, L / k, false).slice(0, k + 1);
+  const J = pts.map(q => [q[0], q[1]]), R = pts.map(q => q[2] ?? rAvg), E = J.slice(1).map((_, i) => [i, i + 1]);
+  return { j: J, r: R, p: rootAndParents(J.map(q => [q[0], q[1], 0]), E) };
+}
+// ---- a straight chain along a mesh's long axis (for meshes that weren't drawn) ----
+function pcaChain(P, nJ = 5) {
+  const n = P.length; let c = [0, 0, 0]; for (const p of P) c = add(c, p); c = mul(c, 1 / n);
+  const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; for (const p of P) { const d = sub(p, c); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) C[a][b] += d[a] * d[b]; }
+  let v = norm([1, 0.7, 0.3]); for (let it = 0; it < 60; it++) v = norm([dot(C[0], v), dot(C[1], v), dot(C[2], v)]);
+  let lo = Infinity, hi = -Infinity, r2 = 0; for (const p of P) { const t = dot(sub(p, c), v); lo = Math.min(lo, t); hi = Math.max(hi, t); r2 += len(sub(sub(p, c), mul(v, t))) ** 2; }
+  const r = Math.sqrt(r2 / n) || (hi - lo) / 4, pad = Math.min(r, (hi - lo) * 0.15);
+  const J = [], E = []; for (let i = 0; i < nJ; i++) { J.push(add(c, mul(v, lo + pad + (hi - lo - 2 * pad) * i / (nJ - 1)))); if (i) E.push([i - 1, i]); }
+  return { j: J, r: J.map(() => r), p: rootAndParents(J, E) };
+}
+
+// ---- posing: move joint g to target. Returns the new joints and a transform for every bone ----
+function pose(J, P, g, target) {
+  const n = J.length, NJ = J.map(q => q.slice());
+  const T = new Array(n);                    // T[i]: transform of the bone ending at joint i: { q, o, d } → x' = q·(x − o) + d
+  const isRoot = P[g] < 0;
+  if (isRoot) { const dv = sub(target, J[g]); for (let i = 0; i < n; i++) { NJ[i] = add(J[i], dv); T[i] = { q: [0, 0, 0, 1], o: J[i], d: NJ[i] }; } return { J: NJ, T }; }
+  const chain = []; for (let i = g; i >= 0; i = P[i]) chain.unshift(i);          // root … g
+  const L = chain.slice(1).map((c, k) => len(sub(J[c], J[chain[k]])));
+  const pos = chain.map(i => J[i].slice()), root = pos[0].slice(), reach = L.reduce((a, b) => a + b, 0);
+  if (len(sub(target, root)) >= reach) { const dir = norm(sub(target, root)); for (let k = 1; k < pos.length; k++) pos[k] = add(pos[k - 1], mul(dir, L[k - 1])); }
+  else for (let it = 0; it < 24; it++) {
+    pos[pos.length - 1] = target.slice();
+    for (let k = pos.length - 2; k >= 0; k--) pos[k] = add(pos[k + 1], mul(norm(sub(pos[k], pos[k + 1])), L[k]));
+    pos[0] = root.slice();
+    for (let k = 1; k < pos.length; k++) pos[k] = add(pos[k - 1], mul(norm(sub(pos[k], pos[k - 1])), L[k - 1]));
+    if (len(sub(pos[pos.length - 1], target)) < 1e-6 * (reach || 1)) break;
+  }
+  const onChain = new Map(chain.map((c, k) => [c, k]));
+  chain.forEach((c, k) => { NJ[c] = pos[k]; });
+  // chain bones bend; everything hanging off the chain follows its chain joint rigidly
+  T[chain[0]] = { q: [0, 0, 0, 1], o: J[chain[0]], d: J[chain[0]] };
+  for (let k = 1; k < chain.length; k++) { const a = chain[k - 1], b = chain[k];
+    T[b] = { q: qFrom(norm(sub(J[b], J[a])), norm(sub(NJ[b], NJ[a]))), o: J[a], d: NJ[a] }; }
+  const anchor = i => { let a = i; while (!onChain.has(a)) a = P[a]; return a; };
+  for (let i = 0; i < n; i++) {
+    if (onChain.has(i)) continue;
+    const a = anchor(i);
+    // a branch off the root stays put; a branch off any other chain joint turns with the bone that ends at that joint
+    const qq = a === chain[0] ? [0, 0, 0, 1] : T[a].q;
+    NJ[i] = add(qRot(qq, sub(J[i], J[a])), NJ[a]);
+    T[i] = { q: qq, o: J[a], d: NJ[a] };
+  }
+  return { J: NJ, T };
+}
+// ---- skinning: each point follows its two nearest bones, blended by distance ----
+function bind(Pts, J, P) {
+  const bones = []; for (let i = 0; i < J.length; i++) if (P[i] >= 0) bones.push(i);
+  return Pts.map(x => {
+    if (!bones.length) return [P.indexOf(-1), 1];
+    let b1 = -1, d1 = Infinity, b2 = -1, dd2 = Infinity;
+    for (const b of bones) { const d = segDist(x, J[P[b]], J[b]); if (d < d1) { b2 = b1; dd2 = d1; b1 = b; d1 = d; } else if (d < dd2) { b2 = b; dd2 = d; } }
+    if (b2 < 0) return [b1, 1];
+    const w1 = 1 / Math.pow(d1 + 1e-6, 4), w2 = 1 / Math.pow(dd2 + 1e-6, 4), s = w1 + w2;
+    return [b1, w1 / s, b2, w2 / s];
+  });
+}
+function deform(Pts, binding, T) {
+  return Pts.map((x, i) => { const b = binding[i]; let out = [0, 0, 0];
+    for (let k = 0; k < b.length; k += 2) { const t = T[b[k]]; out = add(out, mul(add(qRot(t.q, sub(x, t.o)), t.d), b[k + 1])); }
+    return out; });
+}
+// how much of a set of points lies inside a rig's reach (distance to a bone within `k` × its radius)
+function reachOf(x, rig, k = 2.2) {
+  const { j: J, p: P, r: R } = rig; let best = Infinity;
+  if (J.length === 1) return len(sub(x, J[0])) / (R[0] || 1);
+  for (let i = 0; i < J.length; i++) if (P[i] >= 0) { const d = segDist(x, J[P[i]], J[i]) / Math.max(1e-9, (R[i] + R[P[i]]) / 2); if (d < best) best = d; }
+  return best;
+}
+return { skeleton2D, pathChain, pcaChain, pose, bind, deform, reachOf, qFrom, qRot };
+})();
 // ---------- draw mode (✏️): draw an outline to puff up a shape, or a line to make a tube ----------
 // One finger, a stylus or Apple Pencil draws. Once a pen has touched the screen, fingers only turn the view
 // (pen draws, hand steers) and a resting palm is ignored. Two fingers always turn and zoom.
 // A closed outline becomes a soft (puffed, Teddy-style) or sharp (cut-out) shape, an open line becomes a tube.
 // Soft shapes are turned into clean quads by the same quad maker as auto retopology, in a background worker.
-const DR = { on: false, style: 'soft', puff: 1.15, detail: 'mid', stroke: null, pen: false, busy: false, preview: null };
+// While drawing, a see-through preview shows the shape you'd get if you let go now (a tube until the line closes).
+// Every shape gets a rig (see rig mode, 🦴).
+const DR = { on: false, style: 'soft', puff: 1.15, detail: 'mid', stroke: null, pen: false, busy: false, preview: null, pvT: 0 };
 const drPath = $('drPath');
 const drRay = new THREE.Raycaster(), _dv = new THREE.Vector3();
 function drPathSet() {
@@ -2714,14 +2901,14 @@ function strokeCloses(pts) {
   return bb.diag > 30 && gap < Math.max(28, 0.18 * bb.diag) && DRAWG.strokeLength(pts, false) > 3 * gap;
 }
 function drawOn() {
-  if (LS.on) lassoOff();
-  DR.on = true; $('bDraw').classList.add('on'); $('drawBar').hidden = false; $('drawSvg').hidden = false; document.body.classList.add('drawOn');
-  hideRing(); pend = []; rebuild();
+  if (LS.on) lassoOff(); if (RG.on) rigOff();
+  DR.on = true; $('bDraw').classList.add('on'); $('drawBar').hidden = false; $('drawSvg').toggleAttribute('hidden', false); document.body.classList.add('drawOn');
+  hideRing(); pend = []; pts.visible = false; rebuild();
   hint('Draw an outline to puff up a shape, or a line for a tube. Two fingers turn the view', 5000);
 }
 function drawOff() {
-  DR.on = false; DR.stroke = null; drPathSet(); $('bDraw').classList.remove('on'); $('drawBar').hidden = true; $('drawSvg').hidden = true;
-  document.body.classList.remove('drawOn'); controls.enabled = true;
+  DR.on = false; DR.stroke = null; drPathSet(); $('bDraw').classList.remove('on'); $('drawBar').hidden = true; $('drawSvg').toggleAttribute('hidden', true);
+  document.body.classList.remove('drawOn'); controls.enabled = true; pts.visible = !RG.on; clearTimeout(DR.pvT); DR.pvT = 0; if (!DR.busy) dropPreview();
 }
 $('bDraw').onclick = () => DR.on ? drawOff() : drawOn();
 $('drDone').onclick = drawOff;
@@ -2737,11 +2924,11 @@ function drDown(e) {
   if (DR.stroke && DR.stroke.pen) { controls.enabled = false; return; }            // pen is drawing: ignore palms and fingers
   const draws = DR.pen ? e.pointerType !== 'touch' : true;
   if (touches > 1 || !draws || DR.busy) {
-    if (DR.stroke) { DR.stroke = null; drPathSet(); }                              // a second finger: turn the view instead
+    if (DR.stroke) { DR.stroke = null; drPathSet(); dropPreview(); }               // a second finger: turn the view instead
     controls.enabled = true; return;
   }
   controls.enabled = false;
-  DR.stroke = { id: e.pointerId, pen: e.pointerType === 'pen', pts: [[e.clientX, e.clientY, pressureOf(e)]] }; drPathSet();
+  DR.stroke = { id: e.pointerId, pen: e.pointerType === 'pen', pts: [[e.clientX, e.clientY, pressureOf(e)]], pl: drawPlane(e.clientX, e.clientY), plC: null }; drPathSet();
 }
 function drMove(e) {
   const s = DR.stroke; if (!s || e.pointerId !== s.id) return;
@@ -2749,13 +2936,29 @@ function drMove(e) {
   for (const c of (evs.length ? evs : [e])) { const l = s.pts[s.pts.length - 1];
     if (Math.hypot(c.clientX - l[0], c.clientY - l[1]) > 2) s.pts.push([c.clientX, c.clientY, pressureOf(c)]); }
   drPathSet();
+  if (!DR.pvT) DR.pvT = setTimeout(() => { DR.pvT = 0; livePreview(); }, 70);
 }
+function livePreview() {
+  const s = DR.stroke; if (!s || DR.busy || s.pts.length < 4 || DRAWG.strokeLength(s.pts, false) < 24) return;
+  try { const shp = shapeFromStroke(s, strokeCloses(s.pts), true); if (shp) showPreview(shp.P, shp.F); else dropPreview(); } catch (err) { dropPreview(); }
+}
+function showPreview(P, Fs) {
+  const tri = []; for (const f of Fs) for (let i = 1; i < f.length - 1; i++) tri.push(f[0], f[i], f[i + 1]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setIndex(tri); g.computeVertexNormals();
+  if (!DR.preview) { DR.preview = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: cssVar('--accent2') || '#ffc20e', transparent: true, opacity: 0.6, roughness: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+    DR.preview.renderOrder = 6; scene.add(DR.preview); }
+  else { DR.preview.geometry.dispose(); DR.preview.geometry = g; DR.preview.material.color.set(cssVar('--accent2') || '#ffc20e'); }
+}
+function dropPreview() { if (DR.preview) { scene.remove(DR.preview); DR.preview.geometry.dispose(); DR.preview.material.dispose(); DR.preview = null; } }
 function drUp(e) {
   const s = DR.stroke; if (!s || e.pointerId !== s.id) { if (!DR.stroke) setTimeout(() => controls.enabled = true, 0); return; }
-  DR.stroke = null; setTimeout(() => controls.enabled = true, 0);
+  DR.stroke = null; clearTimeout(DR.pvT); DR.pvT = 0; setTimeout(() => controls.enabled = true, 0);
   const pts = s.pts; drPathSet();
-  if (pts.length < 3 || DRAWG.strokeLength(pts, false) < 24) return;
-  try { buildShape(pts, strokeCloses(pts), s.pen); } catch (err) { console.error(err); hint('That shape could not be made. Try drawing it again', 4000); }
+  if (pts.length < 3 || DRAWG.strokeLength(pts, false) < 24) { dropPreview(); return; }
+  try { const closed = strokeCloses(pts), shp = shapeFromStroke(s, closed, false);
+    if (!shp) return dropPreview();
+    if (shp.soft) softShape(shp); else { dropPreview(); addShape(shp.P, shp.F, shp.msg, shp.rig); } }
+  catch (err) { console.error(err); dropPreview(); hint('That shape could not be made. Try drawing it again', 4000); }
 }
 // the drawing plane: faces the camera and passes through the sculpt or mesh under the stroke, or the orbit centre
 function drawPlane(sx, sy) {
@@ -2771,40 +2974,44 @@ function drawPlane(sx, sy) {
   const to3 = p => [W.x + u.x * p[0] + v.x * p[1] + n.x * p[2], W.y + u.y * p[0] + v.y * p[1] + n.y * p[2], W.z + u.z * p[0] + v.z * p[1] + n.z * p[2]];
   return { to2, to3, hit: !!h };
 }
-function buildShape(spts, closed, pen) {
-  const mx = spts.reduce((a, p) => a + p[0], 0) / spts.length, my = spts.reduce((a, p) => a + p[1], 0) / spts.length;
-  let pl = drawPlane(...(closed ? [mx, my] : [spts[0][0], spts[0][1]]));
-  if (!pl.hit) { const p2 = drawPlane(mx, my); if (p2.hit) pl = p2; }
+// the shape a stroke makes. quick: a lighter version for the live preview (soft shapes stay triangles)
+function shapeFromStroke(st, closed, quick) {
+  const spts = st.pts, pen = st.pen;
+  let pl = st.pl;
+  if (closed) {
+    const mx = spts.reduce((a, p) => a + p[0], 0) / spts.length, my = spts.reduce((a, p) => a + p[1], 0) / spts.length;
+    if (!st.plC || Math.hypot(st.plC.x - mx, st.plC.y - my) > 40) { const c = drawPlane(mx, my); st.plC = { x: mx, y: my, pl: c.hit || !st.pl.hit ? c : st.pl }; }
+    pl = st.plC.pl;
+  }
   const pts = []; for (const p of spts) { const q = pl.to2(p[0], p[1]); if (q) pts.push([q[0], q[1], p[2]]); }
-  if (pts.length < 3) return;
+  if (pts.length < 3) return null;
   const a = pl.to2(innerWidth / 2, innerHeight / 2), b = pl.to2(innerWidth / 2 + 1, innerHeight / 2), perPx = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : 0.004;
+  const rig3 = g => ({ j: g.j.map(q => pl.to3([q[0], q[1], 0])), r: g.r, p: g.p });
   if (closed) {
     const L = DRAWG.strokeLength(pts, true);
-    let out = DRAWG.smooth(DRAWG.resample(pts, L / Math.max(48, Math.min(140, L / perPx / 6)), true), true, 2);
-    out = out.map(p => [p[0], p[1]]);
-    if (DRAWG.selfCrosses(out)) return hint('That outline crosses itself. Draw it again without crossing over', 4000);
-    if (DR.style === 'sharp') { const r = DRAWG.sharp(out, { depth: DRAWG.bbox(out).diag * 0.07 * DR.puff }); addShape(r.P.map(pl.to3), r.F, 'Cut-out added'); return; }
-    softShape(out, pl);
-  } else {
-    const base = 9 * perPx * DR.puff, step = Math.max(base * 1.3, DRAWG.strokeLength(pts, false) / 80);
-    const path = DRAWG.smooth(DRAWG.resample(pts, step, false), false, 2).map(p => [p[0], p[1], base * (pen ? 0.35 + 1.3 * (p[2] ?? 0.5) : 1)]);
-    if (path.length < 2) return;
-    const r = DRAWG.tube(path, { seg: 8 }); addShape(r.P.map(pl.to3), r.F, 'Tube added');
+    let out = DRAWG.smooth(DRAWG.resample(pts, L / Math.max(quick ? 36 : 48, Math.min(quick ? 90 : 140, L / perPx / 6)), true), true, 2).map(p => [p[0], p[1]]);
+    if (DRAWG.selfCrosses(out)) { if (!quick) hint('That outline crosses itself. Draw it again without crossing over', 4000); return null; }
+    if (DR.style === 'sharp') { const r = DRAWG.sharp(out, { depth: DRAWG.bbox(out).diag * 0.07 * DR.puff });
+      return { P: r.P.map(pl.to3), F: r.F, msg: 'Cut-out added', rig: quick ? null : rig3(RIGG.skeleton2D(out)) }; }
+    if (quick) { const r = DRAWG.soft(out, { puff: DR.puff, cell: DRAWG.bbox(out).diag / 16 }); return { P: r.P.map(pl.to3), F: r.F }; }
+    return { soft: true, out, pl, rig: rig3(RIGG.skeleton2D(out)) };
   }
+  const base = 9 * perPx * DR.puff, step = Math.max(base * 1.3, DRAWG.strokeLength(pts, false) / 80);
+  const path = DRAWG.smooth(DRAWG.resample(pts, step, false), false, 2).map(p => [p[0], p[1], base * (pen ? 0.35 + 1.3 * (p[2] ?? 0.5) : 1)]);
+  if (path.length < 2) return null;
+  const r = DRAWG.tube(path, { seg: 8 });
+  return { P: r.P.map(pl.to3), F: r.F, msg: 'Tube added', rig: quick ? null : rig3(RIGG.pathChain(path)) };
 }
 const DETAIL = { low: 7, mid: 10, high: 15 };
-function softShape(out, pl) {
-  const dense = DRAWG.soft(out, { puff: DR.puff }), P = dense.P.map(pl.to3), bb = DRAWG.bbox(out);
+function softShape(shp) {
+  const { out, pl, rig } = shp, dense = DRAWG.soft(out, { puff: DR.puff }), P = dense.P.map(pl.to3), bb = DRAWG.bbox(out);
   let A = 0; for (const f of dense.F) { const p = dense.P[f[0]], q = dense.P[f[1]], r = dense.P[f[2]];
     const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
     A += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2; }
   const e = bb.diag / DETAIL[DR.detail], target = Math.max(40, Math.min(2000, Math.round(A / (e * e))));
-  // show the puffed shape straight away while the quads are worked out
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flat(), 3)); g.setIndex(dense.F.flat()); g.computeVertexNormals();
-  if (DR.preview) { scene.remove(DR.preview); DR.preview.geometry.dispose(); }
-  DR.preview = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: getComputedStyle(document.documentElement).getPropertyValue('--accent2').trim() || '#ffc20e', transparent: true, opacity: 0.7, roughness: 0.6 }));
-  scene.add(DR.preview); DR.busy = true; hint('Shaping…', 20000);
-  const done = (Vq, Fq, msg) => { DR.busy = false; if (DR.preview) { scene.remove(DR.preview); DR.preview.geometry.dispose(); DR.preview = null; } addShape(Vq, Fq, msg); };
+  // keep showing the puffed shape while the quads are worked out
+  showPreview(P, dense.F); DR.busy = true; hint('Shaping…', 20000);
+  const done = (Vq, Fq, msg) => { DR.busy = false; dropPreview(); addShape(Vq, Fq, msg, rig); };
   const fallback = () => { const c = DRAWG.soft(out, { puff: DR.puff, cell: bb.diag / DETAIL[DR.detail] }); done(c.P.map(pl.to3), c.F, 'Shape added (triangles)'); };
   let url, w;
   try { url = URL.createObjectURL(new Blob([$('qremeshSrc').textContent], { type: 'text/javascript' })); w = new Worker(url); }
@@ -2817,19 +3024,124 @@ function softShape(out, pl) {
   w.postMessage({ pos, idx, opt: { target, smooth: 0.5, symmetric: false } }, [pos.buffer, idx.buffer]);
 }
 // append a shape to the low-poly mesh, with a mirrored twin when mirror is on
-function addShape(P, Fs, msg) {
+function addShape(P, Fs, msg, rig) {
   if (!P.length || !Fs.length) return;
   save(); const base = V.length; P.forEach(p => V.push(p.slice())); Fs.forEach(f => F.push(f.map(i => i + base)));
+  const r1 = rig ? newRig(rig.j, rig.r, rig.p) : null;
   let note = '';
   if (mirOn) {
     let x0 = 1e9, x1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
     if (x0 < -CT() && x1 > CT()) note = '. It crosses the centre line, so it was not mirrored';
-    else { const b2 = V.length; P.forEach(p => V.push(mp(p))); Fs.forEach(f => F.push(f.map(i => i + b2).reverse())); note = ', mirrored'; }
+    else { const b2 = V.length; P.forEach(p => V.push(mp(p))); Fs.forEach(f => F.push(f.map(i => i + b2).reverse())); note = ', mirrored';
+      if (r1) { const r2 = newRig(r1.j.map(mp), r1.r.slice(), r1.p.slice()); r1.tw = r2.id; r2.tw = r1.id; } }
   }
   pend = []; rebuild(); hint(msg + note, 3500);
 }
+// ---------- rig mode (🦴): every shape has a skeleton; drag its joints to bend the shape ----------
+// Drawn shapes get their rig when they're made (Teddy's centre line for outlines, the stroke for tubes). Any other mesh
+// part gets a straight chain along its long axis the first time rig mode opens. The big ringed dot is the root: drag it
+// to move the whole shape. Drag any other dot and the bones between it and the root bend (lengths kept) while the mesh
+// follows its two nearest bones. With mirror on, a shape's mirrored twin bends the same way.
+const RG = { on: false, drag: null, raf: 0, key: '' };
+const rigSvg = $('rigSvg');
+let rigId = RIGS.reduce((m, r) => Math.max(m, r.id || 0), 0);
+function newRig(j, r, p, extra) { const rig = { id: ++rigId, j, r, p, tw: 0, ...extra }; RIGS.push(rig); return rig; }
+const rigById = id => RIGS.find(r => r.id === id);
+// connected parts of the mesh
+function meshParts() {
+  const par = V.map((_, i) => i), find = a => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; };
+  for (const f of F) for (let k = 1; k < f.length; k++) { const a = find(f[0]), b = find(f[k]); if (a !== b) par[a] = b; }
+  const m = new Map(); const used = new Set(F.flat());
+  V.forEach((_, i) => { if (!used.has(i)) return; const r = find(i); (m.get(r) || m.set(r, []).get(r)).push(i); });
+  return [...m.values()];
+}
+// which rig owns each part: the one that holds most of its points within reach
+function owners(parts) {
+  return parts.map(c => {
+    const step = Math.max(1, Math.floor(c.length / 300)); let best = -1, bf = 0;
+    RIGS.forEach((rig, k) => { let n = 0, t = 0; for (let i = 0; i < c.length; i += step) { t++; if (RIGG.reachOf(V[c[i]], rig) < 2.2) n++; } if (n / t > bf) { bf = n / t; best = k; } });
+    return bf >= 0.3 ? best : -1;
+  });
+}
+function ensureRigs() {
+  const parts = meshParts(); let own = owners(parts);
+  // rigs that no longer hold any part (their shape was deleted) are dropped
+  const keep = new Set(own.filter(k => k >= 0));
+  if (RIGS.some((_, k) => !keep.has(k))) { RIGS = RIGS.filter((_, k) => keep.has(k)); own = owners(parts); }
+  let made = 0;
+  parts.forEach((c, i) => { if (own[i] >= 0 || c.length < 4) return; const g = RIGG.pcaChain(c.map(v => V[v]), c.length > 40 ? 5 : 3); newRig(g.j, g.r, g.p, { auto: true }); made++; });
+  return made;
+}
+function rigOn() {
+  if (LS.on) lassoOff(); if (DR.on) drawOff();
+  if (!F.length) return hint('Make a shape first: draw one with ✏️, or place some faces', 3500);
+  RG.on = true; const made = ensureRigs();
+  $('bRig').classList.add('on'); $('rigBar').hidden = false; rigSvg.toggleAttribute('hidden', false); document.body.classList.add('rigOn');
+  pts.visible = false; hideRing(); pend = []; rebuild(); RG.key = ''; rigLoop();
+  hint('Drag a dot to bend the shape. The big ringed dot moves the whole shape' + (made ? '. Parts that weren\'t drawn got a simple rig' : ''), 5000);
+}
+function rigOff() {
+  RG.on = false; RG.drag = null; cancelAnimationFrame(RG.raf); rigSvg.innerHTML = ''; rigSvg.toggleAttribute('hidden', true);
+  $('bRig').classList.remove('on'); $('rigBar').hidden = true; document.body.classList.remove('rigOn'); pts.visible = !DR.on; controls.enabled = true;
+}
+$('bRig').onclick = () => RG.on ? rigOff() : rigOn();
+$('rgDone').onclick = rigOff;
+// draw the joints and bones over the scene whenever the view or the rig changes
+function rigLoop() {
+  if (!RG.on) return; RG.raf = requestAnimationFrame(rigLoop);
+  const key = cam.matrixWorld.elements.join() + '|' + meshVer + '|' + innerWidth + 'x' + innerHeight + '|' + (RG.drag ? RG.drag.g + ':' + RG.drag.n : '');
+  if (key === RG.key) return; RG.key = key;
+  let bones = '', dots = '';
+  RIGS.forEach((rig, ri) => {
+    const S = rig.j.map(p => scr(p));
+    rig.p.forEach((pa, i) => { if (pa < 0) return; const a = S[pa], b = S[i]; if (a[2] > 1 || b[2] > 1) return;
+      const d = `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`; bones += `<path class="bo" d="${d}"/><path class="bi" d="${d}"/>`; });
+    S.forEach((s, i) => { if (s[2] > 1) return; const root = rig.p[i] < 0, hot = RG.drag && RG.drag.ri === ri && RG.drag.g === i;
+      dots += `<circle class="${root ? 'rt' : 'jt'}${hot ? ' hot' : ''}" cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${root ? 10 : 7}"/>`; });
+  });
+  rigSvg.innerHTML = bones + dots;
+}
+function pickJoint(x, y) {
+  let best = null, bd = 30;
+  RIGS.forEach((rig, ri) => rig.j.forEach((p, i) => { const s = scr(p); if (s[2] > 1) return; const d = Math.hypot(s[0] - x, s[1] - y) - (rig.p[i] < 0 ? 4 : 0); if (d < bd) { bd = d; best = { ri, g: i }; } }));
+  return best;
+}
+function grabSet(ri) {        // everything this rig moves: the parts it owns, bound to its bones as they are now
+  const parts = meshParts(), own = owners(parts), vs = []; parts.forEach((c, i) => { if (own[i] === ri) vs.push(...c); });
+  const rig = RIGS[ri]; return { ri, vs, P0: vs.map(v => V[v].slice()), J0: rig.j.map(p => p.slice()), bind: RIGG.bind(vs.map(v => V[v]), rig.j, rig.p) };
+}
+function rgDown(e) {
+  if (touches > 1) { RG.drag = null; controls.enabled = true; return; }
+  const hit = pickJoint(e.clientX, e.clientY);
+  if (!hit) { controls.enabled = true; return; }
+  controls.enabled = false; save();
+  const rig = RIGS[hit.ri], main = grabSet(hit.ri), j = rig.j[hit.g];
+  const n = new THREE.Vector3(); cam.getWorldDirection(n);
+  const sets = [main], tw = mirOn && rig.tw ? RIGS.indexOf(rigById(rig.tw)) : -1;
+  if (tw >= 0 && RIGS[tw].j.length === rig.j.length) sets.push(grabSet(tw));
+  RG.drag = { id: e.pointerId, ri: hit.ri, g: hit.g, n: 0, sets, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(n.negate(), new THREE.Vector3(...j)), off: null };
+  const t = rgPoint(e); if (t) RG.drag.off = [j[0] - t[0], j[1] - t[1], j[2] - t[2]];
+}
+const _rgV = new THREE.Vector3();
+function rgPoint(e) {
+  rc.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), cam);
+  return rc.ray.intersectPlane(RG.drag.plane, _rgV) ? [_rgV.x, _rgV.y, _rgV.z] : null;
+}
+function rgMove(e) {
+  const D = RG.drag; if (!D || e.pointerId !== D.id) return;
+  const t = rgPoint(e); if (!t || !D.off) return;
+  const target = [t[0] + D.off[0], t[1] + D.off[1], t[2] + D.off[2]];
+  D.sets.forEach((S, k) => {
+    const rig = RIGS[S.ri], tg = k === 0 ? target : mp(target);
+    const posed = RIGG.pose(S.J0, rig.p, D.g, tg), out = RIGG.deform(S.P0, S.bind, posed.T);
+    S.vs.forEach((v, i) => { V[v] = out[i]; }); rig.j = posed.J;
+  });
+  D.n++; meshVer++; rebuild();
+}
+function rgUp(e) { const D = RG.drag; if (!D || e.pointerId !== D.id) { setTimeout(() => controls.enabled = true, 0); return; }
+  RG.drag = null; if (!D.n) hist.pop(); setTimeout(() => controls.enabled = true, 0); RG.key = ''; rebuild(); }
 // ---------- undo / redo: buttons at the top, two-finger tap undoes, three-finger tap redoes ----------
-function redo() { meshVer++; if (!redoS.length) return; hist.push(JSON.stringify([V, F])); [V, F] = JSON.parse(redoS.pop()); pend = []; rebuild(); }
+function redo() { meshVer++; if (!redoS.length) return; hist.push(JSON.stringify([V, F, RIGS])); const h = JSON.parse(redoS.pop()); V = h[0]; F = h[1]; if (h[2]) RIGS = h[2]; pend = []; rebuild(); }
 function undoRedoState() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
 rebuildHooks.push(undoRedoState);
 $('bUndo').onclick = () => { if (!hist.length) return hint('Nothing to undo', 1200); undo(); };
@@ -2903,7 +3215,8 @@ const HELP_ITEMS = [
   ['🧲', 'Snap', 'On: points stick to the sculpt. Off: free modelling on a plane facing you'],
   ['🪞', 'Mirror', 'Copies every edit across the centre line'],
   ['🎨', 'Texture', 'Puts the sculpt\'s own texture on the low-poly mesh'],
-  ['✏️', 'Draw', 'Draw an outline to puff up a shape (Soft) or cut one out (Sharp), or a line for a tube. With a pen, fingers only turn the view'],
+  ['✏️', 'Draw', 'Draw an outline to puff up a shape (Soft) or cut one out (Sharp), or a line for a tube. A see-through preview shows the shape as you draw. With a pen, fingers only turn the view'],
+  ['🦴', 'Rig', 'Every shape has a skeleton. Drag a dot to bend it; the big ringed dot moves the whole shape'],
   ['⬇', 'Export', 'Download the low-poly mesh as OBJ, GLB, STL or PLY'],
   ['💾', 'Save project', 'A .polygo file with your mesh and sculpt, to carry on later or on another device'],
   ['📂', 'Open', 'Open a .polygo project, or import a sculpt (BLEND, OBJ, GLB, STL, PLY, FBX, DAE)'],
@@ -2911,7 +3224,7 @@ const HELP_ITEMS = [
   ['🙂', 'Tuto peeking', 'Tap his head in the bottom-left corner: he ducks and the controller pops up'],
   ['T S R', 'Controller', 'Pick move, scale or rotate, then drag on the pad. Works on the lasso catch, or the whole mesh'],
   ['🏀', 'Tuto', 'Let Tuto play on your model, or send him away'],
-  ['➰', 'Lasso', 'Draw a loop and Tuto ropes in the points or faces inside'],
+  ['➰', 'Lasso', 'Draw a loop and Tuto ropes in the points or faces inside. Deselect lets go of the catch'],
   ['✕', 'Cancel', 'Drops an unfinished face'],
   ['⚠', 'Problems', 'Faces that overlap or fold. Tap to jump to each one'],
   ['👆', 'Tap', 'On the sculpt: drop a point. 4 points make a quad, or tap the first again for a triangle'],
@@ -2925,7 +3238,7 @@ $('mHelp').innerHTML = HELP_ITEMS.map(([i, n, d]) => `<div class="hItem"><span c
 // A .polygo file is gzip of: "POLYGO01", the settings and mesh as JSON (length-prefixed), then the sculpt file's bytes.
 async function gz(blob, how) { return new Blob([await new Response(blob.stream().pipeThrough(how === 'in' ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer()]); }
 function projectMeta() {
-  return { app: 'polygo', version: 1, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, mirOn, snapOn, texOn,
+  return { app: 'polygo', version: 1, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, rigs: RIGS, mirOn, snapOn, texOn,
     sculptShown: high ? high.visible : true, opacity: lowMat.opacity, cam: [...cam.position.toArray(), ...controls.target.toArray()],
     sculpt: SRC.kind === 'file' ? { name: SRC.name } : SRC.kind };
 }
@@ -2953,7 +3266,7 @@ async function openProject(file) {
 }
 function restoreProject(meta, sculptBlob, msg, fromDevice) {
   const apply = () => {
-    V = meta.V || []; F = meta.F || []; hist = []; redoS = []; pend = []; VU = [];
+    V = meta.V || []; F = meta.F || []; RIGS = meta.rigs || []; rigId = RIGS.reduce((m, r) => Math.max(m, r.id || 0), 0); hist = []; redoS = []; pend = []; VU = [];
     mirOn = !!meta.mirOn; $('bMir').classList.toggle('off', !mirOn); mirPlane.visible = mirOn;
     snapOn = meta.snapOn !== false; $('bSnap').classList.toggle('off', !snapOn); grid.visible = free();
     if (high) { high.visible = meta.sculptShown !== false; $('bHi').classList.toggle('off', !high.visible); }
@@ -2968,7 +3281,7 @@ function restoreProject(meta, sculptBlob, msg, fromDevice) {
   else demo();
 }
 function newProject() {
-  AFTER_LOAD = () => { V = []; F = []; hist = []; redoS = []; pend = []; texOn = false; $('bTex').classList.add('off');
+  AFTER_LOAD = () => { V = []; F = []; RIGS = []; hist = []; redoS = []; pend = []; texOn = false; $('bTex').classList.add('off');
     cam.position.set(0, 0.6, 4); controls.target.set(0, 0, 0); controls.update(); rebuild(); setTimeout(() => hint('New project', 2500), 60); };
   demo();
 }
