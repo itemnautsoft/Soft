@@ -111,6 +111,23 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 body.sdf [data-mode]{display:none}
 body.sdfOpen #bCam{bottom:calc(330px + env(safe-area-inset-bottom,0px))}body.sdfOpen #hint{bottom:calc(340px + env(safe-area-inset-bottom,0px))}
 #ctx #cConv{background:var(--accent);color:#fff}
+#viewBar{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(340px,calc(100% - 28px));z-index:4;pointer-events:none}
+#viewS{width:100%;height:26px;margin:0;accent-color:var(--accent);pointer-events:auto;touch-action:none}
+.vLbl{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;margin-top:-2px}
+.vLbl span{width:40px;text-align:center}.vLbl span:first-child{text-align:left}.vLbl span:last-child{text-align:right}
+#boidTabs{position:fixed;left:50%;top:calc(106px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(300px,calc(100% - 28px));grid-template-columns:repeat(3,1fr);z-index:4;box-shadow:0 2px 10px var(--shadow)}
+#boidTabs[hidden]{display:none}#boidTabs button{min-height:40px;font-weight:600}
+#rigP{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--panel);color:var(--fg);border-radius:20px;padding:10px 16px 12px;box-shadow:0 6px 26px var(--shadow);z-index:6}
+#rigP[hidden],#rigP .pRow[hidden],#rigP button[hidden]{display:none}
+#rTip{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+body.rigging [data-mode]{display:none}body.rigging #bParts{display:none}
+body.rigOpen #bCam{bottom:calc(168px + env(safe-area-inset-bottom,0px))}body.rigOpen #hint{bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+#mBoidW{background:var(--bg);border-radius:12px;padding:4px;margin-top:8px}
+#mBoidW button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;padding:4px 10px;border:none;border-radius:10px;background:none;color:var(--fg);font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left}
+#mBoidW span{display:flex;flex-direction:column}#mBoidW small{font-weight:400;font-size:12px;color:var(--muted)}
+#mBoidW i{width:42px;height:26px;border-radius:13px;background:var(--muted);position:relative;flex:none}
+#mBoidW i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+#mBoidW [aria-checked=true] i{background:var(--accent)}#mBoidW [aria-checked=true] i::after{transform:translateX(16px)}#mBoidW button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 body.primOpen #hint{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
 #ctx #cBack{background:var(--accent2);color:#000}
 #bCam{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:64px;height:64px;z-index:6;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -146,6 +163,11 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <label class="pRow"><span>Columns</span><input type="range" id="pCols"><output id="pColsO"></output></label>
 <label class="pRow"><span>Size</span><input type="range" id="pSize"><output id="pSizeO"></output></label>
 <label class="pRow"><span id="pHeightL">Height</span><input type="range" id="pHeight"><output id="pHeightO"></output></label></div>
+<div id="viewBar"><input type="range" id="viewS" min="-180" max="180" step="1" value="0" aria-label="View: back, side, front, side, back"><div class="vLbl" aria-hidden="true"><span>Back</span><span>Side</span><span>Front</span><span>Side</span><span>Back</span></div></div>
+<div id="boidTabs" class="seg" role="group" aria-label="Boid" hidden><button type="button" data-tab="model">Model</button><button type="button" data-tab="boid">Boid</button><button type="button" data-tab="pose">Pose</button></div>
+<div id="rigP" hidden role="group" aria-labelledby="rName"><div class="pHead"><b id="rName">Boid rig</b><span></span><button type="button" class="pSec" id="rA">Auto-bind</button><button type="button" class="pSec" id="rB">Reset rig</button></div>
+<label class="pRow" id="rLenR"><span>Length</span><input type="range" id="rLen" min="0.02" max="1.5" step="0.01"><output id="rLenO"></output></label>
+<p id="rTip"></p></div>
 <div id="sdfP" hidden role="group" aria-labelledby="sName"><div class="pHead"><b id="sName">Sphere 1</b><span></span><button type="button" class="pSec" id="sDup">Copy</button><button type="button" class="pSec pDel" id="sDel">Delete</button></div>
 <div id="sOp" class="seg" role="group" aria-label="How this shape combines"><button type="button" data-op="0">Add</button><button type="button" data-op="1">Subtract</button><button type="button" data-op="2">Intersect</button></div>
 <label class="pRow"><span id="sWL">Size</span><input type="range" id="sW"><output id="sWO"></output></label>
@@ -159,6 +181,7 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <div id="menu" hidden><div id="menuS" role="dialog" aria-modal="true" aria-labelledby="mTtl">
 <div class="mHead"><b id="mTtl">Polygo<small id="mVer"></small></b><button type="button" id="mClose" aria-label="Close the menu">✕</button></div>
 <section><h3>Modelling</h3><div id="mMode" class="seg" role="group" aria-label="Modelling mode"><button type="button" data-m="poly">Polygons</button><button type="button" data-m="sdf">SDF</button></div>
+<div id="mBoidW"><button type="button" role="switch" id="mBoid" aria-checked="false"><span>Boid <small>a bipedal rig to model on, resize and pose</small></span><i></i></button></div>
 <div id="mSdfOpts" hidden><p class="mNote">SDF shapes blend into one smooth surface. Add them with the pyramid; set one to Subtract to carve. Convert turns the result into polygons you can edit.</p>
 <h4 class="mSub">Convert detail</h4><div id="mDetail" class="seg" role="group" aria-label="Convert detail"><button type="button" data-d="0">Low</button><button type="button" data-d="1">Medium</button><button type="button" data-d="2">High</button></div>
 <button type="button" class="mWide" id="mConv" style="margin-top:8px">Convert to polygons</button></div>
@@ -272,14 +295,15 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // v0.28: in Select, draw a loop to lasso, drag a mesh to move the whole part, and twist/pinch/drag with two fingers
 //   to turn, size and move a selection. The pyramid button adds shapes (sliders set them), and Parts (top left)
 //   groups, hides or deletes parts. Every point belongs to a part (VP); a face joining two parts merges them.
-const VERSION = '0.32';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.33';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
 let hist = [], redoS = [], SMOOTH = false;
-let sdfMode = false, SDF = [], sdfSel = -1;   // SDF mode (v0.32)
-let camOn = false, startSdf = false;   // the camera only moves while the Cam button (bottom left) is held
+let sdfMode = false, SDF = [], sdfSel = -1;
+let boidOn = false, boidTab = 'model', RIG = null, VB = [], selBone = -1;   // Boid mode (v0.33)   // SDF mode (v0.32)
+let camOn = false, startSdf = false, startBoid = null;   // the camera only moves while the Cam button (bottom left) is held
 let VP = [], PARTS = [], HID = new Set(), primEdit = null, lastPrim = null;
 const SHOW = { wire: true, pts: true };   // view: wireframe and points on or off (selected points, lines and the chain always show)
 $('ver').innerHTML = 'Polygo <b>v' + VERSION + '</b>'; $('mVer').textContent = 'v' + VERSION;
@@ -370,12 +394,15 @@ function rebuild() {
   for (const i of sel.p) if (i >= V.length || isHid(i)) sel.p.delete(i);
   for (const fi of sel.f) if (fi >= F.length || isHid(F[fi][0])) sel.f.delete(fi);
   for (const k of sel.e) { const [x, y] = k.split(',').map(Number); if (y >= V.length || isHid(x)) sel.e.delete(k); }
-  const pos = [], col = []; triFace = [];
-  F.forEach((f, fi) => { if (isHid(f[0])) return; const c = sel.f.has(fi) ? C_SEL : C_FACE;
-    for (const t of CORE.triangulate(V, f)) { triFace.push(fi); for (const i of t) { pos.push(...V[i]); col.push(c.r, c.g, c.b); } } });
+  if (RIG) fixWeights();
+  const D = shownV(), wt = boidOn && RIG && boidTab === 'boid' && selBone >= 0 ? i => { const w = VB[i]; return w[0] === selBone ? w[1] : w[2] === selBone ? 1 - w[1] : 0; } : null;
+  const pos = [], col = [], cw = new THREE.Color(); triFace = [];
+  F.forEach((f, fi) => { if (isHid(f[0])) return; let c = sel.f.has(fi) ? C_SEL : C_FACE;
+    if (wt) { let s = 0; for (const i of f) s += wt(i); c = cw.copy(C_FACE).lerp(C_SEL, 0.85 * s / f.length); }    // how much the selected bone moves this face
+    for (const t of CORE.triangulate(V, f)) { triFace.push(fi); for (const i of t) { pos.push(...D[i]); col.push(c.r, c.g, c.b); } } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   if (SMOOTH) {                    // smooth: each point gets the area-weighted average of the faces around it
-    const acc = new Float32Array(V.length * 3); for (const f of F) { const n = CORE.normal(V, f); for (const i of f) { acc[i * 3] += n[0]; acc[i * 3 + 1] += n[1]; acc[i * 3 + 2] += n[2]; } }
+    const acc = new Float32Array(V.length * 3); for (const f of F) { const n = CORE.normal(D, f); for (const i of f) { acc[i * 3] += n[0]; acc[i * 3 + 1] += n[1]; acc[i * 3 + 2] += n[2]; } }
     const nn = []; F.forEach(f => { if (isHid(f[0])) return; for (const t of CORE.triangulate(V, f)) for (const i of t) { const x = acc[i * 3], y = acc[i * 3 + 1], z = acc[i * 3 + 2], l = Math.hypot(x, y, z) || 1; nn.push(x / l, y / l, z / l); } });
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3));
   } else g.computeVertexNormals();
@@ -383,27 +410,27 @@ function rebuild() {
   const E = CORE.edges(F), wp = [], sp = [];
   // the highlight outline: selected lines, the outer edge of selected faces, and lines between selected points
   const fc = new Map(); for (const fi of sel.f) { const f = F[fi]; for (let i = 0; i < f.length; i++) { const k = CORE.ekey(f[i], f[(i + 1) % f.length]); fc.set(k, (fc.get(k) || 0) + 1); } }
-  for (const [k, e] of E) { if (isHid(e.a)) continue; (sel.e.has(k) || fc.get(k) === 1 || (sel.p.has(e.a) && sel.p.has(e.b)) ? sp : wp).push(...V[e.a], ...V[e.b]); }
+  for (const [k, e] of E) { if (isHid(e.a)) continue; (sel.e.has(k) || fc.get(k) === 1 || (sel.p.has(e.a) && sel.p.has(e.b)) ? sp : wp).push(...D[e.a], ...D[e.b]); }
   setLines(wires, wp); setLines(selWires, sp); wires.visible = SHOW.wire && !sdfMode; selWires.visible = selWires.visible && !sdfMode;
   const cp = []; for (let i = 1; i < chain.length; i++) cp.push(...V[chain[i - 1]], ...V[chain[i]]); setLines(chainLine, cp);
   const pc = [], ps = [], pp = [];
-  V.forEach((p, i) => { pp.push(...p); const s = sel.p.has(i), first = chain.length && chain[0] === i, inChain = chain.includes(i);
-    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) || sdfMode ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
+  D.forEach((p, i) => { pp.push(...p); const s = sel.p.has(i), first = chain.length && chain[0] === i, inChain = chain.includes(i);
+    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) || sdfMode || (boidOn && boidTab !== 'model') ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
   statsText();
-  placeFloor(); ctxBar(); undoBtns(); saveSoon(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
+  placeFloor(); ctxBar(); undoBtns(); saveSoon(); drawRig(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
 }
 function setLines(obj, arr) { obj.visible = arr.length > 0; if (!arr.length) return; const g = new LineSegmentsGeometry(); g.setPositions(arr); obj.geometry.dispose(); obj.geometry = g; }
 
 // ---- history ----
-const snap = () => JSON.stringify([V, F, VP, PARTS, SDF]);
+const snap = () => JSON.stringify([V, F, VP, PARTS, SDF, VB, RIG]);
 function save() { hist.push(snap()); if (hist.length > 100) { hist.shift(); if (lastPrim) lastPrim.stamp--; } redoS = []; }
-function restore(s) { const a = JSON.parse(s); V = a[0]; F = a[1]; VP = a[2] || []; PARTS = a[3] || []; SDF = a[4] || []; sdfSel = -1; if (primEdit) primClose(false); chain = []; clearSel(false); rebuild(); sdfSync(); }
+function restore(s) { const a = JSON.parse(s); V = a[0]; F = a[1]; VP = a[2] || []; PARTS = a[3] || []; SDF = a[4] || []; sdfSel = -1; VB = a[5] || []; RIG = a[6] || RIG; if (primEdit) primClose(false); chain = []; clearSel(false); rebuild(); sdfSync(); rigPanel(); }
 function undo() { if (!hist.length) return hint('Nothing to undo', 1200); redoS.push(snap()); restore(hist.pop()); }
 function redo() { if (!redoS.length) return hint('Nothing to redo', 1200); hist.push(snap()); restore(redoS.pop()); }
 function undoBtns() { $('bUndo').classList.toggle('off', !hist.length); $('bRedo').classList.toggle('off', !redoS.length); }
-let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('polygo.v24', JSON.stringify({ V, F, VP, parts: PARTS, sdf: SDF, sdfMode, mirOn, cSnap })); } catch (e) {} }, 800); }
+let saveT = 0; function saveSoon() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('polygo.v24', JSON.stringify({ V, F, VP, parts: PARTS, sdf: SDF, sdfMode, vb: VB, rig: RIG, boidOn, boidTab, mirOn, cSnap })); } catch (e) {} }, 800); }
 
 // ---- screen helpers ----
 const ray = new THREE.Raycaster(), _v = new THREE.Vector3();
@@ -546,6 +573,7 @@ el.addEventListener('pointerdown', e => {
   if (touches > 1) { cancelDown(); if (knifeLine) { knifeLine = null; drawKnife(); controls.enabled = camOn; } return; }
   if (camOn) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (boidOn && RIG && boidTab !== 'model') { rigDown(e); return; }
   if (sdfMode) { sdfDown(e); return; }
   if (mode === 'knife') { controls.enabled = false; knifeLine = [[e.clientX, e.clientY], [e.clientX, e.clientY]]; down = { id: e.pointerId, knife: true }; drawKnife(); return; }
   if (primEdit) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, prim: true }; return; }   // a tap sets the shape
@@ -555,6 +583,7 @@ el.addEventListener('pointerdown', e => {
 });
 el.addEventListener('pointermove', e => {
   if (!down || e.pointerId !== down.id) return;
+  if (down.rig) { rigMove(e); return; }
   if (down.sdf) { sdfMove(e); return; }
   if (down.knife) { knifeLine[1] = [e.clientX, e.clientY]; drawKnife(); return; }
   if (down.moving) { moveTo(e.clientX, e.clientY); return; }
@@ -568,6 +597,7 @@ const up = e => {
   touches = Math.max(0, touches - 1);
   if (!down || e.pointerId !== down.id) return;
   const d = down; down = null; clearTimeout(d.timer);
+  if (d.rig) { rigUp(d, e); return; }
   if (d.sdf) { sdfUp(d, e); return; }
   if (d.knife) { const [a, b] = knifeLine; knifeLine = null; drawKnife(); setTimeout(() => controls.enabled = camOn, 0); if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 12) doKnife(a, b); return; }
   if (d.prim) { if (!d.moved && e.type !== 'pointercancel') primClose(true); return; }
@@ -628,11 +658,12 @@ function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.se
   b.addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; cSnap = !cSnap; mirrorUI(); saveSoon(); if (navigator.vibrate) navigator.vibrate(20); hint('Centre snapping ' + (cSnap ? 'on: points near the centre land on it' : 'off'), 2200); }, 500); });
   const stop = () => clearTimeout(t); b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
   b.addEventListener('contextmenu', e => e.preventDefault());
-  b.onclick = () => { if (held) return; mirOn = !mirOn; mirrorUI(); sdfSync(); saveSoon(); hint(mirOn ? 'Mirror on: edits copy across the centre. Hold the button for centre snapping (' + (cSnap ? 'on' : 'off') + ')' : 'Mirror off', 2600); }; }
+  b.onclick = () => { if (held) return; mirOn = !mirOn; mirrorUI(); sdfSync(); rigPanel(); saveSoon(); hint(mirOn ? 'Mirror on: edits copy across the centre. Hold the button for centre snapping (' + (cSnap ? 'on' : 'off') + ')' : 'Mirror off', 2600); }; }
 // the bar at the bottom shows what you can do next
 function ctxBar() {
   const n = selCount(), c = $('ctx');
   $('cConv').hidden = true;
+  if (boidOn && RIG && boidTab !== 'model') { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cDesel', 'cDel']) $(id).hidden = true; c.hidden = true; return; }
   if (sdfMode) { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cDesel', 'cDel']) $(id).hidden = true; $('cConv').hidden = !SDF.length || sdfSel >= 0; c.hidden = $('cConv').hidden; return; }
   $('cChain').hidden = $('cDone').hidden = !chain.length;
   $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; const bk = backOK() && !primEdit && !n && !chain.length; /* Back only shows when nothing else needs the bar */ $('cBack').hidden = !bk;
@@ -676,10 +707,10 @@ async function unzip(file) {      // the first file inside a .zip (claude.ai sav
   throw new Error('zip'); }
 // New
 $('mNew').onclick = async () => { menuClose(); if (F.length || V.length) { if (!(await ask('Start a new, blank project? Save first if you want to keep this one. (Undo can still bring it back.)', 'Start new'))) return; }
-  save(); V = []; F = []; VP = []; PARTS = []; SDF = []; sdfSel = -1; chain = []; clearSel(false); rebuild(); sdfSync(); hint('New blank project', 1600); };
+  save(); V = []; F = []; VP = []; PARTS = []; SDF = []; sdfSel = -1; VB = []; if (RIG) { RIG.pose = {}; RIG.root = [0, 0, 0]; } chain = []; clearSel(false); rebuild(); sdfSync(); hint('New blank project', 1600); };
 // Save: a .polygo file (readable JSON with the mesh and settings)
 $('mSave').onclick = async () => { menuClose();
-  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, VP, parts: PARTS, sdf: SDF, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
+  const json = JSON.stringify({ app: 'polygo', version: VERSION, V: V.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), F, VP, parts: PARTS, sdf: SDF, vb: VB, rig: RIG, mirOn, cSnap, smooth: SMOOTH, cam: [...cam.position.toArray(), ...controls.target.toArray()] });
   const stamp = new Date().toISOString().slice(0, 16).replace('T', '-').replace(':', '');
   await download(new Blob([json], { type: 'application/json' }), 'polygo-' + stamp + '.polygo'); };
 // Load: opens a .polygo file from this version or from v0.01–v0.23 (their mesh comes in; their sculpts don't)
@@ -691,7 +722,7 @@ $('fLoad').onchange = async () => { const f = $('fLoad').files[0]; if (!f) retur
     if (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01') { const jl = new DataView(u.buffer, u.byteOffset).getUint32(8, true); meta = JSON.parse(new TextDecoder().decode(u.subarray(16, 16 + jl))); }
     else meta = JSON.parse(new TextDecoder().decode(u));
     if (!meta || !Array.isArray(meta.V) || !Array.isArray(meta.F)) throw new Error('not a project');
-    save(); V = meta.V; F = meta.F; VP = Array.isArray(meta.VP) && meta.VP.length === V.length ? meta.VP : []; PARTS = Array.isArray(meta.parts) ? meta.parts : []; SDF = Array.isArray(meta.sdf) ? meta.sdf : []; sdfSel = -1; chain = []; clearSel(false);
+    save(); V = meta.V; F = meta.F; VP = Array.isArray(meta.VP) && meta.VP.length === V.length ? meta.VP : []; PARTS = Array.isArray(meta.parts) ? meta.parts : []; SDF = Array.isArray(meta.sdf) ? meta.sdf : []; sdfSel = -1; VB = Array.isArray(meta.vb) && meta.vb.length === V.length ? meta.vb : []; if (meta.rig && meta.rig.len) RIG = meta.rig; chain = []; clearSel(false);
     if (typeof meta.mirOn === 'boolean') mirOn = meta.mirOn; if (typeof meta.cSnap === 'boolean') cSnap = meta.cSnap; mirrorUI();
     if (meta.cam && meta.cam.length === 6) { cam.position.fromArray(meta.cam, 0); controls.target.fromArray(meta.cam, 3); controls.update(); }
     rebuild(); sdfSync(); hint('Opened ' + f.name + (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01' ? ' (from an earlier Polygo; its sculpt isn\'t loaded)' : ''), 3200);
@@ -795,7 +826,7 @@ function fixParts() {
   for (const id of used) if (!partOf(id)) PARTS.push({ id, name: 'Part ' + id, hidden: false });
   PARTS.sort((x, y) => x.id - y.id);
 }
-function applyRemove(r) { const vp = []; for (let i = 0; i < r.map.length; i++) if (r.map[i] >= 0) vp[r.map[i]] = VP[i]; V = r.V; F = r.F; VP = vp; }
+function applyRemove(r) { const vp = []; for (let i = 0; i < r.map.length; i++) if (r.map[i] >= 0) vp[r.map[i]] = VP[i]; const vb = []; for (let i = 0; i < r.map.length; i++) if (r.map[i] >= 0 && VB[i]) vb[r.map[i]] = VB[i]; V = r.V; F = r.F; VP = vp; VB = vb; }
 function partVerts(ids) { const s = new Set(); VP.forEach((p, i) => { if (ids.has(p)) s.add(i); }); return s; }
 
 // ---------- lasso (Select): draw a loop on empty space; everything inside it, front and back, is selected ----------
@@ -835,10 +866,10 @@ function moveXF() {
   for (const [tw, i] of XF.twins) V[tw] = mp(V[i]);
   rebuild(); hint('Turn ' + Math.round(da * 180 / Math.PI) + '° · size ' + Math.round(k * 100) + '%', 900);
 }
-function endXF() { XF.on = false; XF.sdf = false; }
+function endXF() { XF.on = false; XF.sdf = false; XF.roll = false; }
 el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (XF.pts.size === 2 && !camOn) { if (sdfMode) { if (sdfSel >= 0) startSdfXF(); } else if (mode === 'select' && selCount() && !primEdit) startXF(); } else if (XF.pts.size > 2 && XF.on) endXF(); });
-el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) XF.sdf ? moveSdfXF() : moveXF(); });
+  if (XF.pts.size === 2 && !camOn) { if (boidOn && RIG && boidTab !== 'model') { if (boidTab === 'pose' && selBone >= 0) startRollXF(); } else if (sdfMode) { if (sdfSel >= 0) startSdfXF(); } else if (mode === 'select' && selCount() && !primEdit) startXF(); } else if (XF.pts.size > 2 && XF.on) endXF(); });
+el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) XF.roll ? moveRollXF() : XF.sdf ? moveSdfXF() : moveXF(); });
 const xfUp = e => { if (!XF.pts.delete(e.pointerId)) return; if (XF.on) endXF(); if (!XF.pts.size) setTimeout(() => { if (!drag && !knifeLine) controls.enabled = camOn; }, 0); };
 el.addEventListener('pointerup', xfUp); el.addEventListener('pointercancel', xfUp);
 
@@ -903,6 +934,7 @@ function primApply(scale = 1) {
 }
 function addShape(type) {
   if (primEdit) primClose(true); shapePop(false);
+  if (boidOn && boidTab !== 'model') setBoidTab('model');
   if (sdfMode) return addSdf(type);
   const S = SHAPES[type], params = shapeMem[type] ? { ...shapeMem[type] } : { rows: S.rows[0], cols: S.cols[0], size: S.size, height: S.height };
   lastShape = type; try { localStorage.setItem('polygo.shape', type); } catch (e) {}
@@ -1013,7 +1045,7 @@ function sdfNums(s, f = 1) {
   return { t, op: s.op || 0, k: (s.k ?? 0.15) * f, r: t === 1 || t === 2 ? r : 0, b };
 }
 function sdfPrep() {           // everything the field needs, per shape (the newest shape may be popping in)
-  return SDF.map((s, i) => { const f = sdfPop && sdfPop.i === i ? sdfPop.f : 1, n = sdfNums(s, f), q = new THREE.Quaternion(...s.q).invert();
+  return sdfView().map((s, i) => { const f = sdfPop && sdfPop.i === i ? sdfPop.f : 1, n = sdfNums(s, f), q = new THREE.Quaternion(...s.q).invert();
     const m = new THREE.Matrix4().makeRotationFromQuaternion(q).elements;   // world → shape rotation (column-major)
     return { ...n, pos: s.pos, m: [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]], ext: Math.max(s.w, s.h, s.d) * f * 0.87 + n.k + 0.05 }; }); }
 const sminJ = (a, b, k) => { if (k <= 0) return Math.min(a, b); const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
@@ -1107,14 +1139,15 @@ function ghostLines(s, out, col) {
 function sdfSync() {
   const PS = sdfPrep(), n = Math.min(PS.length, SDF_MAX); sdfUni.uN.value = n; sdfUni.uMir.value = mirOn ? 1 : 0; sdfUni.uSel.value = sdfSel;
   sdfUni.uSelCol.value.set(css('--accent2') || '#ffc20e');
-  for (let i = 0; i < n; i++) { const P = PS[i], s = SDF[i];
+  const SV = sdfView(); for (let i = 0; i < n; i++) { const P = PS[i], s = SV[i];
     sdfUni.uInv.value[i].compose(new THREE.Vector3(...s.pos), new THREE.Quaternion(...s.q), new THREE.Vector3(1, 1, 1)).invert();
     sdfUni.uA.value[i].set(P.t, P.op, P.k, P.r); sdfUni.uB.value[i].set(P.b[0], P.b[1], P.b[2], 0); }
   sdfMesh.visible = sdfMode && n > 0;
   if (n) { const [lo, hi] = sdfBounds(PS); sdfUni.uLo.value.set(...lo); sdfUni.uHi.value.set(...hi);
     sdfMesh.position.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); sdfMesh.scale.set(hi[0] - lo[0] + 0.02, hi[1] - lo[1] + 0.02, hi[2] - lo[2] + 0.02); }
   const out = { p: [], c: [] }, cs = new THREE.Color(css('--accent2') || '#ffc20e'), cg = new THREE.Color(css('--muted') || '#8890a0');
-  if (sdfMode) SDF.forEach((s, i) => { if (i === sdfSel) ghostLines(s, out, cs); else if (s.op) ghostLines(s, out, cg); });
+  const RJ = boidOn && RIG && boidTab === 'boid' && selBone >= 0 ? rigJ(RIG, false) : null;
+  if (sdfMode) SV.forEach((s, i) => { if (i === sdfSel || (RJ && shapeBone(SDF[i], RJ) === selBone)) ghostLines(s, out, cs); else if (s.op) ghostLines(s, out, cg); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(out.c, 3));
   sdfGhost.geometry.dispose(); sdfGhost.geometry = g; sdfGhost.visible = out.p.length > 0;
   placeFloor(); sdfPanel(); statsText(); ctxBar(); undoBtns(); saveSoon();
@@ -1211,9 +1244,11 @@ function surfaceNets(f, lo, hi, n) {
   return { P, F: Fs };
 }
 function sdfConvert() {
-  if (!SDF.length) return; const PS = sdfPrep(), [lo, hi] = sdfBounds(PS), n = [16, 26, 40][sdfDetail] || 16;
+  if (!SDF.length) return; if (posing()) setBoidTab('model'); const PS = sdfPrep(), [lo, hi] = sdfBounds(PS), n = [16, 26, 40][sdfDetail] || 16;
   const m = surfaceNets(p => mapJ(PS, p), lo, hi, n); if (!m.F.length) return hint('There\'s no surface to convert (is everything subtracted?)', 2600);
   save(); const pid = newPart(nameFor('SDF')), base = V.length; m.P.forEach(p => { V.push(p); VP.push(pid); }); m.F.forEach(f => F.push(f.map(i => i + base)));
+  if (RIG) { const J = rigJ(RIG, false), bs = SDF.map(s => shapeBone(s, J)); fixWeights();      // each new point takes the bone of the shape it sits on
+    for (let i = base; i < V.length; i++) { let bi = 0, bd = 1e9; PS.forEach((P, k) => { const d = Math.abs(primJ(P, V[i])); if (d < bd) { bd = d; bi = k; } }); VB[i] = [bs[bi], 1, bs[bi]]; } }
   SDF = []; sdfSel = -1; setSdfMode(false, true); hint('Converted to polygons: ' + m.F.length + ' faces, as part "' + partOf(pid).name + '". Undo brings the SDF shapes back', 3200);
 }
 $('cConv').onclick = sdfConvert; $('mConv').onclick = () => { menuClose(); sdfConvert(); };
@@ -1222,14 +1257,191 @@ function syncDetail() { document.querySelectorAll('#mDetail button').forEach(b =
 document.querySelectorAll('#mDetail button').forEach(b => b.onclick = () => { sdfDetail = +b.dataset.d; syncDetail(); try { localStorage.setItem('polygo.sdfDetail', sdfDetail); } catch (e) {} });
 syncDetail();
 
+// ---------- Boid mode (v0.33): a bipedal rig to model on, resize and pose ----------
+// Model: build with polygons or SDF on top of the rig (rest pose). Boid: tap a bone, drag it to change its length
+// (left and right stay matched, and the mesh follows), lasso parts of the mesh to bind them to that bone. Pose: drag a
+// bone to turn it, two fingers twist it, drag the round hip joint to move the body; the mesh and SDF shapes follow.
+// Each point has a binding VB[i] = [bone, weight, bone2] (weight of the first bone; the rest goes to bone2). New points
+// are bound to the nearest bone automatically (blended with its parent or child near joints).
+/*RIGMATH*/
+const ANKLE = 0.07, BLEND = 0.08;
+const vadd = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], vsub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], vscl = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const vdot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], vlen = a => Math.hypot(a[0], a[1], a[2]), vnrm = a => vscl(a, 1 / (vlen(a) || 1));
+const qI = () => [0, 0, 0, 1], qinv = q => [-q[0], -q[1], -q[2], q[3]], qmir = q => [q[0], -q[1], -q[2], q[3]];   // qmir: the same turn seen in the x = 0 mirror
+const qnrm = q => { const l = Math.hypot(...q) || 1; return q.map(v => v / l); };
+const qmul = (a, b) => [a[0] * b[3] + a[3] * b[0] + a[1] * b[2] - a[2] * b[1], a[1] * b[3] + a[3] * b[1] + a[2] * b[0] - a[0] * b[2], a[2] * b[3] + a[3] * b[2] + a[0] * b[1] - a[1] * b[0], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+function qrot(q, v) { const [x, y, z, w] = q, ix = w * v[0] + y * v[2] - z * v[1], iy = w * v[1] + z * v[0] - x * v[2], iz = w * v[2] + x * v[1] - y * v[0], iw = -x * v[0] - y * v[1] - z * v[2];
+  return [ix * w + iw * -x + iy * -z - iz * -y, iy * w + iw * -y + iz * -x - ix * -z, iz * w + iw * -z + ix * -y - iy * -x]; }
+const qaxis = (a, ang) => { const s = Math.sin(ang / 2), n = vnrm(a); return [n[0] * s, n[1] * s, n[2] * s, Math.cos(ang / 2)]; };
+function qfromto(a, b) { const r = vdot(a, b) + 1; if (r < 1e-6) { const p = Math.abs(a[0]) > Math.abs(a[2]) ? [-a[1], a[0], 0] : [0, -a[2], a[1]]; return qnrm([...p, 0]); }
+  return qnrm([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0], r]); }
+function segDist(p, a, b) { const ab = vsub(b, a), t = Math.max(0, Math.min(1, vdot(vsub(p, a), ab) / (vdot(ab, ab) || 1e-9))); return vlen(vsub(p, vadd(a, vscl(ab, t)))); }
+// the bipedal template (T-pose, facing +z; the character's left is +x). [name, parent, direction, length, starts at the parent's head]
+const BONE_DEF = [['hips', null, [0, 1, 0], 0.2], ['spine', 'hips', [0, 1, 0], 0.22], ['chest', 'spine', [0, 1, 0], 0.22], ['neck', 'chest', [0, 1, 0], 0.1], ['head', 'neck', [0, 1, 0], 0.26],
+  ['shoulder.L', 'chest', [1, 0, 0], 0.15], ['upperArm.L', 'shoulder.L', [1, 0, 0], 0.28], ['foreArm.L', 'upperArm.L', [1, 0, 0], 0.26], ['hand.L', 'foreArm.L', [1, 0, 0], 0.14],
+  ['hip.L', 'hips', [1, 0, 0], 0.1, true], ['thigh.L', 'hip.L', [0, -1, 0], 0.42], ['shin.L', 'thigh.L', [0, -1, 0], 0.42], ['foot.L', 'shin.L', [0, 0, 1], 0.16]];
+const BONES = []; {
+  const all = [...BONE_DEF]; for (const d of BONE_DEF) if (d[0].endsWith('.L')) all.push([d[0].replace('.L', '.R'), d[1] && d[1].replace('.L', '.R'), [-d[2][0], d[2][1], d[2][2]], d[3], d[4]]);
+  const nice = { hips: 'Hips', spine: 'Spine', chest: 'Chest', neck: 'Neck', head: 'Head', shoulder: 'shoulder', upperArm: 'upper arm', foreArm: 'forearm', hand: 'hand', hip: 'hip', thigh: 'thigh', shin: 'shin', foot: 'foot' };
+  all.forEach(d => { const [base, side] = d[0].split('.'); BONES.push({ n: d[0], p: -1, pn: d[1], dir: d[2], len: d[3], atHead: !!d[4], label: side ? (side === 'L' ? 'Left ' : 'Right ') + nice[base] : nice[base] }); });
+  BONES.forEach(B => { B.p = B.pn ? BONES.findIndex(x => x.n === B.pn) : -1; B.tw = BONES.findIndex(x => x.n === (B.n.endsWith('.L') ? B.n.replace('.L', '.R') : B.n.endsWith('.R') ? B.n.replace('.R', '.L') : B.n)); });
+}
+const boneIx = n => BONES.findIndex(B => B.n === n);
+const newRig = () => ({ len: Object.fromEntries(BONES.map(B => [B.n, B.len])), pose: {}, root: [0, 0, 0] });
+// joints: rh/rt = rest head/tail; h/t = shown head/tail (posed if asked); R = the bone's turn from rest (world)
+function rigJ(rig, posed) {
+  const L = rig.len, J = [], root = [0, ANKLE + L['thigh.L'] + L['shin.L'], 0];
+  BONES.forEach(B => { const rh = B.p < 0 ? root : B.atHead ? J[B.p].rh : J[B.p].rt, rt = vadd(rh, vscl(B.dir, L[B.n]));
+    let R = qI(), h = rh;
+    if (posed) { const lq = rig.pose[B.n] || qI(); if (B.p < 0) { R = lq; h = vadd(rh, rig.root || [0, 0, 0]); } else { const P = J[B.p]; R = qmul(P.R, lq); h = vadd(P.h, qrot(P.R, vsub(rh, P.rh))); } }
+    J.push({ rh, rt, h, t: vadd(h, qrot(R, vsub(rt, rh))), R, dir: B.dir, len: L[B.n] }); });
+  return J;
+}
+function autoW(p, J) {             // nearest bone; near a joint, blended with its parent or child
+  let b0 = 0, d0 = 1e9, b1 = -1, d1 = 1e9;
+  J.forEach((j, b) => { const d = segDist(p, j.rh, j.rt); if (d < d0) { b1 = b0; d1 = d0; b0 = b; d0 = d; } else if (d < d1) { b1 = b; d1 = d; } });
+  const adj = b1 >= 0 && (BONES[b1].p === b0 || BONES[b0].p === b1);
+  if (!adj || d1 - d0 >= BLEND) return [b0, 1, b0];
+  return [b0, 0.5 + 0.5 * (d1 - d0) / BLEND, b1];
+}
+const skinP = (p, w, J) => { const a = J[w[0]], A = vadd(a.h, qrot(a.R, vsub(p, a.rh))); if (w[2] === w[0] || w[1] >= 1) return A;
+  const b = J[w[2]], Bp = vadd(b.h, qrot(b.R, vsub(p, b.rh))); return vadd(vscl(A, w[1]), vscl(Bp, 1 - w[1])); };
+// a bone's length changed: points along it stretch, points past its end move with the end
+function moveWith(o, n, p) { const rel = vsub(p, o.rh), t = vdot(rel, o.dir), perp = vsub(rel, vscl(o.dir, t));
+  const t2 = t <= 0 ? t : t >= o.len ? t + (n.len - o.len) : t * n.len / (o.len || 1e-6); return vadd(n.rh, vadd(perp, vscl(n.dir, t2))); }
+const retarget = (p, w, J0, J1) => { const A = moveWith(J0[w[0]], J1[w[0]], p); if (w[2] === w[0] || w[1] >= 1) return A;
+  const Bp = moveWith(J0[w[2]], J1[w[2]], p); return vadd(vscl(A, w[1]), vscl(Bp, 1 - w[1])); };
+/*END RIGMATH*/
+
+const posing = () => boidOn && RIG && boidTab === 'pose';
+function fixWeights() { if (!RIG) return; VB.length = V.length; let J = null; for (let i = 0; i < V.length; i++) if (!VB[i]) VB[i] = autoW(V[i], J || (J = rigJ(RIG, false))); }
+function shownV() { if (!posing()) return V; fixWeights(); const J = rigJ(RIG, true); return V.map((p, i) => skinP(p, VB[i], J)); }
+const shapeBone = (s, J) => { const b = s.bone ? boneIx(s.bone) : -1; if (b >= 0) return b; let best = 0, bd = 1e9; J.forEach((j, i) => { const d = segDist(s.pos, j.rh, j.rt); if (d < bd) { bd = d; best = i; } }); return best; };
+function sdfView() {               // SDF shapes as shown: posed with their bone in Pose
+  if (!posing()) return SDF; const J = rigJ(RIG, true);
+  return SDF.map(s => { const j = J[shapeBone(s, J)]; return { ...s, pos: vadd(j.h, qrot(j.R, vsub(s.pos, j.rh))), q: qmul(j.R, s.q) }; });
+}
+// drawing the rig: bones as lines (blue; the selected one in the highlight colour), joints as dots, always on top
+const boneLines = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0xffffff, linewidth: 5, vertexColors: true, transparent: true, depthTest: false }));
+boneLines.renderOrder = 7; boneLines.visible = false; scene.add(boneLines); noReflect(boneLines);
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#1b2440'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 20, 0, 7); g.fill(); return new THREE.CanvasTexture(c); })();
+const jointDots = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, map: dotTex, transparent: true, alphaTest: 0.4, depthTest: false }));
+jointDots.renderOrder = 8; jointDots.visible = false; scene.add(jointDots); noReflect(jointDots);
+function drawRig() {
+  const on = boidOn && !!RIG; boneLines.visible = jointDots.visible = on; if (!on) return;
+  const J = rigJ(RIG, posing()), pos = [], col = [], dots = [], yellow = document.documentElement.hasAttribute('data-yellow');
+  const cb = new THREE.Color('#2f80ed'), cs = new THREE.Color(yellow ? css('--accent') || '#e0182d' : css('--accent2') || '#ffc20e');
+  J.forEach((j, b) => { const c = b === selBone && boidTab !== 'model' ? cs : cb; pos.push(...j.h, ...j.t); col.push(c.r, c.g, c.b, c.r, c.g, c.b); dots.push(...j.t); });
+  dots.push(...J[0].h);
+  const g = new LineSegmentsGeometry(); g.setPositions(pos); g.setColors(col); boneLines.geometry.dispose(); boneLines.geometry = g;
+  boneLines.material.opacity = boidTab === 'model' ? 0.45 : 0.95; jointDots.material.opacity = boidTab === 'model' ? 0.5 : 1;
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3)); jointDots.geometry.dispose(); jointDots.geometry = dg;
+}
+function pickBone(x, y) {
+  const J = rigJ(RIG, posing()); if (boidTab === 'pose') { const r = scr(J[0].h); if (r[2] <= 1 && Math.hypot(r[0] - x, r[1] - y) < TOUCH_R() * 0.8) return -2; }   // the round hip joint: move the body
+  let best = -1, bd = TOUCH_R();
+  J.forEach((j, b) => { const a = scr(j.h), c = scr(j.t); if (a[2] > 1 || c[2] > 1) return; const dx = c[0] - a[0], dy = c[1] - a[1], L = dx * dx + dy * dy || 1e-9;
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)), d = Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); if (d < bd) { bd = d; best = b; } });
+  return best;
+}
+function refreshRig() { rebuild(); sdfSync(); drawRig(); rigPanel(); }
+function selectBone(b) { selBone = b; rigEditSaved = false; refreshRig(); }
+// Boid tab: lengths (left and right together); the mesh and SDF shapes follow
+let rigEditSaved = false;
+function setBoneLen(b, L) {
+  fixWeights(); const B = BONES[b], J0 = rigJ(RIG, false); L = Math.max(0.02, Math.min(4, L)); RIG.len[B.n] = L; RIG.len[BONES[B.tw].n] = L; const J1 = rigJ(RIG, false);
+  V = V.map((p, i) => retarget(p, VB[i], J0, J1)); SDF.forEach(s => { s.pos = moveWith(J0[shapeBone(s, J0)], J1[shapeBone(s, J0)], s.pos); });
+}
+function bindLasso(P) {
+  if (selBone < 0) return hint('Tap a bone first, then draw a loop around what it should move', 2400);
+  fixWeights(); const inside = []; V.forEach((p, i) => { if (isHid(i)) return; const s = scr(p); if (s[2] <= 1 && inPoly(s[0], s[1], P)) inside.push(i); });
+  const shapes = SDF.filter(s => { const c = scr(s.pos); return c[2] <= 1 && inPoly(c[0], c[1], P); });
+  if (!inside.length && !shapes.length) return hint('Nothing inside that loop', 1400);
+  save(); const b = selBone, tw = BONES[b].tw;
+  for (const i of inside) { VB[i] = [b, 1, b]; if (mirOn && tw !== b) { const t = CORE.twin(V, i, MIR_EPS); if (t >= 0 && t !== i) VB[t] = [tw, 1, tw]; } }
+  for (const s of shapes) s.bone = BONES[b].n;
+  refreshRig(); hint('Bound ' + (inside.length ? inside.length + (inside.length === 1 ? ' point' : ' points') : '') + (inside.length && shapes.length ? ' and ' : '') + (shapes.length ? shapes.length + (shapes.length === 1 ? ' shape' : ' shapes') : '') + ' to ' + BONES[b].label.toLowerCase(), 2000);
+}
+// Pose tab: turn a bone toward the finger (in the view plane); mirror on poses the other side the same way
+function poseToward(d, x, y) {
+  const b = d.b, J = d.J0, j = J[b], p = onPlane(x, y, d.plane); if (!p) return;
+  const want = vnrm(vsub([p.x, p.y, p.z], j.h)), cur = vnrm(vsub(j.t, j.h)), Rw = qmul(qfromto(cur, want), j.R);
+  const lq = qnrm(BONES[b].p < 0 ? Rw : qmul(qinv(J[BONES[b].p].R), Rw)); setPose(b, lq);
+}
+function setPose(b, lq) { RIG.pose[BONES[b].n] = lq; const tw = BONES[b].tw; if (mirOn && tw !== b) RIG.pose[BONES[tw].n] = qmir(lq); }
+function startRollXF() { const J = rigJ(RIG, true), j = J[selBone]; Object.assign(XF, { on: true, roll: true, saved: false, g0: xfGeo(), J0: J, axis: vnrm(vsub(j.t, j.h)) }); cancelDown(); }
+function moveRollXF() { const g = xfGeo(); let da = g.ang - XF.g0.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+  if (!XF.saved) { if (Math.abs(da) < 0.06) return; save(); XF.saved = true; MT.moved = true; }
+  const J = XF.J0, b = selBone, Rw = qmul(qaxis(XF.axis, -da), J[b].R); setPose(b, qnrm(BONES[b].p < 0 ? Rw : qmul(qinv(J[BONES[b].p].R), Rw)));
+  refreshRig(); hint('Twist ' + Math.round(da * 180 / Math.PI) + '°', 800); }
+// touches in the Boid and Pose tabs
+function rigDown(e) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, rig: true, b: pickBone(e.clientX, e.clientY), moved: false }; }
+function rigMove(e) {
+  const d = down;
+  if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > SLOP) { d.moved = true;
+    if (d.b === -2) { const J = rigJ(RIG, true), h = new THREE.Vector3(...J[0].h); d.plane = viewPlaneAt(h); d.p0 = onPlane(d.x, d.y, d.plane); d.root0 = (RIG.root || [0, 0, 0]).slice(); d.mode = 'root'; if (selBone !== 0) selectBone(0); }
+    else if (d.b >= 0) { if (d.b !== selBone) selectBone(d.b); const J = rigJ(RIG, boidTab === 'pose'); d.J0 = J; d.plane = viewPlaneAt(new THREE.Vector3(...J[d.b].h)); d.mode = boidTab === 'pose' ? 'turn' : 'len'; }
+    else if (boidTab === 'boid') { d.lasso = [[d.x, d.y], [e.clientX, e.clientY]]; drawLasso(d.lasso); return; } }
+  if (d.lasso) { const l = d.lasso[d.lasso.length - 1]; if (Math.hypot(e.clientX - l[0], e.clientY - l[1]) > 4) { d.lasso.push([e.clientX, e.clientY]); drawLasso(d.lasso); } return; }
+  if (!d.mode) return;
+  if (!d.saved) { save(); d.saved = true; }
+  if (d.mode === 'len') { const j = d.J0[d.b], p = onPlane(e.clientX, e.clientY, d.plane); if (!p) return; setBoneLen(d.b, vdot(vsub([p.x, p.y, p.z], j.rh), j.dir)); refreshRig();
+    hint(BONES[d.b].label + ': ' + RIG.len[BONES[d.b].n].toFixed(2), 700); }
+  else if (d.mode === 'turn') { poseToward(d, e.clientX, e.clientY); refreshRig(); }
+  else if (d.mode === 'root' && d.p0) { const p = onPlane(e.clientX, e.clientY, d.plane); if (!p) return; RIG.root = [d.root0[0] + p.x - d.p0.x, d.root0[1] + p.y - d.p0.y, d.root0[2] + p.z - d.p0.z]; refreshRig(); }
+}
+function rigUp(d, e) {
+  if (d.lasso) { drawLasso(null); if (e.type !== 'pointercancel') bindLasso(d.lasso); return; }
+  if (d.moved || e.type === 'pointercancel') return;
+  selectBone(d.b === -2 ? 0 : d.b); if (d.b >= 0 || d.b === -2) hint(BONES[d.b === -2 ? 0 : d.b].label, 900);
+}
+// the panel along the bottom in the Boid and Pose tabs
+function rigPanel() {
+  const open = boidOn && !!RIG && boidTab !== 'model'; $('rigP').hidden = !open; document.body.classList.toggle('rigOpen', open); if (!open) return;
+  const B = BONES[selBone], pose = boidTab === 'pose';
+  $('rName').textContent = B ? B.label : pose ? 'Pose' : 'Boid rig';
+  $('rA').textContent = pose ? 'Reset bone' : 'Auto-bind'; $('rB').textContent = pose ? 'Reset pose' : 'Reset rig'; $('rA').hidden = pose && !B;
+  $('rLenR').hidden = pose || !B; if (B && !pose) { $('rLen').value = RIG.len[B.n]; $('rLenO').textContent = RIG.len[B.n].toFixed(2); }
+  $('rTip').textContent = pose ? (B ? 'Drag a bone to turn it; two fingers twist it. Drag the round hip joint to move the body.' + (mirOn ? ' Mirror is on: the other side copies.' : '') : 'Tap a bone, then drag it to turn it. Drag the round hip joint to move the body.')
+    : B ? 'Drag the bone to change its length (left and right together). Draw a loop around parts of the mesh to bind them to it.' : 'Tap a bone to resize it or to bind parts of the mesh to it. Everything starts bound to the nearest bone.';
+}
+$('rLen').oninput = () => { if (selBone < 0) return; if (!rigEditSaved) { save(); rigEditSaved = true; } setBoneLen(selBone, +$('rLen').value); refreshRig(); };
+$('rA').onclick = () => { if (boidTab === 'pose') { if (selBone < 0) return; save(); setPose(selBone, qI()); if (selBone === 0) RIG.root = [0, 0, 0]; refreshRig(); }
+  else { save(); VB = []; SDF.forEach(s => delete s.bone); fixWeights(); refreshRig(); hint('Everything is bound to its nearest bone again', 1800); } };
+$('rB').onclick = () => { if (boidTab === 'pose') { save(); RIG.pose = {}; RIG.root = [0, 0, 0]; refreshRig(); hint('Back to the rest pose', 1200); }
+  else ask('Put every bone back to its starting length? The mesh follows.', () => { save(); fixWeights(); const J0 = rigJ(RIG, false); RIG.len = newRig().len; const J1 = rigJ(RIG, false);
+    V = V.map((p, i) => retarget(p, VB[i], J0, J1)); SDF.forEach(s => { const b = shapeBone(s, J0); s.pos = moveWith(J0[b], J1[b], s.pos); }); refreshRig(); }); };
+// switching Boid on and the tabs
+function setBoidTab(t) { boidTab = t; cancelDown(); selBone = t === 'model' ? -1 : selBone; if (primEdit) primClose(true);
+  document.querySelectorAll('#boidTabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.body.classList.toggle('rigging', boidOn && t !== 'model'); chain = []; clearSel(false); sdfSel = -1; refreshRig(); saveSoon(); }
+function setBoid(on, quiet) {
+  boidOn = on; const first = on && !RIG; if (first) RIG = newRig();
+  $('mBoid').setAttribute('aria-checked', String(on)); $('boidTabs').hidden = !on; document.body.classList.toggle('boid', on);
+  if (first && !quiet) { controls.target.set(0, 0.95, 0); cam.position.set(0, 1.25, 4.4); controls.update(); }
+  setBoidTab(on ? boidTab : 'model');
+  if (!quiet) hint(on ? 'Boid: Model builds on the rig, Boid sets bone lengths and binding, Pose poses it' : 'Boid off', 3000);
+}
+$('mBoid').onclick = () => setBoid(!boidOn);
+document.querySelectorAll('#boidTabs button').forEach(b => b.onclick = () => setBoidTab(b.dataset.tab));
+
+// ---------- the view slider (top): back · side · front · side · back ----------
+function camAz() { const d = cam.position.clone().sub(controls.target); return Math.atan2(d.x, d.z) * 180 / Math.PI; }
+let viewDrag = false;
+$('viewS').addEventListener('input', () => { viewDrag = true; let a = +$('viewS').value; for (const s of [-180, -90, 0, 90, 180]) if (Math.abs(a - s) < 7) { a = s; $('viewS').value = s; }
+  const r = cam.position.distanceTo(controls.target), t = a * Math.PI / 180;
+  cam.position.set(controls.target.x + r * Math.sin(t), controls.target.y, controls.target.z + r * Math.cos(t)); cam.lookAt(controls.target); controls.update(); viewDrag = false; });
+controls.addEventListener('change', () => { if (!viewDrag) $('viewS').value = Math.round(camAz()); });
+
 // ---- start ----
 function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
-  for (const l of [wires, selWires, chainLine]) l.material.resolution.set(innerWidth, innerHeight);
+  for (const l of [wires, selWires, chainLine, boneLines]) l.material.resolution.set(innerWidth, innerHeight);
   mirror.getRenderTarget().setSize(...mirrorRes()); }
 addEventListener('resize', resize); resize();
-try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; if (Array.isArray(s.VP) && s.VP.length === V.length) { VP = s.VP; PARTS = s.parts || []; } if (Array.isArray(s.sdf)) SDF = s.sdf; if (s.sdfMode) startSdf = true; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s && Array.isArray(s.V)) { V = s.V; F = s.F || []; if (Array.isArray(s.VP) && s.VP.length === V.length) { VP = s.VP; PARTS = s.parts || []; } if (Array.isArray(s.sdf)) SDF = s.sdf; if (s.sdfMode) startSdf = true;
+    if (s.rig && s.rig.len) { RIG = s.rig; if (Array.isArray(s.vb) && s.vb.length === V.length) VB = s.vb; } if (s.boidOn) startBoid = s.boidTab || 'model'; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
 try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;
-mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes(); if (startSdf) setSdfMode(true, true); else sdfSync();
+mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes(); if (startSdf) setSdfMode(true, true); else sdfSync(); if (startBoid) { boidTab = startBoid; setBoid(true, true); } $('viewS').value = Math.round(camAz());
 controls.enabled = false;
 hint(V.length ? 'Welcome back. Hold the eye (bottom left) to move the view' : 'Tap to place points. Tap the first point again to make a face. Hold the eye (bottom left) to move the view', 4000);
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });

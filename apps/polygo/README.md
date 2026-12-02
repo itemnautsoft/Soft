@@ -4,6 +4,14 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.33 (2026-12-01)
+- **Boid mode** (Menu → *Boid*): a bipedal rig (hips, spine, chest, neck, head, shoulders, arms, hands, legs, feet; T-pose, facing front) to build a character on, with polygons or SDF. Three buttons at the top:
+  - **Model:** model as usual on top of the rig (shown faintly, in its rest pose).
+  - **Boid:** tap a bone to select it. Drag it (or use the Length slider) to change its length; left and right stay matched, and the mesh and SDF shapes follow (longer legs lift the body, feet stay on the floor). With a bone selected, draw a loop around parts of the mesh to bind them to that bone (mirror on binds the other side to the other bone). Faces tint by how much the selected bone moves them. Everything starts bound to its nearest bone, blended at the joints. *Auto-bind* redoes that; *Reset rig* puts the lengths back.
+  - **Pose:** drag a bone to turn it toward your finger, two fingers twist it, drag the round hip joint to move the whole body. With mirror on, the other side copies. *Reset bone*, *Reset pose*. The mesh deforms with the rig; SDF shapes ride on their bones.
+  - Converting SDF to polygons keeps the bones: each new point is bound to the bone of the shape it came from.
+- **View slider** (top): slide between Back, Side, Front, Side, Back; it snaps to each and follows the camera when you move it with the eye.
+
 ## v0.32 (2026-11-30)
 - **SDF mode** (Menu → *Modelling* → SDF):
   - Add smooth shapes with the pyramid: sphere, box, cylinder, cone or torus. They melt into one surface.
