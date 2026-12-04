@@ -1,0 +1,16 @@
+{
+ "title": "Sprout Everywhere",
+ "blurb": "One Sprout across all your devices. He walks on your laptop's windows, comes on walks on your phone (sniffing out hats on your NextQuest map), and turns up in your room in AR.",
+ "date": "2026-12-04",
+ "updated": "2026-12-04",
+ "tags": [
+  "mobile",
+  "gps",
+  "ar",
+  "vr",
+  "pet",
+  "cross-device"
+ ],
+ "controls": "Fling Sprout at a door to send him to another device. Walk: GPS, or \u2725 for practice arrows. Wardrobe: tap a find to wear it. AR: tap the floor.",
+ "artifact": "https://claude.ai/artifact/VgfNuSPZCQ8sxdzWDgX2gM"
+}
