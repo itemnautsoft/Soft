@@ -173,7 +173,7 @@
 
 <!-- sheets -->
 <div id="diary" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Sprout's diary"><div class="in"><button class="x" data-close aria-label="Close">✕</button><h2>Sprout's diary</h2><p class="sub" id="diaryStats"></p><ol id="diaryList"></ol></div></div>
-<div id="wardrobe" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Wardrobe"><div class="in"><div class="stage"><canvas id="wearCv"></canvas></div><button class="x" data-close aria-label="Close">✕</button><h2>Wardrobe</h2><p class="sub" id="wearSub">Things you found on walks. He wears them on every device.</p><div class="slots" id="slots"></div><div class="items" id="items"></div></div></div>
+<div id="wardrobe" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Wardrobe"><div class="in"><div class="stage"><canvas id="wearCv"></canvas></div><button class="x" data-close aria-label="Close">✕</button><h2>Wardrobe</h2><p class="sub" id="wearSub">Things you found on walks. He wears them on every device.</p><div class="slots" id="slots"></div><div class="items" id="items"></div><button class="big alt" id="testItems" style="margin-top:16px;width:100%">Add test items (2 per slot)</button><p class="note">Test items are for trying the wardrobe and the sync. Real finds come from walks.</p></div></div>
 <div id="setup" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Sync settings"><div class="in"><button class="x" data-close aria-label="Close">✕</button>
   <h2>Keep Sprout in sync</h2>
   <p class="sub">There's one Sprout. His record (where he is, his outfit, his finds, his diary) lives in a private gist on your GitHub account, so every device sees the same dog.</p>
@@ -555,10 +555,10 @@ const matCache = new Map();
 const mat = c => { if (!matCache.has(c)) matCache.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: .82, metalness: 0, side: THREE.DoubleSide })); return matCache.get(c); };
 const mesh = (geo, c, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); return m; };
 function capShape(g, col) {
-  const crown = mesh(new THREE.SphereGeometry(.205, 28, 12, 0, Math.PI * 2, 0, Math.PI * .5), col, 0, .2, -.035);
+  const crown = mesh(new THREE.SphereGeometry(.205, 28, 12, 0, Math.PI * 2, 0, Math.PI * .5), col, 0, .25, -.05);
   crown.scale.set(1.02, .8, 1.04); crown.rotation.x = -.16; g.add(crown);
-  const brim = mesh(new THREE.CylinderGeometry(.15, .15, .03, 28), col, 0, .205, .17); brim.scale.set(1, 1, 1.25); brim.rotation.x = .22; g.add(brim);
-  g.add(mesh(new THREE.SphereGeometry(.026, 12, 8), col, 0, .365, -.06));
+  const brim = mesh(new THREE.CylinderGeometry(.15, .15, .03, 28), col, 0, .262, .15); brim.scale.set(1, 1, 1.25); brim.rotation.x = -.05; g.add(brim);
+  g.add(mesh(new THREE.SphereGeometry(.026, 12, 8), col, 0, .41, -.08));
   return crown;
 }
 function collar(g, col, tube = .028) {
@@ -572,8 +572,8 @@ function makeItem(id) {
     case 'cap-red': case 'cap-blue': case 'cap-yellow': capShape(g, it.col); break;
     case 'propeller-cap': {
       capShape(g, it.col);
-      const hub = mesh(new THREE.CylinderGeometry(.012, .012, .07, 8), HL.ink, 0, .4, -.06); g.add(hub);
-      const prop = new THREE.Group(); prop.position.set(0, .44, -.06); g.add(prop);
+      const hub = mesh(new THREE.CylinderGeometry(.012, .012, .07, 8), HL.ink, 0, .44, -.08); g.add(hub);
+      const prop = new THREE.Group(); prop.position.set(0, .48, -.08); g.add(prop);
       prop.add(mesh(new THREE.BoxGeometry(.2, .008, .035), HL.red), mesh(new THREE.BoxGeometry(.035, .008, .2), HL.yel));
       g.userData.spin = prop; break;
     }
@@ -1010,7 +1010,7 @@ const platformById = id => id ? platforms.find(p => p.id === id) : null;
 function appear() {
   dog.here = true; rig.root.visible = true; paws.visible = false; dog.plat = null;
   dog.x = viewMode === 'room' ? bed.position.x : rnd(-edgeX() + 2, edgeX() - 2); dog.y = floorY; dog.vx = dog.vy = 0; dog.face = 0; dog.roll = 0;
-  setState('idle', 2); updateUI();
+  setState('idle', 2); updateUI(); maybeGreet();
 }
 function arrive(j) {
   dog.here = true; rig.root.visible = true; paws.visible = false; dog.plat = null;
@@ -1082,43 +1082,7 @@ function worldToScreen(x, y) { const r = renderer.domElement.getBoundingClientRe
 let drag = null; const pointer = { x: 0, y: 0, on: false, sx: 0, sy: 0, t: 0, vx: 0, vy: 0 };
 const cv3 = renderer.domElement;
 function overDog(w) { const cx = dog.x, cy = dog.y + H0 * .5; return dog.here && Math.abs(w.x - cx) < 1.05 && Math.abs(w.y - cy) < 1.15; }
-cv3.addEventListener('pointerdown', e => {
-  if (viewMode === 'walk') return;
-  const w = screenToWorld(e.clientX, e.clientY);
-  Object.assign(pointer, w, { on: true });
-  if (!(here() && dog.here)) return;
-  if (overDog(w) && dog.state !== 'leap') {
-    cv3.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, ox: dog.x - w.x, oy: dog.y - w.y, hist: [{ x: w.x, y: w.y, t: performance.now() }], t0: performance.now(), moved: 0 };
-    wakeUp(); setState('held', 99); dog.face = 0; dog.plat = null;
-    document.body.classList.add('dragging');
-    if (leash.visible) { drag.leash = true; }
-  } else if (MODE === 'app' && !['air', 'held'].includes(dog.state)) { wakeUp(); goTo(w.x, 3.6); }
-});
-cv3.addEventListener('pointermove', e => {
-  const w = screenToWorld(e.clientX, e.clientY); pointer.x = w.x; pointer.y = w.y;
-  if (!drag || e.pointerId !== drag.id) return;
-  const now = performance.now();
-  drag.hist.push({ x: w.x, y: w.y, t: now }); while (drag.hist.length > 2 && now - drag.hist[0].t > 90) drag.hist.shift();
-  drag.moved += 1;
-});
-const release = e => {
-  pointer.on = false;
-  if (!drag || e.pointerId !== drag.id) return;
-  document.body.classList.remove('dragging');
-  const h = drag.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, b.t - a.t) / 1000;
-  const short = performance.now() - drag.t0 < 220 && drag.moved < 4, wasLeash = drag.leash;
-  drag = null;
-  if (short) {
-    if (wasLeash) { setState('idle', 3); showNudge(); return; }
-    dog.vy = 4.5; dog.vx = 0; dog.y = Math.max(dog.y, floorY + .01); setState('air', 9);
-    say(pick(['WOOF!', 'HI!', 'HEHE!', '♡']), 1.1); bark(1); P.happy = 1; return;
-  }
-  dog.vx = clamp((b.x - a.x) / dt, -38, 38); dog.vy = clamp((b.y - a.y) / dt, -30, 32);
-  dog.spin = -dog.vx * .5; setState('air', 9);
-  if (Math.hypot(dog.vx, dog.vy) > 9) say(pick(['WHEE!', 'WOO!', 'AWOOO!']), 1);
-};
-cv3.addEventListener('pointerup', release); cv3.addEventListener('pointercancel', release);
+// fingers: see life.js
 
 /* ---------- behaviour + physics ---------- */
 const G = 20;
@@ -1127,6 +1091,7 @@ function think() {
   if (thinkHook && thinkHook()) return;
   const idleFor = (performance.now() - dog.lastTouch) / 1000;
   if (MODE === 'app' && viewMode === 'room' && idleFor > 40) return goTo(bed.position.x, 2.2, () => setState('sleep', 1e9));
+  if (idleAct()) return;
   const r = Math.random();
   if (r < .5) goTo(rnd(supportX0() + 1.2, supportX1() - 1.2), rnd(2.4, 3.6), () => setState(Math.random() < .4 ? 'sit' : 'idle', rnd(2, 4)));
   else if (r < .75) setState('sit', rnd(2.5, 5));
@@ -1147,7 +1112,7 @@ function step(dt) {
   dog.st += dt;
   const ex = edgeX();
   if (stepHook && stepHook(dt)) return;
-  switch (dog.state) {
+  if (!lifeStep(dt)) switch (dog.state) {
     case 'idle': case 'sit': case 'sniff':
       dog.vx = damp(dog.vx, 0, 8, dt);
       if (dog.st > dog.dur) think();
@@ -1177,6 +1142,7 @@ function step(dt) {
         if (side * dog.x > ex - .55 && side * dog.vx > 0) {
           const d = here() && dog.here ? doorAt(side, dog.y) : null;
           if (d && (Math.abs(dog.vx) > 2.5 || dog.goingTo)) { startJump(d.id, side, dog.goingWhy); d.el.classList.add('hot'); }
+          else if (dog.here && MODE === 'overlay' && Math.abs(dog.vx) > 9) { goOffscreen(side); }
           else if (dog.here) { dog.x = side * (ex - .55); dog.vx = -dog.vx * .55; dog.spin *= -.6; if (Math.abs(dog.vx) > 3) say(pick(['BONK', 'oof', '!!']), .7); }
         }
       }
@@ -1193,14 +1159,14 @@ function step(dt) {
       break;
     }
   }
-  if (!['air', 'held', 'leap', 'hang', 'jumpUp'].includes(dog.state)) {
+  if (!['air', 'held', 'leap', 'hang', 'jumpUp', 'offscreen'].includes(dog.state)) {
     // standing: stay on the window or floor under him; if the window went away, fall
     const p = platformById(dog.plat);
     if (dog.plat && !p) { dog.plat = null; dog.vy = 0; setState('air', 9); say(pick(['WHOA', '!!', 'hey!']), .9); }
     else if (p && (dog.x < p.x0 - .45 || dog.x > p.x1 + .45)) { dog.plat = null; dog.vy = 1; setState('air', 9); }
     else { dog.y = damp(dog.y, supportY(), 20, dt); dog.roll = damp(dog.roll, 0, 10, dt); }
   }
-  if (['idle', 'sit', 'sleep', 'walk', 'sniff'].includes(dog.state)) dog.x = clamp(dog.x, -ex + .7, ex - .7);
+  if (['idle', 'sit', 'sleep', 'walk', 'sniff', 'zoom', 'lie', 'bow', 'attend', 'pet', 'belly', 'glass'].includes(dog.state) && !(dog.state === 'walk' && Math.abs(dog.x) > ex)) dog.x = clamp(dog.x, -ex + .7, ex - .7);
 }
 
 /* ---------- pose ---------- */
@@ -1218,7 +1184,7 @@ function pose(dt, o = {}) {
   P.happy = damp(P.happy, 0, .7, dt);
   dog.sq = damp(dog.sq, 1, 9, dt);
   const lookX = o.lookX ?? pointer.x, lookY = o.lookY ?? pointer.y;
-  const yawT = o.yaw ?? (dog.face ? dog.face * 1.25 : clamp((lookX - dog.x) * .12, -.5, .5));
+  const yawT = o.yaw ?? (st === 'spin' ? dog.spinYaw : dog.face ? dog.face * 1.25 : clamp((lookX - dog.x) * .12, -.5, .5));
   P.yaw = damp(P.yaw, yawT, 8, dt);
   rig.yawG.rotation.y = P.yaw;
   if (!o.noPos) rig.root.position.set(dog.x, dog.y, 0);
@@ -1253,6 +1219,7 @@ function pose(dt, o = {}) {
   blink = damp(blink, 1, 14, dt);
   if (rig.eyesG) rig.eyesG.scale.y = Math.max(.08, Math.min(blink, 1 - P.sleep * .95));
   if (rig.tongueG) rig.tongueG.visible = !leash.visible && P.sleep < .5 && P.hang < .5 && (P.happy > .2 || P.walk > .6 || P.held > .5);
+  poseExtra(dt, st);
   spinProps(rig, dt, P.walk + P.air);
   if (o.noShadow) { shadow.visible = false; return; }
   const hgt = Math.max(0, dog.y - supportY());
@@ -1446,6 +1413,415 @@ function wearFrame(dt) {
   spinProps(wear.rg, dt, 1);
   wear.r2.render(wear.sc, wear.cam);
 }
+
+/* =====================================================================
+   LIFE: the things that make him feel real.
+   - The glass: your screen is a window between you and him. His licks leave slime that
+     drips and slowly dries, his nose and paws leave prints, your fingers leave smudges.
+     Rub the glass to wipe it.
+   - Rubber dog: hold him with one finger and pull his head, ears, legs, tail or nose with
+     another. He stays stretched until you boop his nose, then everything snaps back at once.
+   - Petting: rub back and forth on him (don't drag) and he leans in; keep going for a belly flop.
+   - Habits from Sea Room: zoomies, tail chasing, play bows, yawns, sneezes, ear scratches,
+     shake-offs, lying down, head tilts. From the desktop buddy: tossed off the screen,
+     he comes running back in from the side he left.
+   ===================================================================== */
+/* ---------- the glass ---------- */
+const glass = document.createElement('canvas'); glass.id = 'glass';
+Object.assign(glass.style, { position: 'fixed', left: '0', top: '0', width: '100vw', height: '100vh', zIndex: '2', pointerEvents: 'none' });
+document.body.appendChild(glass);
+{ const st = document.createElement('style'); st.textContent = 'body.walking #glass,body.ar #glass{display:none}'; document.head.appendChild(st); }
+const gctx = glass.getContext('2d');
+let GD = 1;
+function glassSize() { GD = Math.min(devicePixelRatio || 1, 2); glass.width = Math.round(innerWidth * GD); glass.height = Math.round(innerHeight * GD); }
+glassSize(); addEventListener('resize', glassSize);
+const marks = { strokes: [], prints: [] };
+const LIFE = () => MODE === 'overlay' ? { slime: 26, print: 18, finger: 8 } : { slime: 55, print: 40, finger: 14 };
+function newStroke() { const s = { pts: [], t0: performance.now(), drips: [] }; marks.strokes.push(s); if (marks.strokes.length > 24) marks.strokes.shift(); return s; }
+function addSlime(s, x, y, w) {
+  const L = s.pts[s.pts.length - 1];
+  if (L && Math.hypot(x - L.x, y - L.y) < 3) return;
+  s.pts.push({ x, y, w: w * rnd(.85, 1.15), a: 1 });
+  // now and then a drop gathers and starts to run down the glass
+  if (Math.random() < .12 && s.drips.length < 5) s.drips.push({ x: x + rnd(-w * .3, w * .3), y: y + w * .25, len: 0, max: rnd(30, 140), v: rnd(5, 16), w: rnd(3, 6.5), a: 1 });
+}
+function addPrint(kind, x, y, size, rot = 0) { marks.prints.push({ kind, x, y, size, rot, t0: performance.now(), a: 1 }); if (marks.prints.length > 40) marks.prints.shift(); }
+function wipeGlass(x, y, r = 26) {
+  for (const s of marks.strokes) { for (const p of s.pts) if (Math.hypot(p.x - x, p.y - y) < r + p.w * .5) p.a *= .78; for (const d of s.drips) if (Math.abs(d.x - x) < r && y > d.y - r && y < d.y + d.len + r) d.a *= .75; }
+  for (const p of marks.prints) if (p.kind !== 'finger' && Math.hypot(p.x - x, p.y - y) < r + p.size * .6) p.a *= .8;
+}
+function drawGlass(dt) {
+  const c = gctx, now = performance.now(), Lf = LIFE();
+  c.setTransform(GD, 0, 0, GD, 0, 0); c.clearRect(0, 0, innerWidth, innerHeight);
+  if (!marks.strokes.length && !marks.prints.length) return;
+  const fade = (t0, life) => clamp((life - (now - t0) / 1000) / 8, 0, 1);
+  marks.prints = marks.prints.filter(p => fade(p.t0, p.kind === 'finger' ? Lf.finger : Lf.print) > 0 && p.a > .03);
+  for (const p of marks.prints) {
+    const A = fade(p.t0, p.kind === 'finger' ? Lf.finger : Lf.print) * p.a; c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+    if (p.kind === 'finger') { const g = c.createRadialGradient(0, 0, 0, 0, 0, p.size); g.addColorStop(0, `rgba(255,255,255,${.16 * A})`); g.addColorStop(.7, `rgba(255,255,255,${.08 * A})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, p.size * .8, p.size, 0, 0, 7); c.fill(); }
+    else if (p.kind === 'nose') {
+      const g = c.createRadialGradient(0, 0, p.size * .2, 0, 0, p.size); g.addColorStop(0, `rgba(230,250,240,${.28 * A})`); g.addColorStop(1, 'rgba(230,250,240,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, p.size * 1.3, p.size, 0, 0, 7); c.fill();
+      c.fillStyle = `rgba(40,45,70,${.16 * A})`; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * p.size * .42, p.size * .1, p.size * .2, p.size * .14, s * .5, 0, 7); c.fill(); }
+      c.strokeStyle = `rgba(255,255,255,${.4 * A})`; c.lineWidth = 2; c.beginPath(); c.ellipse(-p.size * .3, -p.size * .35, p.size * .35, p.size * .12, -.3, 0, 7); c.stroke();
+    } else if (p.kind === 'paw') {
+      c.fillStyle = `rgba(55,60,50,${.13 * A})`; c.beginPath(); c.ellipse(0, p.size * .25, p.size * .5, p.size * .38, 0, 0, 7); c.fill();
+      for (const [tx, ty] of [[-.55, -.25], [-.2, -.55], [.2, -.55], [.55, -.25]]) { c.beginPath(); c.ellipse(tx * p.size, ty * p.size, p.size * .18, p.size * .22, tx * .4, 0, 7); c.fill(); }
+    }
+    c.restore();
+  }
+  marks.strokes = marks.strokes.filter(s => fade(s.t0, Lf.slime) > 0 && (now - s.t0 < 1500 || s.pts.some(p => p.a > .04)));
+  for (const s of marks.strokes) {
+    const A = fade(s.t0, Lf.slime), pts = s.pts; if (pts.length < 2) continue;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    // one smooth path per unwiped run of the lick, so the layers don't stack into beads
+    const runs = []; let cur = [];
+    for (const p of pts) { if (p.a > .25) cur.push(p); else { if (cur.length > 1) runs.push(cur); cur = []; } }
+    if (cur.length > 1) runs.push(cur);
+    for (const run of runs) {
+      const al = A * run.reduce((m, p) => m + p.a, 0) / run.length, w = run.reduce((m, p) => m + p.w, 0) / run.length;
+      const path = o => { c.beginPath(); c.moveTo(run[0].x + o, run[0].y + o); for (let i = 1; i < run.length - 1; i++) { const a = run[i], b = run[i + 1]; c.quadraticCurveTo(a.x + o, a.y + o, (a.x + b.x) / 2 + o, (a.y + b.y) / 2 + o); } const L = run[run.length - 1]; c.lineTo(L.x + o, L.y + o); };
+      c.strokeStyle = `rgba(20,70,40,${.10 * al})`; c.lineWidth = w + 5; path(0); c.stroke();
+      c.strokeStyle = `rgba(222,255,232,${.34 * al})`; c.lineWidth = w; path(0); c.stroke();
+      c.strokeStyle = `rgba(255,255,255,${.6 * al})`; c.lineWidth = Math.max(1.5, w * .14); path(-w * .2); c.stroke();
+    }
+    // little bubbles caught in the slime
+    c.fillStyle = `rgba(255,255,255,${.5 * A})`;
+    for (let i = 2; i < pts.length; i += 5) { const p = pts[i]; if (p.a > .3) { c.beginPath(); c.arc(p.x + p.w * .22, p.y - p.w * .1, Math.max(1, p.w * .07), 0, 7); c.fill(); } }
+    for (const d of s.drips) {
+      if (d.len < d.max) { d.len = Math.min(d.max, d.len + d.v * dt); d.v *= .995; }
+      const al = A * d.a;
+      c.strokeStyle = `rgba(222,255,232,${.38 * al})`; c.lineWidth = d.w; c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x, d.y + d.len); c.stroke();
+      c.fillStyle = `rgba(222,255,232,${.42 * al})`; c.beginPath(); c.ellipse(d.x, d.y + d.len, d.w * .75, d.w * .95, 0, 0, 7); c.fill();
+      c.fillStyle = `rgba(255,255,255,${.65 * al})`; c.beginPath(); c.arc(d.x - d.w * .25, d.y + d.len - d.w * .3, Math.max(1, d.w * .22), 0, 7); c.fill();
+    }
+  }
+}
+function slurp() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, n = ac.sampleRate * .22, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(1800, t + .2);
+    g.gain.value = .22; src.connect(f).connect(g).connect(ac.destination); src.start(t);
+  } catch { }
+}
+function boing() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(420, t + .5);
+    l.frequency.value = 18; lg.gain.setValueAtTime(60, t); lg.gain.exponentialRampToValueAtTime(1, t + .6); l.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .7);
+    o.connect(g).connect(ac.destination); o.start(t); l.start(t); o.stop(t + .72); l.stop(t + .72);
+  } catch { }
+}
+const projV = v => { const r = renderer.domElement.getBoundingClientRect(), p = v.clone().project(camera); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
+const worldOf = (obj, local) => obj.localToWorld(local.clone());
+
+/* ---------- rubber dog: stretch handles ---------- */
+const HANDLES = [];
+const QI = new THREE.Quaternion();
+function addHandle(name, kind, obj, tip, axis) { HANDLES.push({ name, kind, obj, tip, axis, base: obj.position.clone(), baseScale: obj.scale.clone(), q: new THREE.Quaternion(), s: 1, off: new V3(), grab: null }); }
+addHandle('head', 'move', rig.headG, new V3(0, .33, -.02));
+rig.ears.forEach(e => addHandle('ear', 'limb', e.piv, new V3(e.s * .07, -.24, 0), 'y'));
+rig.legs.forEach(l => addHandle('leg', 'limb', l.piv, new V3(0, -.25, .025), 'y'));
+addHandle('tail', 'limb', rig.tailG, new V3(0, .12, -.22), 'z');
+rig.nose = rig.rootBone.children.find(c => c.isMesh && Math.abs(c.position.z - .42) < .01 && Math.abs(c.position.y - .57) < .01);
+if (rig.nose) addHandle('nose', 'limb', rig.nose, new V3(0, 0, .1), 'z');
+const BODY = { sx: 1, sy: 1, grab: null, s0x: 1, s0y: 1 };
+let snap = null;   // the rubber-band snap back after a boop
+const stretched = () => HANDLES.some(h => h.s !== 1 || h.off.lengthSq() > 1e-6 || h.q.angleTo(QI) > 1e-3) || BODY.sx !== 1 || BODY.sy !== 1;
+function nearestHandle(sx, sy) {
+  let best = null, bd = 80;
+  for (const h of HANDLES) { const p = projV(worldOf(h.obj, h.tip)); const d = Math.hypot(p.x - sx, p.y - sy); if (d < bd) { bd = d; best = h; } }
+  return best;
+}
+function noseHit(sx, sy) {
+  if (!rig.nose) return false;
+  const c = projV(rig.nose.getWorldPosition(new V3())), e = projV(rig.nose.localToWorld(new V3(.17, 0, 0)));
+  return Math.hypot(sx - c.x, sy - c.y) < Math.max(30, Math.hypot(e.x - c.x, e.y - c.y) * 1.4);
+}
+function boop() {
+  P.happy = 1; dog.lastTouch = performance.now();
+  releaseGrabs();
+  if (stretched()) {
+    snap = { t: 0, items: HANDLES.map(h => ({ h, q0: h.q.clone(), s0: h.s, off0: h.off.clone() })), sx0: BODY.sx, sy0: BODY.sy };
+    boing(); say(pick(['BOING!', 'boop → BOING', 'SPROING!']), 1.4);
+  } else {
+    bark(1); say(pick(['boop!', 'hehe. boop.', '*snrk*', 'BOOP BACK']), 1.1); dog.sq = .85;
+    if (['idle', 'sit', 'attend'].includes(dog.state) && Math.random() < .35) setState('sneeze', .9);
+  }
+}
+const _tmp = new V3(), _d = new V3(), _u = new V3();
+function applyStretch(dt) {
+  if (snap) {
+    snap.t += dt; const t = snap.t, k = t > 1.3 ? 0 : Math.exp(-4.5 * t) * Math.cos(17 * t);
+    for (const it of snap.items) { it.h.q.copy(QI).slerp(it.q0, k); it.h.s = 1 + (it.s0 - 1) * k; it.h.off.copy(it.off0).multiplyScalar(k); }
+    BODY.sx = 1 + (snap.sx0 - 1) * k; BODY.sy = 1 + (snap.sy0 - 1) * k;
+    if (t > 1.3) { snap = null; HANDLES.forEach(h => { h.q.identity(); h.s = 1; h.off.set(0, 0, 0); }); BODY.sx = BODY.sy = 1; }
+  }
+  for (const h of HANDLES) {
+    if (h.grab) {
+      // pull: the finger's spot on the screen, at the depth of the part being pulled
+      const g = h.grab, w = screenToWorld(g.sx, g.sy); _tmp.set(w.x, w.y, g.z);
+      const par = h.obj.parent; par.worldToLocal(_tmp);
+      if (h.kind === 'move') { _d.copy(_tmp).sub(h.base).sub(h.tip); if (_d.length() > 3) _d.setLength(3); h.off.copy(_d); }
+      else {
+        _d.copy(_tmp).sub(h.obj.position); const L0 = h.tip.length();
+        h.s = clamp(_d.length() / L0, .5, 8);
+        _u.copy(h.tip).applyQuaternion(h.obj.quaternion).normalize();
+        if (_d.lengthSq() > 1e-6) h.q.setFromUnitVectors(_u, _d.normalize());
+      }
+    }
+    if (h.kind === 'move') h.obj.position.copy(h.base).add(h.off);
+    else {
+      if (h.q.angleTo(QI) > 1e-4) h.obj.quaternion.premultiply(h.q);
+      h.obj.scale.copy(h.baseScale); if (h.s !== 1) h.obj.scale[h.axis] *= h.s;
+    }
+  }
+  if (BODY.grab) {
+    const g = BODY.grab, pin = PT.get(g.pin), me = PT.get(g.id);
+    if (pin && me) { const dx = Math.abs(me.sx - pin.sx), dy = Math.abs(me.sy - pin.sy), hpx = H0 * PPUpx(); BODY.sx = clamp(BODY.s0x + (dx - g.dx0) / hpx, .45, 4); BODY.sy = clamp(BODY.s0y + (dy - g.dy0) / hpx, .45, 4); }
+  }
+}
+function PPUpx() { const a = worldToScreen(0, 0), b = worldToScreen(1, 0); return Math.abs(b.x - a.x) || 60; }
+
+/* ---------- fingers ---------- */
+const PT = new Map();   // pointerId -> { role, sx, sy, ... }
+const onDogRoles = new Set(['touch', 'held', 'pet', 'pin', 'stretch']);
+function dogFingers() { return [...PT.values()].filter(p => onDogRoles.has(p.role)); }
+cv3.addEventListener('pointerdown', e => {
+  if (viewMode === 'walk' || AR.on) return;
+  if (PT.has(e.pointerId)) fingerUp(e);
+  const w = screenToWorld(e.clientX, e.clientY);
+  Object.assign(pointer, w, { on: true });
+  const p = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x0: w.x, y0: w.y, t0: performance.now(), moved: 0, rev: 0, lastDir: 0, acc: 0, petT: 0 };
+  PT.set(e.pointerId, p);
+  try { cv3.setPointerCapture(e.pointerId); } catch { }
+  const on = here() && dog.here && (overDog(w) || noseHit(e.clientX, e.clientY)) && !['leap', 'dash', 'gone', 'offscreen'].includes(dog.state);
+  if (!on) {
+    // a finger on the glass, not on him
+    p.role = 'glass'; addPrint('finger', e.clientX, e.clientY, rnd(13, 17), rnd(-.5, .5));
+    if (MODE === 'app' && here() && dog.here && ['idle', 'sit', 'walk', 'lie', 'tilt'].includes(dog.state)) {
+      wakeUp(); if (Math.random() < .35) { setState('tilt', 1.1); dog.tiltSide = Math.sign(w.x - dog.x) || 1; say('?', .9); setTimeout(() => { if (dog.state === 'tilt') goTo(w.x, 3.6); }, 700); } else goTo(w.x, 3.6);
+    }
+    return;
+  }
+  const others = dogFingers().filter(q => q.id !== e.pointerId);
+  if (others.length) {
+    // a second finger: the first one holds him, this one pulls whatever it lands on
+    const first = others.find(q => q.role !== 'stretch') || others[0];
+    if (first.role === 'held') { drag = null; document.body.classList.remove('dragging'); dog.vx = dog.vy = 0; }
+    if (first.role !== 'stretch') first.role = 'pin';
+    if (!['stretch'].includes(dog.state)) { setState('stretch', 1e9); dog.y = Math.max(supportY(), Math.min(dog.y, supportY() + .01)); dog.face = 0; if (!stretched()) say(pick(['!?', 'hey!', 'what are you doing', 'eep']), 1.2); }
+    const h = nearestHandle(e.clientX, e.clientY);
+    if (h) { p.role = 'stretch'; p.h = h; snap = null; h.grab = { sx: e.clientX, sy: e.clientY, z: worldOf(h.obj, h.tip).z }; }
+    else { p.role = 'stretch'; p.body = true; snap = null; BODY.grab = { id: p.id, pin: first.id, dx0: Math.abs(e.clientX - first.sx), dy0: Math.abs(e.clientY - first.sy) }; BODY.s0x = BODY.sx; BODY.s0y = BODY.sy; }
+    return;
+  }
+  p.role = 'touch'; p.nose = noseHit(e.clientX, e.clientY);
+  wakeUp();
+  if (!['air', 'jumpUp', 'hang', 'glass', 'zoom'].includes(dog.state)) { if (dog.state !== 'belly') setState('attend', 1e9); dog.face = 0; }
+  if (leash.visible) p.leash = true;
+});
+cv3.addEventListener('pointermove', e => {
+  const w = screenToWorld(e.clientX, e.clientY); pointer.x = w.x; pointer.y = w.y;
+  const p = PT.get(e.pointerId); if (!p) return;
+  const dxs = e.clientX - p.sx; p.sx = e.clientX; p.sy = e.clientY;
+  if (p.role === 'glass') { wipeGlass(e.clientX, e.clientY); return; }
+  if (p.role === 'stretch') { if (p.h) { p.h.grab.sx = e.clientX; p.h.grab.sy = e.clientY; } return; }
+  if (p.role === 'pin') return;
+  if (p.role === 'held') {
+    const now = performance.now(); drag.hist.push({ x: w.x, y: w.y, t: now }); while (drag.hist.length > 2 && now - drag.hist[0].t > 90) drag.hist.shift(); drag.moved++;
+    return;
+  }
+  // touch or pet: rubbing back and forth pets him; a clear pull picks him up
+  p.moved++;
+  if (Math.abs(dxs) > 1.5) { const dir = Math.sign(dxs); if (p.lastDir && dir !== p.lastDir) p.rev++; p.lastDir = dir; }
+  const far = Math.hypot(w.x - p.x0, w.y - p.y0);
+  if (p.role === 'touch') {
+    if (p.rev >= 2) { p.role = 'pet'; setState(dog.state === 'belly' ? 'belly' : 'pet', 1e9); p.petT = 0; say(pick(['♡', 'mmm', '*leans in*']), 1); }
+    else if (far > .45 && (p.rev < 1 || far > .9)) {
+      p.role = 'held';
+      drag = { id: e.pointerId, ox: dog.x - p.x0, oy: dog.y - p.y0, hist: [{ x: w.x, y: w.y, t: performance.now() }], t0: p.t0, moved: 1, leash: p.leash };
+      setState('held', 99); dog.face = 0; dog.plat = null; document.body.classList.add('dragging');
+    }
+  }
+  if (p.role === 'pet') {
+    dog.lastTouch = performance.now(); P.happy = 1;
+    p.petT += .016 * Math.min(3, Math.abs(dxs) / 4 + .3);
+    if (dog.state !== 'belly' && p.petT > 2.4 && !p.flop) { p.flop = true; if (Math.random() < .55) { setState('belly', 1e9); dog.bellySide = Math.random() < .5 ? -1 : 1; say(pick(['BELLY RUBS', '♡♡♡', '*flop*']), 1.4); } }
+  }
+});
+function fingerUp(e) {
+  const p = PT.get(e.pointerId); PT.delete(e.pointerId);
+  if (!PT.size) pointer.on = false;
+  if (!p) return;
+  if (p.role === 'stretch') {
+    if (p.h) p.h.grab = null; if (p.body) BODY.grab = null;
+    if (!dogFingers().some(q => q.role === 'stretch')) releaseGrabs();
+    if (!dogFingers().length) endStretch();
+    return;
+  }
+  if (p.role === 'pin') { if (!dogFingers().some(q => q.role === 'stretch')) endStretch(); else { const nxt = dogFingers()[0]; if (nxt) nxt.role = 'pin'; } return; }
+  if (p.role === 'touch') {
+    const tap = performance.now() - p.t0 < 350 && p.moved < 6;
+    if (tap && (p.nose || noseHit(e.clientX, e.clientY))) { boop(); setState('idle', 1.5); return; }
+    if (tap && p.leash) { setState('idle', 3); showNudge(); return; }
+    if (tap) { dog.vy = 4.5; dog.vx = 0; dog.y = Math.max(dog.y, supportY() + .01); setState('air', 9); say(pick(['WOOF!', 'HI!', 'HEHE!', '♡']), 1.1); bark(1); P.happy = 1; return; }
+    setState('idle', 1.5); return;
+  }
+  if (p.role === 'pet') { if (dog.state === 'belly') setState('belly', 1.6); else setState('sit', rnd(2, 3)); if (Math.random() < .25 && here()) commit({}, pick(['Got pets. Best part of the day.', 'Someone scratched the good spot.', 'Belly rubs. No notes.'])); return; }
+  if (p.role === 'held') {
+    document.body.classList.remove('dragging');
+    const h = drag.hist, a = h[0], b = h[h.length - 1], dt = Math.max(16, b.t - a.t) / 1000;
+    drag = null;
+    dog.vx = clamp((b.x - a.x) / dt, -38, 38); dog.vy = clamp((b.y - a.y) / dt, -30, 32);
+    dog.spin = -dog.vx * .5; setState('air', 9);
+    if (Math.hypot(dog.vx, dog.vy) > 9) say(pick(['WHEE!', 'WOO!', 'AWOOO!']), 1);
+  }
+}
+cv3.addEventListener('pointerup', fingerUp); cv3.addEventListener('pointercancel', fingerUp);
+function releaseGrabs() { for (const h of HANDLES) h.grab = null; BODY.grab = null; }
+function endStretch() {
+  releaseGrabs();
+  for (const q of [...PT.values()]) if (q.role === 'pin') q.role = 'touch-done';
+  if (dog.state === 'stretch') { setState('idle', 2); if (stretched()) say(pick(['…I feel weird', 'boop my nose to fix me', 'am I long now?']), 2); }
+}
+
+/* ---------- habits ---------- */
+const ACTS = [['zoom', 12], ['spin', 9], ['bow', 11], ['yawn', 10], ['sneeze', 6], ['scratch', 10], ['shake', 8], ['lie', 12], ['tilt', 8], ['lick', 6]];
+function idleAct() {
+  if (!(here() && dog.here) || Math.random() > .5) return false;
+  let r = Math.random() * ACTS.reduce((s, a) => s + a[1], 0), act = ACTS[0][0];
+  for (const [a, w] of ACTS) { r -= w; if (r <= 0) { act = a; break; } }
+  const p = platformById(dog.plat); if (act === 'zoom' && p && p.x1 - p.x0 < 6) act = 'shake';
+  switch (act) {
+    case 'zoom': setState('zoom', rnd(3, 4.5)); dog.zoomDir = Math.random() < .5 ? -1 : 1; say('ZOOMIES', 1.1); break;
+    case 'spin': setState('spin', rnd(1.8, 2.6)); dog.spinYaw = P.yaw; say(pick(['TAIL!!', '*chomp*', 'I’ll get it']), 1.3); break;
+    case 'bow': setState('bow', 1.8); dog.face = 0; say('PLAY?', 1.3); bark(1); break;
+    case 'yawn': setState('yawn', 1.7); say('*yaaawn*', 1.4); break;
+    case 'sneeze': setState('sneeze', .9); break;
+    case 'scratch': setState('scratch', rnd(1.6, 2.4)); break;
+    case 'shake': setState('shake', 1.1); say('*shake shake*', 1); break;
+    case 'lie': setState('lie', rnd(4, 8)); break;
+    case 'tilt': setState('tilt', 1.5); dog.tiltSide = Math.random() < .5 ? -1 : 1; dog.face = 0; say('?', .9); break;
+    case 'lick': startLick(); break;
+  }
+  return true;
+}
+function goOffscreen(side) { setState('offscreen', 1.6); dog.offSide = side; say(pick(['WAAA', 'byeee', '!!!']), .9); }
+function lifeStep(dt) {
+  const s = dog.state;
+  switch (s) {
+    case 'zoom': {
+      dog.vx = damp(dog.vx, dog.zoomDir * 8.5, 5, dt); dog.x += dog.vx * dt; dog.face = Math.sign(dog.vx) || dog.face;
+      if (dog.x > supportX1() - 1.3) dog.zoomDir = -1; if (dog.x < supportX0() + 1.3) dog.zoomDir = 1;
+      if (dog.st > dog.dur) { setState('idle', 2); dog.face = 0; say('*pant pant*', 1.6); P.happy = 1; }
+      return true;
+    }
+    case 'spin':
+      dog.vx = 0; dog.spinYaw += dt * 11;
+      if (dog.st > dog.dur) { P.yaw = Math.atan2(Math.sin(P.yaw), Math.cos(P.yaw)); setState('dizzy', 1.1); say('@ @', 1); }
+      return true;
+    case 'sneeze':
+      dog.vx = 0; if (dog.st > .45 && !dog.sneezed) { dog.sneezed = true; say('ACHOO!', 1); dog.sq = .8; }
+      if (dog.st > dog.dur) { dog.sneezed = false; setState('idle', 1.5); }
+      return true;
+    case 'dizzy': case 'bow': case 'yawn': case 'scratch': case 'shake': case 'lie': case 'tilt': case 'attend': case 'stretch': case 'pet': case 'belly':
+      dog.vx = damp(dog.vx, 0, 8, dt);
+      if (dog.st > dog.dur) { if (s === 'lie' && Math.random() < .3) setState('sleep', 1e9); else think(); }
+      return true;
+    case 'glass':
+      dog.vx = 0; if (dog.st > dog.dur) { setState('sit', 3); dog.face = 0; }
+      return true;
+    case 'offscreen': {
+      const ex = edgeX();
+      if (dog.st < .9) { dog.vy -= G * dt; dog.x += dog.vx * dt; dog.y += dog.vy * dt; dog.roll += dog.spin * dt; return true; }
+      if (dog.st > dog.dur) {
+        // back from the side he left, running
+        const side = dog.offSide; dog.x = side * (ex + 1.2); dog.y = floorY; dog.plat = null; dog.vy = 0; dog.roll = 0; dog.spin = 0;
+        goTo(side * (ex - 3), 5.5, () => { setState('bow', 1.5); say(pick(['AGAIN!', 'again again', 'that was GREAT']), 1.4); bark(2); });
+      }
+      return true;
+    }
+  }
+  return false;
+}
+/* ---------- the lick ---------- */
+let greeted = false;
+function maybeGreet() {
+  if (greeted) return; greeted = true;
+  if (!(here() && dog.here)) return;
+  if (!qs.has('lick') && Math.random() > .6) return;
+  setTimeout(startLick, 1100);
+}
+function startLick() {
+  if (!(here() && dog.here) || ['air', 'held', 'leap', 'hang', 'jumpUp', 'glass', 'stretch', 'offscreen'].includes(dog.state) || viewMode === 'walk' || AR.on) return;
+  wakeUp(); say('!!', .7);
+  const tx = MODE === 'overlay' ? clamp(dog.x + (Math.random() < .5 ? -1.5 : 1.5), supportX0() + 1.5, supportX1() - 1.5) : clamp(0, supportX0() + 1.5, supportX1() - 1.5);
+  goTo(tx, 5.2, () => { setState('glass', 5.6); dog.face = 0; dog.lick = { n: -1, stroke: null, nose: false, paws: false, hi: false }; });
+}
+P.near = 0; P.paws = 0;
+const LIFE_STATES = ['bow', 'lie', 'yawn', 'scratch', 'shake', 'tilt', 'belly', 'pet', 'dizzy', 'zoom'];
+for (const n of LIFE_STATES) P[n] = 0;
+// runs inside pose(), after the base pose: habits, the lick, then the rubber stretch
+function poseExtra(dt, st) {
+  for (const n of LIFE_STATES) P[n] = damp(P[n], st === n ? 1 : 0, n === 'belly' ? 5 : 7, dt);
+  const shakeW = Math.sin(clock * 38) * .32 * P.shake;
+  for (const l of rig.legs) {
+    let a = P.bow * (l.front ? -1.05 : .15) + P.lie * (l.front ? -1.3 : 1.15) + P.belly * ((l.front ? .9 : -.9) + Math.sin(clock * 9 + l.lx * 7) * .25);
+    if (!l.front && l.side < 0) a += P.scratch * (-1.1 + Math.sin(clock * 32) * .45);
+    l.piv.rotation.x += a;
+  }
+  rig.rollP.rotation.x += P.bow * .42 + P.lie * .04;
+  rig.rollP.rotation.z += P.belly * 2.7 * (dog.bellySide || 1) + shakeW + Math.sin(clock * 5) * .22 * P.dizzy;
+  rig.poseG.position.y += -P.bow * .06 - P.lie * .2 - P.belly * .02;
+  rig.headG.rotation.x += -.5 * P.yawn - .12 * P.bow + (dog.state === 'sneeze' && dog.st > .4 && dog.st < .62 ? .55 : 0) + P.scratch * .1 + P.lie * .3;
+  rig.headG.rotation.z += .38 * P.tilt * (dog.tiltSide || 1) + .12 * P.pet + P.scratch * .25;
+  for (const e of rig.ears) e.piv.rotation.z += e.s * (Math.sin(clock * 38) * .5 * P.shake + .25 * P.tilt * (dog.tiltSide || 1) * e.s);
+  rig.tailG.rotation.y += Math.sin(clock * 22) * .5 * (P.bow + P.pet + P.belly);
+  if (rig.eyesG) rig.eyesG.scale.y = Math.max(.08, Math.min(rig.eyesG.scale.y, 1 - .7 * P.yawn - .55 * P.pet - .3 * P.belly));
+  if (rig.tongueG && (P.yawn > .3 || P.pet > .4 || P.belly > .4 || P.zoom > .3)) rig.tongueG.visible = !leash.visible;
+  // the lick: up to the glass, nose and paws on it, four licks, then back
+  const g = dog.state === 'glass' && viewMode !== 'walk';
+  P.near = damp(P.near, g && dog.st < 4.5 ? 1 : 0, 4.2, dt); P.paws = damp(P.paws, g && dog.st > .7 && dog.st < 4.3 ? 1 : 0, 7, dt);
+  const K = 1 + (MODE === 'overlay' ? 1.25 : 1.85) * P.near;
+  rig.root.scale.set(K * BODY.sx, K * BODY.sy, K);
+  if (P.near > .001) { rig.root.position.y -= P.near * (MODE === 'overlay' ? .5 : 1.25); rig.yawG.rotation.y *= (1 - P.near); P.yaw *= (1 - P.near * .2); rig.headG.rotation.y *= (1 - P.near); }
+  for (const l of rig.legs) if (l.front) l.piv.rotation.x += -2.25 * P.paws;
+  rig.rollP.rotation.x += -.22 * P.paws;
+  rig.tongueG.scale.set(1, 1, 1); rig.tongueG.rotation.set(0, 0, 0);
+  if (g) {
+    const t = dog.st, L = dog.lick;
+    rig.root.updateMatrixWorld(true);
+    if (t > .72 && !L.nose && rig.nose) { L.nose = true; const p = projV(rig.nose.getWorldPosition(new V3())); addPrint('nose', p.x, p.y, 26 * K / 2.85, 0); bark(1); }
+    if (t > 1.0 && !L.paws) { L.paws = true; for (const l of rig.legs) if (l.front) { const p = projV(worldOf(l.piv, new V3(0, -.25, .03))); addPrint('paw', p.x, p.y, 22 * K / 2.85, l.side * .3); } }
+    if (t > 1.1 && t < 4.1) {
+      const u = (t - 1.1) / .75, n = Math.floor(u), ph = u - n, ext = Math.sin(ph * Math.PI);
+      rig.tongueG.visible = true;
+      rig.tongueG.scale.set(1.5, 1 + 3.4 * ext, 1.5);
+      rig.tongueG.rotation.x = -.35 - 1.5 * ph; rig.tongueG.rotation.z = (n % 2 ? .4 : -.4) * (1 - ph * 1.6);
+      if (n !== L.n) { L.n = n; L.stroke = newStroke(); slurp(); }
+      if (ext > .3) { rig.tongueG.updateMatrixWorld(true); const p = projV(worldOf(rig.tongueG, new V3(0, -.1, .05))); addSlime(L.stroke, p.x, p.y, 34 * K / 2.85); }
+    }
+    if (t > 4.4 && !L.hi) { L.hi = true; say(pick(['HI!! I missed you', 'HELLO!!', 'you’re back!!']), 2); bark(2); P.happy = 1; }
+  }
+  applyStretch(dt);
+}
+/* ---------- test items ---------- */
+const TEST_KIT = ['cap-red', 'party-hat', 'round-glasses', 'sunglasses', 'bandana-blue', 'bowtie-yellow', 'backpack-blue', 'cape-red'];
+function addTestItems() {
+  if (needHim()) return;
+  const owned = new Set((S.bag || []).map(b => b.id));
+  const add = TEST_KIT.filter(id => !owned.has(id)).map(id => ({ id, t: Date.now(), test: true }));
+  if (!add.length) { toast('He already has every test item.'); return; }
+  commit({ bag: [...(S.bag || []), ...add] }, 'A box of test clothes showed up. Fashion week.');
+  toast(`Added ${add.length} test items: 2 per slot.`); renderWardrobe();
+}
+$('#testItems').onclick = addTestItems;
+addEventListener('pointerdown', () => { try { ac?.resume(); } catch { } }, { capture: true });
 
 /* =====================================================================
    LAPTOP: installed from the Claude desktop app. A see-through window over the whole
@@ -2263,6 +2639,7 @@ function frame(now) {
   if (viewMode === 'walk') walkPose(dt);
   else if (rig.root.visible) { step(dt); pose(dt); }
   bubbleFollow(dt);
+  if (viewMode !== 'walk') drawGlass(dt);
   wearFrame(dt);
   renderer.render(scene, camera);
 }
@@ -2285,7 +2662,9 @@ function frame(now) {
   }
   bootApp(false);
 })();
-window.__sprout = { get S() { return S; }, get dog() { return dog; }, get net() { return net; }, get W() { return W; }, get myId() { return myId; }, sendVia, startWalk, endWalk, onMove, openWardrobe, get platforms() { return platforms; }, OV, ITEMS, rig, startAR, arExit, get viewMode() { return viewMode; }, doors: () => doors };
+window.__sprout = { get S() { return S; }, get dog() { return dog; }, get net() { return net; }, get W() { return W; }, get myId() { return myId; }, sendVia, startWalk, endWalk, onMove, openWardrobe, get platforms() { return platforms; }, OV, ITEMS, rig, startAR, arExit, get viewMode() { return viewMode; }, doors: () => doors,
+  life: { hs: () => [HANDLES.map(h => [h.name, +h.s.toFixed(3), +h.q.angleTo(QI).toFixed(4), +h.off.length().toFixed(3), !!h.grab]), [BODY.sx, BODY.sy, !!BODY.grab], snap && snap.t], snap: () => snap && snap.t, bubble: () => document.querySelector('#bubble').textContent, pt: () => [...PT.values()].map(p => p.role), startLick, boop, setState, stretched, marks, act: n => { const old = Math.random; Math.random = () => 0; try { ACTS.splice(0, ACTS.length, ...ACTS.sort((a, b) => (a[0] === n ? -1 : b[0] === n ? 1 : 0))); idleAct(); } finally { Math.random = old; } },
+    handles: () => HANDLES.map(h => ({ name: h.name, ...projV(worldOf(h.obj, h.tip)) })), nose: () => projV(rig.nose.getWorldPosition(new V3())), body: () => worldToScreen(dog.x, dog.y + H0 * .5) } };
 </script>
 </body>
 </html>
