@@ -1,0 +1,8 @@
+{
+  "title": "TERRÆ — Jungle Test Room",
+  "blurb": "The Wanderer: wrecking-ball strength, butterfly float. 10× jumps, all-fours sprints, wall runs, vine swings and a sword that slices anything in one swing.",
+  "date": "2026-12-05",
+  "updated": "2026-12-05",
+  "tags": ["3d", "action", "mobile", "prototype"],
+  "controls": "Left thumb move, JUMP (hold = higher), SLASH; drag right side for camera. Desktop: WASD, Space, click/J, drag."
+}
