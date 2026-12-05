@@ -1,0 +1,14 @@
+{
+  "title": "Maskonaut",
+  "blurb": "Wear 3D heads or your own drawings that ride your face in photos and videos. Face tracking follows your head's position and turn, and each mask has several heads for different expressions: tap to swap, or let your face do it (smile, open your mouth, frown, pucker, close your eyes, turn or tilt your head) with thresholds you tune against live meters. Import 3D meshes (.glb, .gltf, .obj) or 2D drawings (.png, .jpg, .svg): one overlay for every head, or a whole set with each file assigned to an expression. An Adjust toggle lets you move, size, stretch, deepen and tilt the mask on your live face so ears, hair and jaw stay covered. Comes with an astronaut whose visor shows your expression in LEDs, a low-poly fox and a boxbot, plus hats, horns, halos and shades.",
+  "date": "2026-11-29",
+  "updated": "2026-11-29",
+  "tags": [
+    "mobile",
+    "camera",
+    "3d",
+    "creative"
+  ],
+  "controls": "Start camera, then tap a head at the bottom to swap; the Auto switch changes heads from your expressions. The frame button (next to the gallery) toggles Adjust: drag to move, pinch to resize, Stretch to widen or lengthen. Pencil opens the editor (Masks, Heads, Parts, Fit) with Import. Shutter takes a photo or records video. Computer: 1–9 heads, A auto switch, F adjust, arrows nudge, Space shutter",
+  "artifact": "https://claude.ai/artifact/TCo1UA9y59FKKN8Asmx6Ur"
+}
