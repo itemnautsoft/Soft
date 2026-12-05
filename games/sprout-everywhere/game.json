@@ -1,8 +1,8 @@
 {
  "title": "Sprout Everywhere",
- "blurb": "One Sprout across all your devices. He walks on your laptop's windows, comes on walks on your phone (sniffing out hats on your NextQuest map), and turns up in your room in AR.",
+ "blurb": "One Sprout across all your devices. At home on your phone in the Sea Room with Sage the cat, out on your laptop's windows, and in Net Park on the Quest, a floating plaza on the network you can step into.",
  "date": "2026-12-04",
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "tags": [
   "mobile",
   "gps",
@@ -11,6 +11,6 @@
   "pet",
   "cross-device"
  ],
- "controls": "Fling him at a door to send him to another device. Two fingers: hold him and pull his head, ears, legs, tail or nose; boop his nose to snap back. Rub to pet. Walk: GPS, or \u2725 for practice arrows.",
+ "controls": "Fling him at a door to send him to another device. Tap Sage for a purr (or a snub). Two fingers: hold him and pull his head, ears, legs, tail or nose; boop his nose to snap back. Quest: Step in to stand in Net Park. Walk: GPS, or ✥ for practice arrows.",
  "artifact": "https://claude.ai/artifact/VgfNuSPZCQ8sxdzWDgX2gM"
 }

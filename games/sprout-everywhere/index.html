@@ -87,6 +87,7 @@
   .bubble{position:fixed;left:0;top:0;z-index:6;transform:translate(-50%,-100%);background:#fff;border:2px solid var(--ink);border-radius:14px;padding:3px 10px;font-size:16px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
   .bubble:after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink);border-bottom:0}
   .bubble.on{opacity:1}
+  .bubble.cat{font-size:14px;background:#f7f4ee}
   #toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:rgba(29,29,36,.92);color:var(--paper);padding:8px 14px;border-radius:var(--r);font-size:14px;font-weight:800;text-align:center;max-width:86vw;opacity:0;transition:opacity .3s;pointer-events:none}
   #toast.on{opacity:1}
   #hint{left:var(--m);right:var(--m);bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
@@ -139,6 +140,7 @@
   <button class="act" id="bWalk" style="--c:var(--grn)"><span aria-hidden="true">🦮</span><small>Walk</small></button>
   <button class="act" id="bWear" style="--c:var(--yel)"><span aria-hidden="true">🧢</span><small>Wardrobe</small></button>
   <button class="act" id="bAR" style="--c:var(--org)"><span aria-hidden="true">📷</span><small>AR</small></button>
+  <button class="act" id="bStep" style="--c:var(--blu)" hidden><span aria-hidden="true">🌐</span><small>Step in</small></button>
   <button class="act" id="bDiary" style="--c:var(--blu)"><span aria-hidden="true">📖</span><small>Diary</small></button>
 </div>
 <div id="hint" class="ui"><span id="hintTxt">Waking Sprout up…</span></div>
@@ -153,6 +155,7 @@
   <div class="row" id="nudgeRow"></div>
 </div>
 <div id="bubble" class="bubble"></div>
+<div id="catBubble" class="bubble cat"></div>
 <div id="toast" role="status"></div>
 
 <!-- walk -->
@@ -213,12 +216,17 @@ renderer.toneMapping = THREE.NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.className = 'three';
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8bf9c, 1.5));
+const seHemi = new THREE.HemisphereLight(0xffffff, 0xd8bf9c, 1.5); scene.add(seHemi);
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.2); sun.position.set(3, 7, 6); scene.add(sun);
-const camera = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+// flat side view (laptop overlay, walks) uses the orthographic camera; the phone home and the
+// Quest net world use a perspective camera looking down Sprout's lane (z = 0)
+const camO = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+const camP = new THREE.PerspectiveCamera(60, 1, .05, 900);
+let camera = camO;
 
 /* ---------- Sprout's model (same build as Sea Room) ---------- */
 function canvasTex(w, h, draw) {
@@ -682,9 +690,9 @@ const store = {
 };
 const ua = navigator.userAgent;
 const ROOMS = {
-  phone: { room: 'Pocket', icon: '📱', name: 'Phone', bg: '#1fa3ff', floor: 0xd6efff },
+  phone: { room: 'Sea Room', icon: '📱', name: 'Phone', bg: '#1fa3ff', floor: 0xd6efff },
   desktop: { room: 'Window', icon: '💻', name: 'Laptop', bg: '#ffd60a', floor: 0xfff3b8 },
-  vr: { room: 'Yard', icon: '🥽', name: 'Quest', bg: '#ff8a2b', floor: 0xffd9b8 }
+  vr: { room: 'Net Park', icon: '🥽', name: 'Quest', bg: '#ff8a2b', floor: 0xffd9b8 }
 };
 let KIND = /OculusBrowser|Quest|Pico/i.test(ua) ? 'vr'
   : (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820) ? 'phone' : 'desktop';
@@ -945,11 +953,15 @@ const floorMat = new THREE.MeshStandardMaterial({ color: R.floor, roughness: .95
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 22), floorMat); floor.rotation.x = -Math.PI / 2; room.add(floor);
 const floorLine = new THREE.Mesh(new THREE.PlaneGeometry(200, .035), new THREE.MeshBasicMaterial({ color: 0x1d1d24 })); floorLine.rotation.x = -Math.PI / 2; room.add(floorLine);
 const bed = new THREE.Group(); room.add(bed);
-{
-  const cushion = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, .22, 40), new THREE.MeshStandardMaterial({ color: 0x2b2d70, roughness: .85 }));
-  cushion.position.y = .11; bed.add(cushion);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.08, .2, 16, 48), new THREE.MeshStandardMaterial({ color: 0xff8a2b, roughness: .8 }));
-  rim.rotation.x = Math.PI / 2; rim.position.y = .2; bed.add(rim);
+const bedCushion = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, .22, 40), new THREE.MeshStandardMaterial({ color: 0x2b2d70, roughness: .85 }));
+const bedRim = new THREE.Mesh(new THREE.TorusGeometry(1.08, .2, 16, 48), new THREE.MeshStandardMaterial({ color: 0xff8a2b, roughness: .8 }));
+bedCushion.position.y = .11; bedRim.rotation.x = Math.PI / 2; bedRim.position.y = .2; bed.add(bedCushion, bedRim);
+bedCushion.receiveShadow = bedRim.receiveShadow = bedRim.castShadow = true;
+// the bed matches where it sits: navy in the flat room, Sea Room cream and orange at home, glowing in the net world
+function bedLook(k) {
+  const BL = { flat: [0x2b2d70, 0xff8a2b, 0, 1], home: [0xf4e3c8, 0xff8a2b, 0, .72], net: [0xbfe4ff, 0x1fa3ff, .35, .8] }[k] || [0x2b2d70, 0xff8a2b, 0, 1];
+  bedCushion.material.color.setHex(BL[0]); bedRim.material.color.setHex(BL[1]);
+  bedRim.material.emissive.setHex(BL[1]); bedRim.material.emissiveIntensity = BL[2]; bed.scale.setScalar(BL[3]);
 }
 const pawMat = new THREE.MeshBasicMaterial({ color: 0x1d1d24, transparent: true, opacity: .22, depthWrite: false });
 const paws = new THREE.Group(); room.add(paws);
@@ -967,28 +979,54 @@ const leash = new THREE.Group();
 }
 
 let viewMode = 'room';   // room | overlay | walk
+// which 3D space the app room shows: the phone lives in the Sea Room, the Quest in the net world.
+// The laptop's room (when it isn't the overlay) keeps the plain flat room.
+const SPACE = qs.get('space') || (KIND === 'phone' ? 'home' : KIND === 'vr' ? 'net' : 'flat');
+const spaceOn = () => MODE === 'app' && viewMode === 'room' && !AR.on && SPACE !== 'flat';
 function layout() {
   const cv = renderer.domElement;
-  const W = viewMode === 'walk' ? innerWidth : innerWidth, H = viewMode === 'walk' ? Math.round(innerHeight * .3) : innerHeight;
+  const W = innerWidth, H = viewMode === 'walk' ? Math.round(innerHeight * .3) : innerHeight;
   renderer.setSize(W, H, false); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  if (viewMode === 'overlay') {
-    PPU = clamp(H / 7.2, 62, 80);           // ~125 px tall dog
-    VW = W / PPU; VH = H / PPU;
-    camera.position.set(0, 0, 20); camera.lookAt(0, 0, 0);
-    floorY = -VH / 2 + .02; room.visible = false;
-  } else if (viewMode === 'walk') {
-    VH = 3.2; VW = VH * W / H;
-    camera.position.set(0, 2.2, 20); camera.lookAt(0, 0, 0);
-    floorY = -VH / 2 + .35; room.visible = true; bed.visible = false;
+  const deep = spaceOn();
+  camera = deep ? camP : camO;
+  if (typeof homeShow === 'function') homeShow(deep && SPACE === 'home');
+  if (typeof netShow === 'function') netShow(deep && SPACE === 'net');
+  seHemi.visible = sun.visible = !deep;
+  document.body.classList.toggle('deep', deep);
+  if (deep) {
+    // perspective: a fixed camera looks down the lane; the lane's visible width sets VW
+    const v = (SPACE === 'home' ? homeCam : netCam)(W, H);
+    camP.aspect = W / H; camP.fov = v.fov; camP.position.copy(v.pos); camP.lookAt(v.at);
+    camP.updateProjectionMatrix(); camP.updateMatrixWorld();
+    floorY = 0; room.visible = true; floor.visible = floorLine.visible = false; bed.visible = true;
+    const mid = new V3(0, .9, 0).project(camP), sy = (1 - mid.y) / 2 * H;
+    VW = Math.min(v.maxW, -2 * screenToWorld(0, sy).x);
+    VH = screenToWorld(W / 2, 0).y - screenToWorld(W / 2, H).y;
+    PPU = H / VH;
+    bed.position.set(v.bedX, 0, -.1);
+    if (v.after) v.after();
   } else {
-    const portrait = H > W; VH = portrait ? 8.5 : 10.5; VW = VH * W / H;
-    camera.position.set(0, 3.6, 20); camera.lookAt(0, 0, 0);
-    floorY = -VH / 2 + (portrait ? 2.6 : 2.2); room.visible = true; bed.visible = true;
+    floor.visible = floorLine.visible = true;
+    if (viewMode === 'overlay') {
+      PPU = clamp(H / 7.2, 62, 80);           // ~125 px tall dog
+      VW = W / PPU; VH = H / PPU;
+      camO.position.set(0, 0, 20); camO.lookAt(0, 0, 0);
+      floorY = -VH / 2 + .02; room.visible = false;
+    } else if (viewMode === 'walk') {
+      VH = 3.2; VW = VH * W / H;
+      camO.position.set(0, 2.2, 20); camO.lookAt(0, 0, 0);
+      floorY = -VH / 2 + .35; room.visible = true; bed.visible = false;
+    } else {
+      const portrait = H > W; VH = portrait ? 8.5 : 10.5; VW = VH * W / H;
+      camO.position.set(0, 3.6, 20); camO.lookAt(0, 0, 0);
+      floorY = -VH / 2 + (portrait ? 2.6 : 2.2); room.visible = true; bed.visible = true;
+    }
+    camO.left = -VW / 2; camO.right = VW / 2; camO.top = VH / 2; camO.bottom = -VH / 2;
+    camO.updateProjectionMatrix(); camO.updateMatrixWorld();
+    floor.position.set(0, floorY, 9.5); floorLine.position.set(0, floorY + .003, -1.49);
+    bed.position.set(-Math.min(VW / 2 - 1.9, 2.6), floorY, -.4);
   }
-  camera.left = -VW / 2; camera.right = VW / 2; camera.top = VH / 2; camera.bottom = -VH / 2;
-  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  floor.position.set(0, floorY, 9.5); floorLine.position.set(0, floorY + .003, -1.49);
-  bed.position.set(-Math.min(VW / 2 - 1.9, 2.6), floorY, -.4);
+  bedLook(deep ? SPACE : 'flat');
   topY = screenToWorld(W / 2, 0).y;
   layoutDoors();
 }
@@ -1413,6 +1451,755 @@ function wearFrame(dt) {
   spinProps(wear.rg, dt, 1);
   wear.r2.render(wear.sc, wear.cam);
 }
+/* =====================================================================
+   HOME (phone): the Sea Room, from the Sea Room game itself. The room, the sea, the boats,
+   the gulls and the light come straight from games/sea-room. Sprout walks one lane across
+   the room (his z = 0 is the room's LANE); Sage the cat has the whole room to herself.
+   ===================================================================== */
+const HOME = (() => {
+const HW = new THREE.Group(); HW.visible = false; scene.add(HW);
+const LANE = 3.2;            // Sprout's lane, in room z
+HW.position.z = -LANE;
+/* ---------- room constants ---------- */
+const RW = 5, RL = 14, RH = 4.2, HX = RW / 2, HZ = RL / 2;
+
+
+
+/* ---------- sky ---------- */
+const sunDir = new V3(-.55, .36, -.75).normalize();
+const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: { uSun: { value: sunDir } },
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `uniform vec3 uSun; varying vec3 vD;
+    void main(){
+      vec3 d = normalize(vD); float h = d.y;
+      vec3 zen = vec3(.26,.58,.9), hor = vec3(.82,.93,.98);
+      vec3 c = mix(hor, zen, pow(clamp(h,0.,1.), .5));
+      float s = max(dot(d, uSun), 0.);
+      c += vec3(1.,.85,.6) * pow(s, 10.) * .35;
+      c = mix(c, vec3(1.,.98,.9), smoothstep(.9986,.9994,s));
+      if (h < 0.) c = mix(hor, vec3(.1,.45,.6), clamp(-h*6.,0.,1.));
+      gl_FragColor = vec4(c,1.);
+    }`
+}));
+sky.frustumCulled = false; sky.renderOrder = -10; HW.add(sky);
+
+/* ---------- ocean ---------- */
+const SEA_Y = -2.2;
+const oceanGeo = new THREE.PlaneGeometry(340, 340, 220, 220); oceanGeo.rotateX(-Math.PI / 2);
+const oceanMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uSun: { value: sunDir } },
+  vertexShader: `uniform float uTime; varying vec3 vW; varying vec3 vN;
+    void main(){
+      vec3 p = position; float h = 0.; vec2 g = vec2(0.);
+      float f = exp(-length(p.xz) / 120.);
+      vec2 D1 = normalize(vec2(.8,.6)), D2 = normalize(vec2(-.3,1.)), D3 = normalize(vec2(1.,-.4)), D4 = normalize(vec2(.2,.9));
+      float ph;
+      ph = dot(D1,p.xz)*.32 + uTime*1.1; h += .30*sin(ph); g += .30*.32*cos(ph)*D1;
+      ph = dot(D2,p.xz)*.55 + uTime*1.5; h += .16*sin(ph); g += .16*.55*cos(ph)*D2;
+      ph = dot(D3,p.xz)*.9  + uTime*2.0; h += .08*sin(ph); g += .08*.9*cos(ph)*D3;
+      ph = dot(D4,p.xz)*1.6 + uTime*2.7; h += .035*sin(ph); g += .035*1.6*cos(ph)*D4;
+      p.y += h*f; g *= f;
+      vN = normalize(vec3(-g.x, 1., -g.y));
+      vec4 w = modelMatrix * vec4(p,1.); vW = w.xyz;
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
+  fragmentShader: `uniform float uTime; uniform vec3 uSun; varying vec3 vW; varying vec3 vN;
+    void main(){
+      vec3 N = normalize(vN + vec3(sin(vW.x*3.1+uTime*2.3)*.05 + sin(vW.z*4.7-uTime*1.7)*.04, 0., cos(vW.z*3.3+uTime*1.9)*.05));
+      N = normalize(N);
+      vec3 V = normalize(cameraPosition - vW);
+      float fr = pow(1. - max(dot(N,V),0.), 4.);
+      vec3 deep = vec3(.04,.33,.47), shallow = vec3(.13,.6,.7), skyc = vec3(.78,.91,.98);
+      vec3 col = mix(deep, shallow, clamp(.45 + (N.y-.97)*8., 0., 1.));
+      col = mix(col, skyc, clamp(fr*.9, 0., .85));
+      vec3 R = reflect(-V, N);
+      float s = pow(max(dot(R, uSun), 0.), 220.);
+      col += vec3(1.,.95,.8) * s * 2.2;
+      float crest = smoothstep(.25, .45, vW.y + 2.2);
+      col = mix(col, vec3(.92,.97,1.), crest*.35);
+      float dist = length(vW.xz - cameraPosition.xz);
+      col = mix(col, vec3(.82,.93,.98), smoothstep(40., 165., dist));
+      gl_FragColor = vec4(col, 1.);
+    }`
+});
+const ocean = new THREE.Mesh(oceanGeo, oceanMat);
+ocean.position.y = SEA_Y; HW.add(ocean);
+
+/* distant scenery */
+function hazy(col) { return new THREE.MeshLambertMaterial({ color: col }); }
+const island = new THREE.Group();
+{
+  const a = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hazy(0x6f9fa0));
+  a.scale.set(1.6, .32, 1); a.position.set(-95, SEA_Y, -150); island.add(a);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hazy(0x82aeb0));
+  b.scale.set(2, .25, 1); b.position.set(120, SEA_Y, -190); island.add(b);
+  const lh = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.3, 9, 12), hazy(0xf2f2ee));
+  lh.position.set(-88, SEA_Y + 13, -148); island.add(lh);
+  const lt = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.2, 12), hazy(0xd9534a));
+  lt.position.set(-88, SEA_Y + 18.6, -148); island.add(lt);
+  const c = new THREE.Mesh(new THREE.SphereGeometry(18, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hazy(0x7aa8a8));
+  c.scale.set(1.8, .3, 1); c.position.set(-170, SEA_Y, 40); island.add(c);
+}
+HW.add(island);
+
+// sailboats
+const boats = [];
+function makeBoat(x, z, s) {
+  const g = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(4, .8, 1.3), hazy(0xffffff)); hull.position.y = .3; g.add(hull);
+  const sailGeo = new THREE.BufferGeometry();
+  sailGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, .7, 0, 0, 6, 0, 2, .9, 0, 0, .9, 0, 0, 4.6, 0, -1.6, .9, 0], 3));
+  sailGeo.computeVertexNormals();
+  const sail = new THREE.Mesh(sailGeo, new THREE.MeshLambertMaterial({ color: 0xfff6e8, side: THREE.DoubleSide })); g.add(sail);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.05, .2, 1.35), hazy(0xe2463c)); stripe.position.y = .55; g.add(stripe);
+  g.scale.setScalar(s); g.position.set(x, SEA_Y, z); HW.add(g);
+  boats.push({ g, sp: rnd(1.2, 2.2) * (Math.random() < .5 ? 1 : -1), z, x0: x });
+}
+makeBoat(-30, -70, 1); makeBoat(50, -110, 1.3); makeBoat(-70, 20, 1.1);
+
+// clouds
+function puffTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 14; i++) {
+    const px = rnd(40, 216), py = rnd(50, 90), r = rnd(22, 46);
+    const gr = x.createRadialGradient(px, py, 0, px, py, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.6, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const clouds = [];
+for (let i = 0; i < 9; i++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTexture(), transparent: true, depthWrite: false, fog: false }));
+  const a = rnd(0, Math.PI * 2), r = rnd(160, 260);
+  sp.position.set(Math.cos(a) * r, rnd(35, 85), Math.sin(a) * r);
+  sp.scale.set(rnd(70, 120), rnd(28, 40), 1);
+  HW.add(sp); clouds.push({ sp, a, r, w: rnd(.004, .01) });
+}
+
+// seagulls
+const gulls = [];
+const gullMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+const gullTip = new THREE.MeshLambertMaterial({ color: 0x3a3f55 });
+for (let i = 0; i < 5; i++) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .4, 4, 8), gullMat); body.rotation.x = Math.PI / 2; g.add(body);
+  const wings = [];
+  for (const s of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.x = s * .08;
+    const w = new THREE.Mesh(new THREE.BoxGeometry(.8, .03, .25), gullMat); w.position.x = s * .4; piv.add(w);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(.25, .035, .2), gullTip); tip.position.x = s * .85; piv.add(tip);
+    g.add(piv); wings.push({ piv, s });
+  }
+  HW.add(g);
+  const side = i % 2 ? 1 : -1;
+  gulls.push({ g, wings, cx: i < 3 ? rnd(-30, -14) : rnd(-6, 6), cz: i < 3 ? rnd(-12, 8) : rnd(-36, -18), r: rnd(5, 11), h: rnd(4, 10), a: rnd(0, 6), sp: rnd(.25, .45) * side, ph: rnd(0, 6) });
+}
+
+/* ---------- lights ---------- */
+HW.add(new THREE.HemisphereLight(0xd6ecff, 0xd8bf9c, 1.45));
+HW.add(new THREE.AmbientLight(0xffffff, .25));
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+sun.position.copy(sunDir).multiplyScalar(30); sun.castShadow = true;
+sun.shadow.mapSize.set(1536, 1536);
+Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 70 });
+sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
+HW.add(sun); HW.add(sun.target);
+for (const z of [-3.2, 3.2]) {
+  const pl = new THREE.PointLight(0xffd9a8, 5, 0, 2); pl.position.set(0, 3.55, z); HW.add(pl);
+}
+
+/* ---------- room ---------- */
+const room = new THREE.Group(); HW.add(room);
+let curWall = null; const addR = m => (curWall || room).add(m);
+const wallGroups = { W: new THREE.Group(), E: new THREE.Group(), F: new THREE.Group(), N: new THREE.Group() };
+for (const g of Object.values(wallGroups)) room.add(g);
+const BENCH_Z = -HZ + .9, BENCH_TOP = .55;
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: .92 });
+const trimMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6 });
+const woodMat = new THREE.MeshStandardMaterial({ color: 0xb98a5c, roughness: .7 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xd8f3ff, roughness: .05, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide });
+
+// floor
+const floorTex = canvasTex(512, 1024, (x, w, h) => {
+  const cols = ['#dcc19a', '#d6b98f', '#e2c9a4', '#d9bd94', '#d2b48a'];
+  const pw = w / 8;
+  for (let i = 0; i < 8; i++) {
+    let y = -rnd(0, 300);
+    while (y < h) {
+      const len = rnd(220, 420);
+      x.fillStyle = cols[(Math.random() * cols.length) | 0]; x.fillRect(i * pw, y, pw, len);
+      x.globalAlpha = .06; x.strokeStyle = '#8a6a44';
+      for (let k = 0; k < 6; k++) { x.beginPath(); const xx = i * pw + rnd(4, pw - 4); x.moveTo(xx, y); x.bezierCurveTo(xx + rnd(-6, 6), y + len * .3, xx + rnd(-6, 6), y + len * .6, xx + rnd(-4, 4), y + len); x.stroke(); }
+      x.globalAlpha = 1; x.fillStyle = '#b89a72'; x.fillRect(i * pw, y, pw, 2);
+      y += len;
+    }
+    x.fillStyle = '#b89a72'; x.fillRect(i * pw, 0, 2, h);
+  }
+});
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(1.2, 2.4);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RL), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; addR(floor);
+// subfloor slab under the house (seen through low windows)
+const slab = new THREE.Mesh(new THREE.BoxGeometry(RW + .4, .5, RL + .4), new THREE.MeshStandardMaterial({ color: 0xe8ded0 }));
+slab.position.y = -.26; addR(slab);
+
+// ceiling + beams
+const ceil = new THREE.Mesh(new THREE.BoxGeometry(RW + .4, .2, RL + .4), new THREE.MeshStandardMaterial({ color: 0xfbf6ee, roughness: .95 }));
+ceil.position.y = RH + .1; ceil.castShadow = true; addR(ceil);
+for (let z = -6; z <= 6; z += 2) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(RW, .22, .2), woodMat); b.position.set(0, RH - .11, z); b.castShadow = true; addR(b);
+}
+
+function wallBox(axis, c, a, b, v0, v1, t, mat) {
+  const len = b - a, h = v1 - v0;
+  const g = axis === 'x' ? new THREE.BoxGeometry(t, h, len) : new THREE.BoxGeometry(len, h, t);
+  const m = new THREE.Mesh(g, mat);
+  if (axis === 'x') m.position.set(c, (v0 + v1) / 2, (a + b) / 2); else m.position.set((a + b) / 2, (v0 + v1) / 2, c);
+  m.castShadow = true; m.receiveShadow = true; addR(m); return m;
+}
+// windows: [a, b, v0, v1, isDoor, mullions[]]
+function wall(axis, fixed, from, to, wins) {
+  const t = .2, out = Math.sign(fixed), c = fixed + out * t / 2;
+  const pts = [from, to]; wins.forEach(w => pts.push(w[0], w[1]));
+  const xs = [...new Set(pts)].sort((a, b) => a - b);
+  for (let i = 0; i < xs.length - 1; i++) {
+    const a = xs[i], b = xs[i + 1]; if (b - a < 1e-4) continue;
+    const mid = (a + b) / 2; const w = wins.find(w => mid > w[0] && mid < w[1]);
+    const spans = w ? [[0, w[2]], [w[3], RH]] : [[0, RH]];
+    for (const [v0, v1] of spans) if (v1 - v0 > 1e-3) wallBox(axis, c, a, b, v0, v1, t, wallMat);
+  }
+  // baseboard
+  const inner = fixed - out * .02;
+  const segs = []; let s0 = Math.max(from, axis === 'x' ? -HZ : -HX);
+  const end = Math.min(to, axis === 'x' ? HZ : HX);
+  const lowWins = wins.filter(w => w[2] < .15).sort((p, q) => p[0] - q[0]);
+  for (const w of lowWins) { if (w[0] > s0) segs.push([s0, w[0]]); s0 = w[1]; }
+  if (end > s0) segs.push([s0, end]);
+  for (const [a, b] of segs) wallBox(axis, inner, a, b, 0, .14, .05, trimMat);
+  // frames + glass
+  for (const w of wins) {
+    const [a, b, v0, v1, door, mull] = w, f = .07, d = .26;
+    wallBox(axis, c, a - f, a, v0, v1, d, trimMat); wallBox(axis, c, b, b + f, v0, v1, d, trimMat);
+    wallBox(axis, c, a - f, b + f, v1, v1 + f, d, trimMat);
+    if (!door) {
+      wallBox(axis, c, a - f, b + f, v0 - f, v0, d + .12, trimMat);
+      (mull || []).forEach(m => wallBox(axis, c, m - .03, m + .03, v0, v1, .1, trimMat));
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(b - a, v1 - v0), glassMat);
+      if (axis === 'x') { gl.rotation.y = Math.PI / 2; gl.position.set(c, (v0 + v1) / 2, (a + b) / 2); }
+      else gl.position.set((a + b) / 2, (v0 + v1) / 2, c);
+      addR(gl);
+    }
+  }
+}
+curWall = wallGroups.W;
+// west wall (x = -HX): three big windows
+wall('x', -HX, -HZ - .2, HZ + .2, [[-6.1, -3.5, .55, 3.7, 0, [-4.8]], [-2.6, .6, .55, 3.7, 0, [-1]], [1.5, 4.6, .55, 3.7, 0, [3.05]]]);
+curWall = wallGroups.E;
+// east wall (x = +HX): two big windows around one print
+wall('x', HX, -HZ - .2, HZ + .2, [[-6.1, -2.7, .55, 3.7, 0, [-4.4]], [1.4, 5.4, .55, 3.7, 0, [3.4]]]);
+curWall = wallGroups.F;
+// far wall (z = -HZ): floor-to-ceiling glass
+wall('z', -HZ, -HX, HX, [[-2.25, 2.25, .5, 3.95, 0, [-.75, .75]]]);
+curWall = wallGroups.N;
+// entrance wall (z = +HZ): a window and the door
+wall('z', HZ, -HX, HX, [[-2.2, -.4, .6, 3.6, 0, [-1.3]], [.2, 1.5, 0, 2.5, 1]]);
+
+// door
+const doorMat = new THREE.MeshStandardMaterial({ color: 0x2f8f9d, roughness: .55 });
+const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.5, .08), doorMat); door.position.set(.85, 1.25, HZ + .06); door.receiveShadow = true; addR(door);
+for (const [y, h] of [[1.75, .8], [.65, .8]]) {
+  const p = new THREE.Mesh(new THREE.BoxGeometry(.9, h, .04), new THREE.MeshStandardMaterial({ color: 0x3aa3b2, roughness: .5 }));
+  p.position.set(.85, y, HZ + .005); addR(p);
+}
+const knob = new THREE.Mesh(new THREE.SphereGeometry(.06, 16, 12), new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: .8, roughness: .25 }));
+knob.position.set(.38, 1.15, HZ - .03); addR(knob);
+curWall = null;
+// welcome mat
+const matTex = canvasTex(256, 128, (x, w, h) => {
+  x.fillStyle = '#c96f3b'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7e3f1d'; x.lineWidth = 10; x.strokeRect(10, 10, w - 20, h - 20);
+  x.fillStyle = '#7e3f1d';
+  for (const [px, py] of [[70, 64], [128, 50], [186, 64]]) { x.beginPath(); x.ellipse(px, py + 10, 14, 11, 0, 0, 7); x.fill(); for (let k = -1; k <= 1; k++) { x.beginPath(); x.arc(px + k * 11, py - 8 - (k ? 0 : 4), 5, 0, 7); x.fill(); } }
+});
+const wmat = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .7), new THREE.MeshStandardMaterial({ map: matTex, roughness: 1 }));
+wmat.rotation.x = -Math.PI / 2; wmat.position.set(.85, .006, HZ - .55); wmat.receiveShadow = true; addR(wmat);
+curWall = wallGroups.N;
+// one peg by the door with the dog's leash (it says: walks happen here)
+const navyMat = new THREE.MeshStandardMaterial({ color: 0x1d1d24, roughness: .6 });
+{
+  const peg = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .14, 6), navyMat); peg.rotation.x = Math.PI / 2; peg.position.set(2.0, 1.95, HZ - .07); addR(peg);
+  const curve = new THREE.CatmullRomCurve3([new V3(2.0, 1.95, HZ - .12), new V3(1.88, 1.5, HZ - .12), new V3(2.0, 1.08, HZ - .1), new V3(2.12, 1.45, HZ - .12), new V3(2.0, 1.95, HZ - .12)]);
+  const leash = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, .025, 6, true), new THREE.MeshStandardMaterial({ color: 0xff5a1f, roughness: .6 }));
+  addR(leash);
+}
+
+curWall = null;
+// window seat bench at far glass (the cat's favourite perch)
+const bench = new THREE.Mesh(new THREE.BoxGeometry(3.2, .45, .9), woodMat); bench.position.set(0, .225, -HZ + .45); bench.castShadow = bench.receiveShadow = true; addR(bench);
+const cushion = new THREE.Mesh(new THREE.BoxGeometry(3.1, .1, .86), new THREE.MeshStandardMaterial({ color: 0x5fb3c6, roughness: .9 })); cushion.position.set(0, .5, -HZ + .45); cushion.castShadow = true; addR(cushion);
+for (const [px, col] of [[-.9, 0xf2c14e], [.95, 0xffffff]]) {
+  const pil = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 10), new THREE.MeshStandardMaterial({ color: col, roughness: .9 }));
+  pil.scale.set(1.2, .8, .5); pil.position.set(px * 1.25, .7, -HZ + .14); addR(pil);
+}
+
+// plants: low-poly, flat-shaded
+function plant(x, z) {
+  const g = new THREE.Group();
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(.24, .18, .45, 8), new THREE.MeshStandardMaterial({ color: 0xff8a2b, roughness: .8, flatShading: true }));
+  pot.position.y = .225; pot.castShadow = true; g.add(pot);
+  const lm = new THREE.MeshStandardMaterial({ color: 0x23b35a, roughness: .7, flatShading: true });
+  for (let i = 0; i < 7; i++) {
+    const l = new THREE.Mesh(new THREE.ConeGeometry(.09, .75, 4), lm);
+    const a = i / 7 * Math.PI * 2; l.position.set(Math.cos(a) * .08, .78, Math.sin(a) * .08);
+    l.rotation.set(Math.sin(a) * .35, a, -Math.cos(a) * .35); l.castShadow = true; g.add(l);
+  }
+  g.position.set(x, 0, z); addR(g);
+}
+plant(-2.0, -HZ + .45); plant(2.0, -HZ + .45);
+
+curWall = wallGroups.E;
+// one print on the east wall: sun over sea, three shapes
+{
+  const w = 1.7, h = 1.15, y = 2.2, z = -.65;
+  const tex = canvasTex(340, 230, (x, W, H) => {
+    x.fillStyle = '#fbf8f1'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#ffd60a'; x.beginPath(); x.arc(W * .5, H * .5, 52, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#1fa3ff'; x.fillRect(0, H * .58, W, H * .42);
+    x.fillStyle = '#18c77a'; x.fillRect(0, H * .8, W, H * .2);
+  });
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(.04, h + .06, w + .06), navyMat); fr.position.set(HX - .02, y, z); addR(fr);
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 }));
+  pic.rotation.y = -Math.PI / 2; pic.position.set(HX - .045, y, z); addR(pic);
+}
+curWall = null;
+// pendant lamps
+for (const z of [-3.2, 3.2]) {
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .55), navyMat); cord.position.set(0, RH - .28, z); addR(cord);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(.32, .34, 6, 1, true), new THREE.MeshStandardMaterial({ color: 0xffd60a, roughness: .6, side: THREE.DoubleSide, flatShading: true }));
+  shade.position.set(0, RH - .62, z); addR(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff1cc })); bulb.position.set(0, RH - .65, z); addR(bulb);
+}
+// rug: one calm sea-green circle
+const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 12), new THREE.MeshStandardMaterial({ color: 0x9fd8cb, roughness: 1, flatShading: true }));
+rug.rotation.x = -Math.PI / 2; rug.position.set(-.4, .004, -3.4); rug.receiveShadow = true; addR(rug);
+
+// feeding corner: dog bowl, water, cat bowl on a mat
+const BOWL = { x: -1.85, z: .35 }, WATER = { x: -1.85, z: 1.1 }, CAT_BOWL = { x: -1.1, z: 1.55 };
+{
+  const mt = canvasTex(256, 160, (x, w, h) => { x.fillStyle = '#efe9dd'; x.fillRect(0, 0, w, h); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.3), new THREE.MeshStandardMaterial({ map: mt, roughness: 1 }));
+  m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2; m.position.set(-1.6, .003, .95); m.receiveShadow = true; addR(m);
+}
+function bowl(x, z, col, s = 1) {
+  const pts = [[0, 0], [.25, 0], [.29, .04], [.31, .16], [.27, .17], [.23, .07], [0, .07]].map(p => new THREE.Vector2(p[0], p[1]));
+  const m = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), new THREE.MeshStandardMaterial({ color: col, roughness: .5 }));
+  m.scale.set(s, s, s); m.position.set(x, 0, z); m.castShadow = m.receiveShadow = true; addR(m); return m;
+}
+bowl(BOWL.x, BOWL.z, 0xff5a1f);
+bowl(WATER.x, WATER.z, 0x1fa3ff);
+bowl(CAT_BOWL.x, CAT_BOWL.z, 0xffd60a, .72);
+const water = new THREE.Mesh(new THREE.CircleGeometry(.25, 24), new THREE.MeshStandardMaterial({ color: 0x9fe0f0, roughness: .05, transparent: true, opacity: .8 }));
+water.rotation.x = -Math.PI / 2; water.position.set(WATER.x, .13, WATER.z); addR(water);
+// the cat's scratching post (low-poly; she uses it)
+const SCRATCH = { x: 2.02, z: 1.35 };
+{
+  const g = new THREE.Group(), fm = { roughness: .9, flatShading: true };
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.62, .08, .62), new THREE.MeshStandardMaterial({ color: 0xefe9dd, ...fm })); base.position.y = .04; g.add(base);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 1.15, 7), new THREE.MeshStandardMaterial({ color: 0xd9c39a, ...fm })); post.position.y = .655; post.castShadow = true; g.add(post);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .5), new THREE.MeshStandardMaterial({ color: 0xffd60a, ...fm })); top.position.y = 1.26; top.castShadow = true; g.add(top);
+  g.position.set(SCRATCH.x, 0, SCRATCH.z); addR(g);
+}
+// toy basket
+{
+  const bk = new THREE.Mesh(new THREE.CylinderGeometry(.34, .28, .4, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 1, side: THREE.DoubleSide }));
+  bk.position.set(1.95, .2, -.2); bk.castShadow = true; addR(bk);
+  const rope = new THREE.Mesh(new THREE.TorusGeometry(.14, .04, 8, 20), new THREE.MeshStandardMaterial({ color: 0x23d160 })); rope.position.set(1.9, .45, -.2); rope.rotation.set(.4, .3, .8); addR(rope);
+  const bone = new THREE.Mesh(new THREE.CapsuleGeometry(.04, .25, 4, 8), new THREE.MeshStandardMaterial({ color: 0xfff3dd })); bone.position.set(2.05, .42, -.25); bone.rotation.z = 1.1; addR(bone);
+}
+// outdoor deck past the far glass
+{
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(RW + .4, .16, 3.2), new THREE.MeshStandardMaterial({ color: 0xa77a50, roughness: .8 }));
+  deck.position.set(0, -.08, -HZ - 1.8); deck.receiveShadow = true; HW.add(deck);
+  for (let x = -2.6; x <= 2.61; x += .65) { const p = new THREE.Mesh(new THREE.BoxGeometry(.07, .95, .07), trimMat); p.position.set(x, .47, -HZ - 3.3); HW.add(p); }
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(RW + .4, .08, .1), trimMat); rail.position.set(0, .96, -HZ - 3.3); HW.add(rail);
+  for (const x of [-2.4, 2.4]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, 6), woodMat); st.position.set(x, SEA_Y - 1, -HZ - 3); HW.add(st); }
+}
+
+
+/* ---------- Sage the cat: the Sea Room's cat, at home all the time ---------- */
+const sageRig = buildRig('cat', room);
+sageRig.root.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+const BENCH_Y = .55, BZ = -HZ + .5;
+const POSE0 = { lower: 0, pitch: 0, frontFold: 0, backFold: 0, curl: 0, eyes: 1, earUp: 0, headY: 0, headTilt: 0, headNod: 0, pawUp: 0, tailUp: 0 };
+const sage = { x: -.8, z: -4.6, y: BENCH_Y, yaw: Math.PI, speed: 0, state: 'loaf', st: 0, dur: 8, target: null, goSpeed: 1, onArrive: null,
+  perched: true, P: { ...POSE0 }, PT: { ...POSE0 }, gait: 0, blink: 1, blinkT: 3, swish: .2, jFrom: null, jTo: null, afterJump: null, purrT: 0, sayT: 0, seenDog: null, mood: 0 };
+sage.x = -.8; sage.z = BZ;
+const cb = document.querySelector('#catBubble');
+let cbT = 0;
+function sageSay(t, d = 1.8) { cb.textContent = t; cb.classList.add('on'); cbT = d; }
+function sSet(st, dur = 3) { sage.state = st; sage.st = 0; sage.dur = dur; }
+function sGo(x, z, speed = .9, then = null) {
+  if (sage.perched) { // hop down first
+    return jump(false, () => sGo(x, z, speed, then));
+  }
+  sage.target = { x: clamp(x, -HX + .35, HX - .35), z: clamp(z, -HZ + 1.05, HZ - .6) }; sage.goSpeed = speed; sage.onArrive = then; sSet('walk', 99);
+}
+function jump(up, then) {
+  sage.jFrom = { x: sage.x, z: sage.z };
+  sage.jTo = up ? { x: sage.x, z: BZ } : { x: sage.x, z: -HZ + 1.35 };
+  sage.afterJump = then; sSet(up ? 'jumpUp' : 'jumpDown', .55);
+}
+const dogRoomX = () => dog.x, dogHome = () => HW.visible && dog.here && rig.root.visible;
+// keep off Sprout's lane unless she means to visit him
+const offLane = z => Math.abs(z - LANE) < .8 ? LANE + (z < LANE ? -.9 : .9) : z;
+function sageThink() {
+  const r = Math.random(), near = dogHome() && dog.state !== 'sleep';
+  if (near && r < .14 && !sage.perched) return sGo(dog.x + (dog.x > 0 ? -.85 : .85), LANE - .45, .9, () => { sSet('rub', 2.4); sageSay(pick(['…hi.', 'mrrp.', '*rub*']), 1.4); if (dog.state === 'idle' || dog.state === 'sit') { P.happy = 1; say('♡', 1); } });
+  if (r < .3 && sage.perched) { sage.yaw = Math.PI; return sSet(Math.random() < .5 ? 'perchWatch' : 'loaf', rnd(7, 14)); }
+  if (r < .3) { const x = rnd(-1.3, 1.3); return sGo(x, -HZ + 1.35, .8, () => jump(true, () => { sage.yaw = Math.PI; sSet(Math.random() < .5 ? 'perchWatch' : 'loaf', rnd(7, 14)); if (Math.random() < .4) sageSay(pick(['…gulls.', 'ek-ek-ek', 'the sea is mine.']), 1.6); })); }
+  if (r < .42) return sGo(-1.55, rnd(-4.2, -2.6), .7, () => { sSet('flop', rnd(9, 16)); sageSay('my sunbeam.', 1.4); });
+  if (r < .5) return sGo(SCRATCH.x - .42, SCRATCH.z, .9, () => { sage.yaw = Math.PI / 2; sSet('scratch', rnd(2.5, 4)); });
+  if (r < .58) return sGo(CAT_BOWL.x + .45, CAT_BOWL.z + .05, .9, () => { sSet('eat', rnd(3, 5)); });
+  if (r < .68) return sSet('groom', rnd(3, 5));
+  if (r < .74) return sSet('stretch', 1.6);
+  if (r < .8) return sSet('loaf', rnd(5, 9));
+  if (r < .86 && !sage.perched) { const tx = rnd(-1.8, 1.8), tz = offLane(rnd(-5.4, 5)); return sGo(tx, tz, .8, () => sSet('idle', rnd(1.5, 3))); }
+  if (sage.perched && r < .93) return sSet('sleep', rnd(12, 22));
+  sSet('idle', rnd(2, 4));
+}
+// Sprout comes and goes; Sage has opinions
+let wasHome = false, lastDogState = '';
+function sageWatchDog() {
+  const h = dogHome();
+  if (h !== wasHome) {
+    wasHome = h;
+    if (h) setTimeout(() => { if (dogHome() && sage.state !== 'sleep') sageSay(pick(['…oh. you’re back.', 'mrrp.', 'you smell like outside.']), 2); }, 1400);
+    else if (sage.state !== 'sleep') sageSay(pick(['…finally, quiet.', 'bring snacks.', '*one ear twitches*']), 2);
+  }
+  if (h && dog.state !== lastDogState) {
+    // zoomies or a big landing right next to her: a swat, or a dignified exit
+    if ((dog.state === 'dash' || dog.state === 'air') && !sage.perched && Math.abs(sage.z - LANE) < 1.2 && Math.abs(sage.x - dog.x) < 1.4 && ['idle', 'loaf', 'groom', 'rub'].includes(sage.state)) {
+      if (Math.random() < .5) { sSet('swat', 1); sageSay('*swat*', 1); } else sGo(sage.x + (sage.x > dog.x ? .9 : -.9), LANE - 1.6, 1.6, () => sSet('snub', 2));
+    }
+    if (dog.state === 'sleep' && Math.random() < .35 && !sage.perched) sGo(dog.x + .9, LANE - .6, .6, () => { sSet('sleep', rnd(14, 24)); sageSay('…just for a minute.', 1.6); });
+    lastDogState = dog.state;
+  }
+}
+const angD = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+function sageStep(dt, t) {
+  const p = sage, PT = p.PT; p.st += dt;
+  Object.assign(PT, POSE0);
+  let swishT = .2;
+  if (p.target) {
+    const dx = p.target.x - p.x, dz = p.target.z - p.z, L = Math.hypot(dx, dz);
+    if (L < .05) { p.target = null; p.speed = 0; const f = p.onArrive; p.onArrive = null; if (f) f(); else sSet('idle', 1.5); }
+    else { const v = Math.min(p.goSpeed, L * 2.5); p.x += dx / L * v * dt; p.z += dz / L * v * dt; p.speed = v; p.yaw += angD(p.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 7); }
+  } else p.speed = damp(p.speed, 0, 8, dt);
+  const sit = () => { PT.pitch = -.2; PT.lower = .08; PT.backFold = 1; };
+  const camA = Math.atan2(camP.position.x - p.x, camP.position.z + LANE - p.z);
+  const look = a => { PT.headY = clamp(angD(p.yaw, camA), -.9, .9) * a; };
+  switch (p.state) {
+    case 'idle': look(.8); PT.headTilt = Math.sin(t * .7) * .12; if (p.st > p.dur) sageThink(); break;
+    case 'walk': swishT = .35; break;
+    case 'perchWatch': sit(); PT.headTilt = Math.sin(t * .9) * .2; PT.headNod = -.15; swishT = .5; p.yaw += angD(p.yaw, Math.PI) * dt * 3; if (p.st > p.dur) sSet(Math.random() < .5 ? 'loaf' : 'idle', rnd(4, 8)); break;
+    case 'flop': case 'loaf': PT.lower = .14; PT.frontFold = 1; PT.backFold = -1; look(.6); PT.headNod = .15; PT.eyes = p.state === 'loaf' ? .45 + .55 * (Math.sin(t * .8) > .7 ? 0 : 1) : 1; if (p.st > p.dur) sSet('idle', 1); break;
+    case 'sleep': PT.lower = .14; PT.frontFold = 1; PT.backFold = -1; PT.eyes = .05; PT.headNod = .25; swishT = 0; if (p.st > p.dur) { sSet('stretch', 1.6); } break;
+    case 'groom': sit(); PT.pawUp = .85; PT.headNod = .3 + Math.sin(t * 7) * .12; PT.headY = -.25; PT.eyes = .3; if (p.st > p.dur) sSet('idle', 1.5); break;
+    case 'stretch': { const e = Math.sin(Math.PI * clamp(p.st / p.dur, 0, 1)); PT.pitch = .35 * e; PT.frontFold = .75 * e; PT.eyes = 1 - .7 * e; PT.tailUp = e; if (p.st > p.dur) sSet('idle', 1); break; }
+    case 'scratch': PT.pitch = -.55; PT.backFold = .3; swishT = .8; if (p.st > p.dur) { sSet('idle', 1); if (Math.random() < .5) sageSay('*shred*', 1); } break;
+    case 'eat': PT.headNod = .55 + Math.sin(p.st * 9) * .12; PT.pitch = .12; p.yaw += angD(p.yaw, Math.atan2(CAT_BOWL.x - p.x, CAT_BOWL.z - p.z)) * dt * 6; if (p.st > p.dur) { sSet('groom', 3); sageSay('*licks paw*', 1.3); } break;
+    case 'rub': PT.tailUp = 1; swishT = .1; PT.headTilt = .3; p.yaw += dt * .8; p.purrT = .5; if (p.st > p.dur) sSet('idle', 1.5); break;
+    case 'snub': sit(); p.yaw += angD(p.yaw, camA + Math.PI) * dt * 5; swishT = .9; PT.headNod = -.12; if (p.st > p.dur) sSet('idle', 1); break;
+    case 'swat': sit(); PT.pawUp = p.st < .35 ? 1 : 0; PT.earUp = -.6; swishT = 1; if (p.st > p.dur) sSet('idle', 1); break;
+    case 'happy': sit(); look(1); PT.eyes = .35; PT.headTilt = Math.sin(p.st * 3) * .2; PT.tailUp = 1; p.purrT = .5; if (p.st > p.dur) sSet('idle', 1.5); break;
+    case 'jumpUp': case 'jumpDown': {
+      const e = clamp(p.st / p.dur, 0, 1), up = p.state === 'jumpUp';
+      p.x = lerp(p.jFrom.x, p.jTo.x, e); p.z = lerp(p.jFrom.z, p.jTo.z, e);
+      p.y = lerp(up ? 0 : BENCH_Y, up ? BENCH_Y : 0, e) + Math.sin(Math.PI * e) * .45;
+      p.yaw += angD(p.yaw, up ? Math.PI : 0) * .2;
+      PT.backFold = e < .3 ? .6 : 0; PT.frontFold = e > .6 ? .3 : 0;
+      if (p.st > p.dur) { p.perched = up; p.y = up ? BENCH_Y : 0; const f = p.afterJump; p.afterJump = null; if (f) f(); else sSet('idle', 2); }
+      break;
+    }
+  }
+  if (p.purrT > 0) p.purrT -= dt;
+  p.swish = damp(p.swish, swishT, 4, dt);
+  // pose (Sea Room's applyPose, cat half)
+  const r = sageRig, P = p.P, sp = r.sp, kl = sp.legPiv / .3;
+  for (const k in PT) P[k] = damp(P[k], PT[k], 6, dt);
+  r.root.position.set(p.x, p.y, p.z); r.yawG.rotation.y = p.yaw;
+  const moving = p.speed > .05, spd = p.speed / sp.scale;
+  p.gait += dt * (4 + spd * 9) * (moving ? 1 : 0);
+  const amp = Math.min(spd, 2.5) * .34, bob = moving ? Math.abs(Math.sin(p.gait)) * .04 * Math.min(1, spd) : 0;
+  const breathe = Math.sin(t * (p.state === 'sleep' ? 1.6 : 2.6)) * .008;
+  r.poseG.position.y = -P.lower * kl + bob + breathe; r.poseG.rotation.x = P.pitch;
+  const curl = P.curl;
+  for (const L of r.legs) {
+    let a = moving ? Math.sin(p.gait + (L.front ? 0 : Math.PI) + (L.side > 0 ? Math.PI : 0)) * amp : 0;
+    if (L.front) a += -1.35 * P.frontFold; else a += 1.35 * Math.max(0, -P.backFold) - 1.25 * Math.max(0, P.backFold);
+    if (L.front && L.side > 0) a -= 1.5 * P.pawUp;
+    if (L.front && p.state === 'scratch') a = -1.35 + .35 * Math.sin(t * 11 + (L.side > 0 ? Math.PI : 0));
+    L.piv.rotation.x = a;
+  }
+  r.headG.rotation.set(P.headNod, P.headY, P.headTilt);
+  for (const E of r.ears) E.piv.rotation.z = E.s * (P.earUp * .9 + (moving ? Math.sin(p.gait * 2) * .1 * spd : 0));
+  r.tailG.rotation.z = Math.sin(t * (1.6 + 4 * p.swish)) * (.1 + .3 * p.swish);
+  r.tailG.rotation.x = .22 * P.tailUp + (p.state === 'sleep' ? .5 : 0);
+  p.blinkT -= dt; if (p.blinkT < 0) { p.blink = 0; if (p.blinkT < -.12) { p.blink = 1; p.blinkT = rnd(3, 8); } }
+  if (r.eyesG) r.eyesG.scale.y = Math.max(.06, P.eyes * p.blink);
+  if (cbT > 0) {
+    cbT -= dt; if (cbT <= 0) cb.classList.remove('on');
+    const v = new V3(p.x, p.y + 1.25, p.z).applyMatrix4(room.matrixWorld).project(camP), R2 = renderer.domElement.getBoundingClientRect();
+    cb.style.left = clamp(R2.left + (v.x + 1) / 2 * R2.width, 60, innerWidth - 60) + 'px'; cb.style.top = clamp(R2.top + (1 - v.y) / 2 * R2.height, 80, innerHeight - 120) + 'px';
+  }
+}
+// tap Sage: sometimes she purrs, sometimes she's busy
+const _rc = new THREE.Raycaster(), _nd = new THREE.Vector2();
+addEventListener('pointerdown', e => {
+  if (!HW.visible || camera !== camP || e.target !== renderer.domElement) return;
+  const R2 = renderer.domElement.getBoundingClientRect();
+  _nd.set((e.clientX - R2.left) / R2.width * 2 - 1, -((e.clientY - R2.top) / R2.height) * 2 + 1); _rc.setFromCamera(_nd, camP);
+  const hit = _rc.intersectObjects(sageRig.meshes, false)[0];
+  if (!hit) return;
+  const dh = dog.here && rig.root.visible ? _rc.intersectObjects(rig.meshes, false)[0] : null;
+  if (dh && dh.distance < hit.distance) return;   // Sprout is in front: he gets the tap
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (['jumpUp', 'jumpDown'].includes(sage.state)) return;
+  sage.target = null;
+  if (sage.state === 'sleep') { sSet('idle', 2); sageSay('mrrrp?', 1.2); }
+  else if (Math.random() < .65) { sSet('happy', 2.4); sageSay(pick(['prrrrr', '♡', '*slow blink*']), 1.4); }
+  else { sSet('snub', 2); sageSay(pick(['…busy.', '*tail flick*', 'hm.']), 1.2); }
+}, { capture: true });
+
+/* ---------- show, camera, tick ---------- */
+function show(on) {
+  HW.visible = on;
+  if (!on) cb.classList.remove('on');
+}
+function cam(W, H) {
+  const asp = W / H;
+  const vf = clamp(2 * Math.atan(Math.tan(31 * DEG) / asp) / DEG, 46, 66);
+  const th = Math.tan(vf / 2 * DEG) * asp;          // tan of half the horizontal view
+  const d = clamp(2.35 / th, 5.2, 8), cy = 1.35 + d * .24;
+  // aim so the lane's floor sits a little below the middle, clear of the buttons
+  const pitch = Math.atan(cy / d) - Math.atan((asp > 1 ? .2 : .32) * Math.tan(vf / 2 * DEG));
+  return { fov: vf, pos: new V3(0, cy, d), at: new V3(0, cy - Math.tan(pitch) * (d + 4.5), -4.5), maxW: 2 * (HX - .4), bedX: -(HX - 1.05),
+    after() { // cut away the walls the camera is outside of (Sea Room's rule)
+      const cz = d + LANE;
+      wallGroups.W.visible = wallGroups.E.visible = true; wallGroups.F.visible = true; wallGroups.N.visible = cz < HZ - .05;
+    } };
+}
+function tick(dt, t) {
+  if (!HW.visible) return;
+  oceanMat.uniforms.uTime.value = t;
+  for (const b of boats) { b.g.position.x += b.sp * dt; if (Math.abs(b.g.position.x) > 160) b.g.position.x = -Math.sign(b.g.position.x) * 159; b.g.position.y = SEA_Y + Math.sin(t * .8 + b.z) * .2; b.g.rotation.y = b.sp > 0 ? 0 : Math.PI; }
+  for (const c of clouds) { c.a += c.w * dt; c.sp.position.x = Math.cos(c.a) * c.r; c.sp.position.z = Math.sin(c.a) * c.r; }
+  for (const g of gulls) {
+    g.a += g.sp * dt; const x = g.cx + Math.cos(g.a) * g.r, z = g.cz + Math.sin(g.a) * g.r;
+    g.g.position.set(x, g.h + Math.sin(t * .7 + g.ph) * .6, z);
+    g.g.rotation.y = -g.a + (g.sp > 0 ? 0 : Math.PI); g.g.rotation.z = -Math.sign(g.sp) * .25;
+    const flap = Math.sin(t * 6 + g.ph) * .5 * (Math.sin(t * .5 + g.ph) > 0 ? 1 : .15);
+    for (const w of g.wings) w.piv.rotation.z = w.s * flap;
+  }
+  sageWatchDog(); sageStep(dt, t);
+}
+return { HW, show, cam, tick, sage, sageSay, sSet, LANE };
+})();
+const homeShow = on => HOME.show(on), homeCam = (W, H) => HOME.cam(W, H);
+/* =====================================================================
+   NET PARK (Quest): Sprout's room on the Quest is a place on the network, not a house.
+   A floating white plaza over a bright void; little islands drift past, each holding
+   something from the net (a folder, a speech bubble, a song, a tiny town of blocks),
+   packets stream overhead, and the locals bob about. Everything here is our own:
+   round, chunky, in the Itemnaut colours. Step in on the Quest to stand on it life size.
+   ===================================================================== */
+const NET = (() => {
+const NW = new THREE.Group(); NW.visible = false; scene.add(NW);
+const C = { blu: 0x1fa3ff, yel: 0xffd60a, org: 0xff8a2b, grn: 0x23d160, pnk: 0xf27aa8, ink: 0x1d1d24, paper: 0xfbf8f1 };
+const PAL = [C.blu, C.yel, C.org, C.grn, C.pnk];
+const flat = (col, o = {}) => new THREE.MeshStandardMaterial({ color: col, roughness: .55, metalness: 0, ...o });
+const glow = (col, k = .8) => new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: k, roughness: .4 });
+
+// sky: soft white void, blue up top, a pale lilac underside, faint latitude lines that say "digital"
+const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 48, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+  fragmentShader: `varying vec3 vD;
+    void main(){
+      vec3 d = normalize(vD); float h = d.y;
+      vec3 top = vec3(.55,.8,1.), mid = vec3(.97,.99,1.), low = vec3(.9,.88,1.);
+      vec3 c = h > 0. ? mix(mid, top, pow(h, .7)) : mix(mid, low, pow(-h, .6));
+      float lat = abs(fract(asin(clamp(h,-1.,1.)) * 7.64) - .5);
+      float lon = abs(fract(atan(d.z, d.x) * 7.64) - .5);
+      float g = (1. - smoothstep(0., .018, lat)) * .5 + (1. - smoothstep(0., .012, lon)) * .3;
+      c = mix(c, vec3(.36,.68,1.), g * .22 * (1. - abs(h)));
+      gl_FragColor = vec4(c, 1.);
+    }`
+}));
+sky.frustumCulled = false; sky.renderOrder = -10; NW.add(sky);
+
+// lights (hidden when stepping in: the step-in scene has its own)
+const lights = new THREE.Group(); NW.add(lights);
+lights.add(new THREE.HemisphereLight(0xffffff, 0xd9d2ff, 1.7));
+const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(-6, 14, 9); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 40 }); key.shadow.bias = -.0006;
+lights.add(key, key.target);
+
+// the plaza: a thick white disc of rounded hex tiles with a glowing rim
+const R0 = 9;
+const tileTex = canvasTex(1024, 1024, (x, w, h) => {
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+  const s = 34, hx = s * Math.sqrt(3);
+  x.strokeStyle = 'rgba(31,163,255,.22)'; x.lineWidth = 3;
+  for (let row = -1; row < h / (s * 1.5) + 1; row++) for (let col = -1; col < w / hx + 1; col++) {
+    const cx = col * hx + (row % 2 ? hx / 2 : 0), cy = row * s * 1.5;
+    x.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; x.lineTo(cx + Math.cos(a) * (s - 3), cy + Math.sin(a) * (s - 3)); } x.closePath(); x.stroke();
+    if (Math.random() < .035) { x.fillStyle = ['#1fa3ff', '#ffd60a', '#ff8a2b', '#23d160', '#f27aa8'][(Math.random() * 5) | 0] + '33'; x.fill(); }
+  }
+});
+const plaza = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0 - .4, .6, 72), [flat(0xf4f8ff), flat(0xffffff, { map: tileTex, roughness: .7 }), flat(0xe6ecfb)]);
+plaza.position.y = -.3; plaza.receiveShadow = true; NW.add(plaza);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(R0 - .05, .09, 10, 120), glow(C.blu, 1.1)); rim.rotation.x = Math.PI / 2; rim.position.y = .02; NW.add(rim);
+// underside: a soft cone, like the island was pulled up out of the void
+const under = new THREE.Mesh(new THREE.ConeGeometry(R0 - .4, 5, 72, 1, true), flat(0xdfe6ff, { side: THREE.DoubleSide })); under.rotation.x = Math.PI; under.position.y = -3.1; NW.add(under);
+
+// signposts on the plaza: chunky arrows pointing to the other places Sprout lives
+function sign(x, z, txt, col, rot, dir) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 2.1, 10), flat(C.ink)); pole.position.y = 1.05; g.add(pole);
+  const tex = canvasTex(512, 192, (c, w, h) => {
+    c.fillStyle = '#' + col.toString(16).padStart(6, '0'); c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1d1d24'; c.font = '800 84px Inter, system-ui, sans-serif'; c.textBaseline = 'middle';
+    const tw = c.measureText(txt).width, k = Math.min(1, (w - 170) / tw);
+    c.save(); c.translate(dir > 0 ? 64 : 104, h / 2 + 4); c.scale(k, 1); c.fillText(txt, 0, 0); c.restore();
+    const ax = dir > 0 ? w - 30 : 30, bx = dir > 0 ? w - 78 : 78;
+    c.beginPath(); c.moveTo(bx, h / 2 - 34); c.lineTo(ax, h / 2); c.lineTo(bx, h / 2 + 34); c.closePath(); c.fill();
+  });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.6, .6, .08), [flat(col), flat(col), flat(col), flat(col), flat(0xffffff, { map: tex }), flat(col)]);
+  board.position.set(dir * .55, 1.8, 0); board.castShadow = true; g.add(board);
+  g.position.set(x, 0, z); g.rotation.y = rot; NW.add(g);
+}
+sign(-5.2, -3.6, 'SEA ROOM', C.blu, .45, -1); sign(5.4, -3.2, 'LAPTOP', C.yel, -.45, 1);
+
+// a little bench and a lamp so it reads as a park
+{
+  const b = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, .16, .7), flat(C.org)); seat.position.y = .55; b.add(seat);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, .6, .14), flat(C.org)); back.position.set(0, .95, -.3); b.add(back);
+  for (const sx of [-.9, .9]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.12, .55, .6), flat(C.ink)); l.position.set(sx, .27, 0); b.add(l); }
+  b.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  b.position.set(2.6, 0, -4.6); b.rotation.y = -.25; NW.add(b);
+  const lamp = new THREE.Group();
+  const lp = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, 3.2, 10), flat(C.ink)); lp.position.y = 1.6; lamp.add(lp);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.32, 20, 14), glow(C.yel, 1.2)); bulb.position.y = 3.35; lamp.add(bulb);
+  lamp.position.set(-2.8, 0, -5.2); NW.add(lamp);
+}
+
+// floating islands, each carrying a thing from the net
+const isles = [];
+function isle(x, y, z, r, col, prop) {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .92, .35, 40), flat(0xffffff)); g.add(top);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(r * .98, .06, 8, 60), glow(col, .9)); band.rotation.x = Math.PI / 2; band.position.y = .12; g.add(band);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(r * .9, r * 1.1, 40), flat(0xeef1fd)); cone.rotation.x = Math.PI; cone.position.y = -.17 - r * .65; g.add(cone);
+  if (prop) { const p = prop(col); p.position.y = .17; g.add(p); }
+  g.position.set(x, y, z); NW.add(g);
+  isles.push({ g, y, ph: Math.random() * 6, sp: rnd(.3, .6) });
+  return g;
+}
+const P_folder = col => { const g = new THREE.Group(); const a = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, .3), flat(col)); a.position.y = .7; const t = new THREE.Mesh(new THREE.BoxGeometry(.6, .2, .3), flat(col)); t.position.set(-.5, 1.35, 0); g.add(a, t); g.rotation.y = .4; return g; };
+const P_bubble = col => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CapsuleGeometry(.55, .9, 8, 20), flat(col)); b.rotation.z = Math.PI / 2; b.position.y = 1.2; const t = new THREE.Mesh(new THREE.ConeGeometry(.22, .45, 12), flat(col)); t.position.set(-.45, .55, 0); t.rotation.z = .5; g.add(b, t); for (const dx of [-.4, 0, .4]) { const d = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 8), flat(0xffffff)); d.position.set(dx, 1.2, .52); g.add(d); } return g; };
+const P_note = col => { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.SphereGeometry(.35, 18, 12), flat(col)); h.scale.set(1.3, 1, 1); h.position.set(0, .45, 0); const s = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.5, .12), flat(col)); s.position.set(.38, 1.15, 0); const f = new THREE.Mesh(new THREE.BoxGeometry(.6, .16, .12), flat(col)); f.position.set(.62, 1.82, 0); f.rotation.z = -.4; g.add(h, s, f); return g; };
+const P_town = () => { const g = new THREE.Group(); for (let i = 0; i < 7; i++) { const hgt = rnd(.5, 2.2); const b = new THREE.Mesh(new THREE.BoxGeometry(.5, hgt, .5), flat(pick(PAL))); b.position.set(rnd(-1, 1), hgt / 2, rnd(-.8, .8)); g.add(b); } return g; };
+const P_tree = col => { const g = new THREE.Group(); const tr = new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, .8, 8), flat(0xb98a5c)); tr.position.y = .4; const c = new THREE.Mesh(new THREE.IcosahedronGeometry(.7, 0), flat(col, { flatShading: true })); c.position.y = 1.2; g.add(tr, c); return g; };
+const P_heart = col => { const s = new THREE.Shape(); s.moveTo(0, -.6); s.bezierCurveTo(-1.1, .1, -.5, .95, 0, .45); s.bezierCurveTo(.5, .95, 1.1, .1, 0, -.6); const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: .25, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 3 }), flat(col)); m.position.y = 1.2; return m; };
+isle(-14, 3, -16, 2.6, C.yel, P_folder);
+isle(13, 5.5, -19, 2.2, C.pnk, P_heart);
+isle(-24, -1, -6, 3.2, C.grn, P_tree);
+isle(22, 1, -6, 3, C.blu, P_town);
+isle(-4, 9, -30, 2.4, C.org, P_bubble);
+isle(9, -4, -26, 2.8, C.grn, P_note);
+isle(-30, 7, -30, 3.5, C.blu, P_town);
+isle(32, 9, -34, 2.6, C.yel, P_bubble);
+
+// floating windows: little app panels drifting by, title bar dots and all
+const panes = [];
+for (let i = 0; i < 7; i++) {
+  const col = PAL[i % 5], g = new THREE.Group();
+  const w = rnd(2.2, 3.6), h = w * rnd(.55, .75);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, .08), flat(0xffffff, { transparent: true, opacity: .92 })); g.add(body);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(w, .32, .1), flat(col)); bar.position.y = h / 2 - .16; g.add(bar);
+  for (let k = 0; k < 3; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), flat(0xffffff)); d.position.set(-w / 2 + .22 + k * .2, h / 2 - .16, .06); g.add(d); }
+  for (let k = 0; k < 3; k++) { const ln = new THREE.Mesh(new THREE.BoxGeometry(w * rnd(.4, .75), .09, .09), flat(0xdde7fb)); ln.position.set(-w * .1, h / 2 - .6 - k * .26, .03); g.add(ln); }
+  const a = rnd(-1.2, 1.2), r = rnd(18, 34);
+  g.position.set(Math.sin(a) * r, rnd(3, 12), -Math.cos(a) * r - 4); g.lookAt(0, 3, 8);
+  NW.add(g); panes.push({ g, y: g.position.y, ph: rnd(0, 6) });
+}
+
+// packet streams: rows of little cubes flowing along arcs overhead
+const streams = [];
+for (let i = 0; i < 4; i++) {
+  const a = new V3(rnd(-40, -20), rnd(4, 14), rnd(-40, -15)), b = new V3(rnd(20, 40), rnd(4, 14), rnd(-40, -15));
+  const m = a.clone().lerp(b, .5); m.y += rnd(8, 16); m.z += rnd(-6, 6);
+  const curve = new THREE.QuadraticBezierCurve3(a, m, b);
+  const col = PAL[i % 5], n = 26, im = new THREE.InstancedMesh(new THREE.BoxGeometry(.32, .32, .32), glow(col, .6), n);
+  NW.add(im); streams.push({ curve, im, n, sp: rnd(.025, .05) * (i % 2 ? 1 : -1), off: rnd(0, 1) });
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, .05, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .25 })); NW.add(tube);
+}
+
+// the locals: round little netizens bobbing on their islands and in the air
+const locals = [];
+function local(x, y, z, col, kind) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(kind === 'box' ? new THREE.BoxGeometry(.8, .8, .8) : kind === 'tall' ? new THREE.CapsuleGeometry(.36, .6, 8, 16) : new THREE.SphereGeometry(.48, 22, 16), flat(col));
+  body.position.y = .5; body.castShadow = true; g.add(body);
+  for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), flat(C.ink)); e.scale.y = 1.5; e.position.set(s * .15, .62, .43); g.add(e); }
+  const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .3, 4, 8), flat(col)); arm.position.set(.5, .55, 0); arm.rotation.z = -.6; g.add(arm);
+  g.position.set(x, y, z); g.lookAt(0, y, 8); NW.add(g);
+  locals.push({ g, y, arm, ph: rnd(0, 6), wave: 0 });
+}
+local(-13.4, 3.2, -15.2, C.pnk, 'ball'); local(13.6, 5.7, -18, C.grn, 'box'); local(21, 1.2, -5, C.yel, 'tall');
+local(-23, -.8, -5.6, C.blu, 'ball'); local(-7, 6, -14, C.org, 'ball'); local(7.5, 3.4, -12, C.blu, 'box');
+local(6.2, 0, -6.2, C.yel, 'ball');   // one lives on the plaza, by the bench
+
+function show(on) {
+  NW.visible = on;
+  scene.fog = on ? new THREE.Fog(0xf3f8ff, 30, 120) : null;
+}
+function cam(W, H) {
+  const asp = W / H;
+  const vf = clamp(2 * Math.atan(Math.tan(36 * DEG) / asp) / DEG, 44, 78);
+  return { fov: vf, pos: new V3(0, 2.7, 8.6), at: new V3(0, 1.3, -3), maxW: 2 * (R0 - 1.6), bedX: -3.4 };
+}
+const _m = new THREE.Matrix4(), _p = new V3(), _q = new THREE.Quaternion(), _s = new V3(1, 1, 1);
+function tick(dt, t) {
+  if (!NW.visible) return;
+  for (const s of isles) { s.g.position.y = s.y + Math.sin(t * s.sp + s.ph) * .35; s.g.rotation.y += dt * .05; }
+  for (const p of panes) p.g.position.y = p.y + Math.sin(t * .4 + p.ph) * .5;
+  for (const s of streams) {
+    for (let i = 0; i < s.n; i++) {
+      const u = ((i / s.n + s.off + t * s.sp) % 1 + 1) % 1;
+      s.curve.getPoint(u, _p); _q.setFromEuler(new THREE.Euler(t + i, t * .7 + i, 0)); _m.compose(_p, _q, _s); s.im.setMatrixAt(i, _m);
+    }
+    s.im.instanceMatrix.needsUpdate = true;
+  }
+  const nearDog = dog.here && rig.root.visible;
+  for (const l of locals) {
+    l.g.position.y = l.y + Math.abs(Math.sin(t * 2.2 + l.ph)) * .25;
+    l.wave = damp(l.wave, nearDog && Math.sin(t * .5 + l.ph) > .75 ? 1 : 0, 3, dt);
+    l.arm.rotation.z = -.6 - l.wave * (1.6 + Math.sin(t * 10) * .4);
+  }
+  rim.material.emissiveIntensity = .9 + Math.sin(t * 2) * .25;
+}
+return { NW, lights, show, cam, tick, R0 };
+})();
+const netShow = on => NET.show(on), netCam = (W, H) => NET.cam(W, H);
 
 /* =====================================================================
    LIFE: the things that make him feel real.
@@ -2476,7 +3263,11 @@ function arEnter(kind) {
   scene.remove(rig.root); arScene.add(rig.root); rig.root.visible = false;
   rig.yawG.scale.setScalar(AR_H / rig.sp.top);
   rig.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  $('#arMode').textContent = kind === 'xr' ? 'AR' : 'Camera view';
+  $('#arMode').textContent = kind === 'vr' ? 'Net Park' : kind === 'xr' ? 'AR' : 'Camera view';
+  if (kind === 'vr') { // stand in the net world, life size: the plaza is built at Sprout's flat scale, so shrink it to his real one
+    scene.remove(NET.NW); arScene.add(NET.NW); NET.NW.scale.setScalar(AR_H / H0); NET.NW.visible = true; NET.lights.visible = false;
+    arShadow.visible = true; arCam.far = 400; arScene.fog = new THREE.Fog(0xf3f8ff, 14, 55);
+  }
   $('#arHeight').hidden = kind !== 'cam';
   $('#arNote').textContent = kind === 'xr' ? 'Point and pull the trigger (or tap) on the floor to call Sprout. Press the menu button to leave.' : 'Tap the floor to call Sprout. Tap him for a hop. Sizes are estimates in camera view.';
   renderer.domElement.style.width = '100vw'; renderer.domElement.style.height = '100vh';
@@ -2489,6 +3280,7 @@ function arExit() {
   if (AR.stream) { AR.stream.getTracks().forEach(t => t.stop()); AR.stream = null; }
   if (AR.video) { AR.video.remove(); AR.video = null; }
   renderer.setAnimationLoop(null); renderer.xr.enabled = false;
+  if (NET.NW.parent === arScene) { arScene.remove(NET.NW); scene.add(NET.NW); NET.NW.scale.setScalar(1); NET.lights.visible = true; arScene.fog = null; arCam.far = 60; }
   arScene.remove(rig.root); scene.add(rig.root); rig.root.visible = here(); rig.root.position.set(dog.x, dog.y, 0);
   rig.yawG.scale.setScalar(rig.sp.scale);
   document.body.classList.remove('ar');
@@ -2530,6 +3322,27 @@ async function startXR() {
   session.addEventListener('squeeze', () => arExit());
   AR.last = performance.now(); renderer.setAnimationLoop(arFrame);
 }
+// Quest: step into Net Park (immersive VR). Same Sprout, same controls as AR, but the world is the net.
+async function startVR() {
+  if (needHim()) return;
+  let session;
+  try { session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] }); }
+  catch { toast('Couldn’t step in here. Try it in the Quest browser.', 3.5); return; }
+  arEnter('vr'); AR.session = session;
+  renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor');
+  await renderer.xr.setSession(session);
+  AR.ref = renderer.xr.getReferenceSpace();
+  session.addEventListener('end', () => { if (AR.on) { AR.session = null; arExit(); } });
+  session.addEventListener('select', e => {
+    const pose = e.frame.getPose(e.inputSource.targetRaySpace, AR.ref); if (!pose) return;
+    const m = new THREE.Matrix4().fromArray(pose.transform.matrix), o = new V3().setFromMatrixPosition(m), dir = new V3(0, 0, -1).transformDirection(m);
+    if (dir.y > -.05) return; const t = -o.y / dir.y, x = o.x + dir.x * t, z = o.z + dir.z * t;
+    if (Math.hypot(x, z) < (NET.R0 - .6) * AR_H / H0) arTap(x, z);
+  });
+  session.addEventListener('squeeze', () => arExit());
+  AR.last = performance.now(); renderer.setAnimationLoop(arFrame);
+}
+$('#bStep').onclick = startVR;
 function arPlace(x, z, y) {
   AR.placed = true; Object.assign(AR.d, { x, z, y: 0, vy: 0, tx: null, tz: null, st: 'hop', t: 0 }); AR.d.vy = 2.6;
   rig.root.visible = true; arShadow.position.y = y + .001;
@@ -2551,9 +3364,10 @@ function arFrame() {
   if (!AR.on) return;
   const now = performance.now(), dt = Math.min(.05, (now - AR.last) / 1000); AR.last = now;
   if (AR.kind === 'cam') camOrient(false);
-  const cam = AR.kind === 'xr' && renderer.xr.isPresenting ? renderer.xr.getCamera() : arCam;
+  const cam = (AR.kind === 'xr' || AR.kind === 'vr') && renderer.xr.isPresenting ? renderer.xr.getCamera() : arCam;
   const cp = new V3().setFromMatrixPosition(cam.matrixWorld);
-  if (!AR.placed && AR.kind === 'xr') { const f = new V3(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize(); arPlace(cp.x + f.x * 1.3, cp.z + f.z * 1.3, 0); }
+  if (AR.kind === 'vr') NET.tick(dt, now / 1000);
+  if (!AR.placed && (AR.kind === 'xr' || AR.kind === 'vr')) { const f = new V3(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize(); arPlace(cp.x + f.x * 1.3, cp.z + f.z * 1.3, 0); }
   const d = AR.d; d.t += dt;
   let speed = 0, yaw = Math.atan2(cp.x - d.x, cp.z - d.z), st = 'idle';
   if (d.st === 'walk' && d.tx != null) {
@@ -2570,7 +3384,7 @@ function arFrame() {
   // bubble over his head
   if (bubbleT > 0) {
     bubbleT -= dt; if (bubbleT <= 0) $('#bubble').classList.remove('on');
-    const v = new V3(d.x, d.y + AR_H * 1.1, d.z).project(AR.kind === 'xr' ? cam : arCam);
+    const v = new V3(d.x, d.y + AR_H * 1.1, d.z).project(AR.kind !== 'cam' ? cam : arCam);
     const b = $('#bubble'); b.style.left = clamp((v.x + 1) / 2 * innerWidth, 70, innerWidth - 70) + 'px'; b.style.top = clamp((1 - v.y) / 2 * innerHeight, 90, innerHeight - 120) + 'px';
   }
   renderer.render(arScene, arCam);
@@ -2625,6 +3439,7 @@ function bootApp(localOnly) {
   $('#roomIc').textContent = R.icon; $('#roomName').textContent = R.room; $('#meName').textContent = myName;
   $('#bAR').hidden = KIND === 'desktop' && !qs.has('ar');
   viewMode = 'room'; layout();
+  if (SPACE === 'net' && navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { $('#bStep').hidden = !ok; }).catch(() => { });
   const tok = !localOnly && store.get('sprout.tok');
   startNet(tok ? fetchT(tok) : null);
   if (!tok && !localOnly && !store.get('sprout.askedSync')) { store.set('sprout.askedSync', '1'); setTimeout(openSetup, 1400); }
@@ -2640,6 +3455,7 @@ function frame(now) {
   else if (rig.root.visible) { step(dt); pose(dt); }
   bubbleFollow(dt);
   if (viewMode !== 'walk') drawGlass(dt);
+  HOME.tick(dt, now / 1000); NET.tick(dt, now / 1000);
   wearFrame(dt);
   renderer.render(scene, camera);
 }
@@ -2662,7 +3478,7 @@ function frame(now) {
   }
   bootApp(false);
 })();
-window.__sprout = { get S() { return S; }, get dog() { return dog; }, get net() { return net; }, get W() { return W; }, get myId() { return myId; }, sendVia, startWalk, endWalk, onMove, openWardrobe, get platforms() { return platforms; }, OV, ITEMS, rig, startAR, arExit, get viewMode() { return viewMode; }, doors: () => doors,
+window.__sprout = { HOME, NET, _ar: { arEnter: k => arEnter(k), arExit: () => arExit(), startVR }, get S() { return S; }, get dog() { return dog; }, get net() { return net; }, get W() { return W; }, get myId() { return myId; }, sendVia, startWalk, endWalk, onMove, openWardrobe, get platforms() { return platforms; }, OV, ITEMS, rig, startAR, arExit, get viewMode() { return viewMode; }, doors: () => doors,
   life: { hs: () => [HANDLES.map(h => [h.name, +h.s.toFixed(3), +h.q.angleTo(QI).toFixed(4), +h.off.length().toFixed(3), !!h.grab]), [BODY.sx, BODY.sy, !!BODY.grab], snap && snap.t], snap: () => snap && snap.t, bubble: () => document.querySelector('#bubble').textContent, pt: () => [...PT.values()].map(p => p.role), startLick, boop, setState, stretched, marks, act: n => { const old = Math.random; Math.random = () => 0; try { ACTS.splice(0, ACTS.length, ...ACTS.sort((a, b) => (a[0] === n ? -1 : b[0] === n ? 1 : 0))); idleAct(); } finally { Math.random = old; } },
     handles: () => HANDLES.map(h => ({ name: h.name, ...projV(worldOf(h.obj, h.tip)) })), nose: () => projV(rig.nose.getWorldPosition(new V3())), body: () => worldToScreen(dog.x, dog.y + H0 * .5) } };
 </script>
