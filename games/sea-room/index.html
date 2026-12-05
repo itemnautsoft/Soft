@@ -140,6 +140,17 @@
   .cmf{position:absolute;left:var(--m);top:162px;z-index:6;pointer-events:none;background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--r);padding:5px 10px;font-size:13px;font-weight:800;opacity:0}
   .cmf.on{animation:cmfa 1.8s ease-out}
   @keyframes cmfa{0%{opacity:0;transform:translateY(6px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+  .cmr.alb{z-index:31}
+  .alb-sub{font-size:12px;color:#77736a;flex:1 0 100%;margin-top:-6px}
+  .alb-m{position:relative}
+  .alb-m img{max-height:100%;max-width:100%;border:1.5px solid var(--ink);border-radius:var(--r);object-fit:contain;min-height:0}
+  .alb-talk{position:absolute;left:4%;right:4%;bottom:6px;display:flex;flex-direction:column;gap:6px}
+  .alb-b{margin:0;background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:700;max-width:78%;box-shadow:2px 2px 0 var(--ink)}
+  .alb-b b{display:block;font-size:10px;letter-spacing:.08em;color:#77736a}
+  .alb-b.cat{align-self:flex-end}
+  .alb-n{align-self:center;font-size:12px;color:#77736a;min-width:90px;text-align:center}
+  .alb-toast{position:absolute;left:50%;top:200px;transform:translate(-50%,-10px);z-index:7;background:var(--yel);border:1.5px solid var(--ink);border-radius:var(--r);padding:8px 14px;font:800 14px 'M PLUS Rounded 1c',system-ui,sans-serif;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+  .alb-toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
@@ -2743,20 +2754,25 @@ function srEvent(p, ev, h, line) {
   const now = performance.now(), k = p.kind + ':' + ev + (line || '');
   const duo = dist(p, p.other) < 1.6 && !p.other.ballMode; if (duo) h += 1;
   if (h < 3 || now - (srLast[k] || -1e9) < 25000 || srQ.some(q => q.p === p)) return;
-  srLast[k] = now; srQ.push({ at: now + (ev === 'say' ? 250 : 450), p, ev, hype: h, line, duo });
-  if (h >= 4 && ev !== 'say') srQ.push({ at: now + 1350, p, ev, hype: h - .5, duo });
+  srLast[k] = now;
+  if (ev === 'say') srQ.push({ at: now + 250, p, ev, hype: h, line, duo });   // the line is the moment: shoot while the bubble is up
+  else { // Prompto's coincidence trigger: arm a window and shoot when the interest meter peaks
+    srQ.push({ peak: true, t0: now + 120, t1: now + (h >= 4 ? 2200 : 1600), best: 0, bestT: 0, p, ev, hype: h, duo });
+    if (h >= 4) srQ.push({ peak: true, t0: now + 1500, t1: now + 3400, best: 0, bestT: 0, p, ev, hype: h - .5, duo });
+  }
   if (h >= 4 && srRoll.CFG.clips && !srClip && now - srClipT > 30000 && ev !== 'say') srClipStart(p, ev, h);
 }
 function srWatch() {
   const now = performance.now();
   for (const p of pets) { const k = srKey(p); if (k !== p._cmS) { p._cmS = k; const h = (SRCM_HYPE[p.kind] || {})[k] || 0; if (h >= 3) srEvent(p, k, h); } }
   if (isSleeping(dog) && isSleeping(cat) && dist(dog, cat) < 1.5 && now - srCuddleT > 90000) { srCuddleT = now; srQ.push({ at: now + 300, p: dog, ev: 'cuddle', hype: 5, duo: true }); }
-  if (now > srWhim && !srQ.length && !srClip) { srWhim = now + srR(60000, 100000); const p = pets.find(q => ['watch', 'perchWatch', 'sleep', 'loaf', 'flop'].includes(q.state)) || pets[(Math.random() * 2) | 0]; srQ.push({ at: now, p, ev: 'pretty', hype: 2 }); }
+  if (now > srWhim && !srQ.length && !srClip) { srWhim = now + srR(60000, 100000); const p = pets.find(q => ['watch', 'perchWatch', 'sleep', 'loaf', 'flop'].includes(q.state)) || pets[(Math.random() * 2) | 0]; srQ.push({ at: now, p, ev: 'pretty', hype: 2, theme: 'wonderful' }); }
 }
 /* framing */
 const SRCM_V = { snap: ['eye', 'low', 'side', 'sea', 'top'], pretty: ['sea', 'wide', 'eye'], sleep: ['top', 'eye', 'sea'], cuddle: ['duo', 'top'], perchWatch: ['sea', 'low'], watch: ['sea', 'side'],
   zoomies: ['side', 'low', 'wide'], roll: ['low', 'side', 'top'], say: ['eye', 'low', 'side'], swat: ['duo', 'eye', 'low'], snub: ['eye', 'low'], belly: ['top', 'eye'], rollover: ['top', 'low'], loaf: ['eye', 'low'] };
-function srPick(q) { let L = (SRCM_V[q.ev] || ['eye', 'low', 'side', 'top']).slice(); if (q.duo && !L.includes('duo')) L.unshift('duo');
+function srPick(q) { let L = (SRCM_V[q.ev] || SRCM_THEME_V[q.theme] || ['eye', 'low', 'side', 'top']).slice(); if (q.duo && !L.includes('duo')) L.unshift('duo');
+  if (q.theme === 'joyful' && !L.includes('portrait')) L.push('portrait'); if (q.theme === 'exciting' && !L.includes('dutch')) L.push('dutch');
   const recent = srHist.slice(-12), fresh = L.filter(v => !recent.includes(q.p.kind + q.ev + ':' + v)); L = fresh.length ? fresh : L; return L[(Math.random() * L.length) | 0]; }
 const srIn = v => { v.x = clamp(v.x, -HX + .42, HX - .42); v.z = clamp(v.z, -HZ + .42, HZ - .42); v.y = clamp(v.y, .14, RH - .3); return v; };
 function srRoom(x, z, a) { // how far a lens can back away from (x,z) in direction a before reaching a wall
@@ -2772,6 +2788,8 @@ function srFrame(v, p, aspect = 9 / 16) {
   const head = srHead(p), mid = srMid(p), yaw = p.yaw || 0, look = mid.clone().lerp(head, .4);
   let f;
   if (v === 'eye') f = srFit(p, srBestDir(p, yaw + srR(-.5, .5), .7), head.y * .9, look, .72, aspect);
+  else if (v === 'portrait') { const ff = srFit(p, srBestDir(p, yaw + srR(-.35, .35), .5), head.y * .95, head.clone().lerp(mid, .3), .6, aspect); ff.fov = clamp(ff.fov, 26, 62); f = ff; }
+  else if (v === 'dutch') { const ff = srFit(p, srBestDir(p, yaw + (Math.random() < .5 ? 1 : -1) * srR(.6, 1.2), .6), head.y * .7, look, .9, aspect); ff.roll = (Math.random() < .5 ? 1 : -1) * srR(.13, .22); f = ff; }
   else if (v === 'low') f = srFit(p, srBestDir(p, yaw + srR(-.6, .6), .8), .2, mid.clone().lerp(head, .6), .85, aspect);
   else if (v === 'side') f = srFit(p, srBestDir(p, yaw + (Math.random() < .5 ? 1 : -1) * Math.PI / 2, .9), head.y * .75, look, 1.05, aspect);
   else if (v === 'top') { const pos = new V3(p.x + Math.sin(yaw) * .5, Math.min(RH - .3, p.H + 2.2), p.z + Math.cos(yaw) * .5 + .01); f = { pos, look: mid, fov: clamp(2 * Math.atan(p.H * 1.1 / pos.distanceTo(mid)) * 180 / Math.PI, 40, 80) }; }
@@ -2792,7 +2810,7 @@ function srClear(f, p) { // the head, body and feet must all be in plain view of
     if (srRay.intersectObject(room, true).some(x => x.object.visible && x.distance < d - p.R * .8 && !(x.object.material && x.object.material.transparent))) return false;
   }
   return true; }
-function srAim(cam, f, aspect) { cam.fov = f.fov; cam.aspect = aspect; cam.position.copy(f.pos); cam.up.set(0, 1, 0); cam.lookAt(f.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+function srAim(cam, f, aspect) { cam.fov = f.fov; cam.aspect = aspect; cam.position.copy(f.pos); cam.up.set(0, 1, 0); cam.lookAt(f.look); if (f.roll) cam.rotateZ(f.roll); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
 function srRenderTo(cam, fn) { // render with every wall up (we stand inside the room), then put things back
   const wv = Object.values(wallGroups).map(g => g.visible); Object.values(wallGroups).forEach(g => g.visible = true);
   try { fn(); } finally { Object.values(wallGroups).forEach((g, i) => g.visible = wv[i]); }
@@ -2801,21 +2819,148 @@ function srBubbles(x2, cam, W, H, s) {
   for (const p of pets) { if (!(p.bubbleT > 0) || !p._cmSay || /^[….!? z]*$/.test(p._cmSay.t)) continue; srV2.copy(srHead(p)).project(cam); if (srV2.z > 1 || Math.abs(srV2.x) > 1.1 || Math.abs(srV2.y) > 1.1) continue;
     cmBubble(x2, (srV2.x + 1) / 2 * W, (1 - srV2.y) / 2 * H, p._cmSay.t, s * 1.5, SRCM_FONT); }
 }
+/* ---- lessons from Prompto (FFXV, GDC 2017): themes, peak timing, a photo world, an album ---- */
+const SRCM_EXC = new Set(['zoomies', 'roll', 'sneeze', 'swat', 'pounceRun', 'stalk', 'spin', 'chase', 'shake', 'rollover']);
+const SRCM_WON = new Set(['pretty', 'watch', 'perchWatch']);
+const srTheme = ev => SRCM_EXC.has(ev) ? 'exciting' : SRCM_WON.has(ev) ? 'wonderful' : ev === 'snap' ? ['joyful', 'joyful', 'exciting', 'wonderful'][(Math.random() * 4) | 0] : 'joyful';
+const SRCM_THEME_V = { joyful: ['portrait', 'eye', 'low'], wonderful: ['sea', 'wide', 'top'], exciting: ['side', 'low', 'dutch'] };
+const srDay = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+/* interest meter: how much is happening right now around this pet (Prompto sums an "interest" score per actor every frame) */
+function srInterest(p) {
+  const one = q => ((SRCM_HYPE[q.kind] || {})[srKey(q)] || 1) + Math.min(2, (q.speed || 0) * .6) + (q.y > .05 ? 2 : 0) + (q.ballMode ? 1.5 : 0) + (q.bubbleT > 0 ? 1.2 : 0) + (q.P && q.P.tongue > .5 ? .4 : 0);
+  return one(p) + (dist(p, p.other) < 1.8 ? .4 * one(p.other) : 0);
+}
+function srInFrame(o, cam) { srV2.copy(srMid(o)).project(cam); return srV2.z < 1 && Math.abs(srV2.x) < .95 && Math.abs(srV2.y) < .95; }
+/* the photo world: for the photo render only, pets look at the lens, open their eyes, ham it up,
+   and sometimes the other pet photobombs. Everything is put back before the next frame. */
+function srPose(q, f) {
+  const saves = [], keep = (o, k) => saves.push([o, k, o[k] && o[k].clone ? o[k].clone() : o[k]]), lens = f.pos, out = { luck: false, bomb: '', restore() { for (const [o, k, v] of saves.reverse()) { if (v && v.clone) o[k].copy(v); else o[k] = v; } } };
+  const face = (p, w) => {
+    const r = p.rig; if (p.ballMode || isSleeping(p) || p.state === 'rollover' || p.state === 'jumpUp' || p.state === 'jumpDown') return;
+    keep(r.headG, 'rotation'); keep(r.eyesG, 'scale');
+    const a = clamp(angDiff(p.yaw, Math.atan2(lens.x - p.x, lens.z - p.z)), -.9, .9);
+    r.headG.rotation.y = r.headG.rotation.y + (a - r.headG.rotation.y) * w;   // the neck turns, the feet stay put
+    r.eyesG.scale.y = Math.max(r.eyesG.scale.y, Math.min(1.12, p.P.eyes * 1.08 || .9));   // no blinks in photos
+    if (r.pupilTex) { keep(r.pupilTex, 'offset'); r.headG.updateMatrixWorld(true); r.eyesG.worldToLocal(_lv.copy(lens));
+      const c = r.eyeMid, dx = _lv.x - c.x, dy = _lv.y - c.y, dz = Math.max(.05, _lv.z - c.z), L = Math.hypot(dx, dy, dz);
+      r.pupilTex.offset.set(-clamp(dx / L * 2.2, -1, 1) * r.pupilRange.x, -clamp(dy / L * 2.2, -1, 1) * r.pupilRange.y); }
+    if (r.tongueG && isDog(p) && q.theme === 'joyful') { keep(r.tongueG, 'visible'); keep(r.tongueG, 'scale'); r.tongueG.visible = true; r.tongueG.scale.y = Math.max(r.tongueG.scale.y, .9); }
+    for (const E of r.ears) { keep(E.piv, 'rotation'); E.piv.rotation.z += E.s * .12; }
+  };
+  const s = q.p, o = s.other, look = q.theme === 'joyful' ? 1 : q.theme === 'exciting' ? (Math.random() < .35 ? .8 : 0) : 0;
+  if (look) face(s, look);
+  // designed luck: now and then both pets look at the camera at once
+  if (srInFrame(o, srCam) && !isSleeping(o) && Math.random() < .1) { face(s, 1); face(o, 1); out.luck = true; }
+  // photobomb: the other pet pops in behind, peeking at the lens
+  else if (q.theme !== 'wonderful' && q.ev !== 'cuddle' && !srInFrame(o, srCam) && !isSleeping(o) && !o.ballMode && !o.perched && Math.random() < .14) {
+    const dx = s.x - lens.x, dz = s.z - lens.z, L = Math.hypot(dx, dz) || 1, sg = Math.random() < .5 ? 1 : -1;
+    const bx = clamp(s.x + dx / L * .9 - dz / L * .75 * sg, -HX + .5, HX - .5), bz = clamp(s.z + dz / L * .9 + dx / L * .75 * sg, -HZ + .5, HZ - .5);
+    const r = o.rig; keep(r.root, 'position'); keep(r.yawG, 'rotation');
+    r.root.position.set(bx, 0, bz); r.yawG.rotation.y = Math.atan2(lens.x - bx, lens.z - bz); r.root.updateMatrixWorld(true);
+    const ox = o.x, oz = o.z; o.x = bx; o.z = bz; const yw = o.yaw; o.yaw = r.yawG.rotation.y;
+    if (srInFrame(o, srCam)) { face(o, 1); out.bomb = o.name; } else { r.root.position.copy(saves[saves.length - 2][2]); r.yawG.rotation.copy(saves[saves.length - 1][2]); }
+    o.x = ox; o.z = oz; o.yaw = yw;
+  }
+  return out;
+}
+/* filters chosen by the photo's theme (Prompto picks filters from each photo's tags) */
+function srGrade(c, theme) {
+  const W = c.width, H = c.height, x = c.getContext('2d'), mk = (w, h) => { const k = document.createElement('canvas'); k.width = Math.max(1, w | 0); k.height = Math.max(1, h | 0); return k; };
+  const blur = () => { const a = mk(W / 6, H / 6), b = mk(W / 24, H / 24); a.getContext('2d').drawImage(c, 0, 0, a.width, a.height); b.getContext('2d').drawImage(a, 0, 0, b.width, b.height); return b; };
+  const vign = (k) => { const g = x.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H * .45, Math.hypot(W, H) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,16,30,${k})`); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  x.save();
+  if (theme === 'joyful') { const b = blur(); x.globalAlpha = .26; x.globalCompositeOperation = 'screen'; x.drawImage(b, 0, 0, W, H); x.globalAlpha = .16; x.globalCompositeOperation = 'soft-light'; x.fillStyle = '#ffd9a0'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; vign(.18); }
+  else if (theme === 'wonderful') { x.globalAlpha = .24; x.globalCompositeOperation = 'soft-light'; x.fillStyle = '#ffb35c'; x.fillRect(0, 0, W, H); x.globalAlpha = .1; x.globalCompositeOperation = 'screen'; x.fillStyle = '#9fd8ff'; x.fillRect(0, 0, W, H * .4); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; vign(.3); }
+  else { const k = mk(W, H); k.getContext('2d').drawImage(c, 0, 0); x.globalAlpha = .32; x.globalCompositeOperation = 'overlay'; x.drawImage(k, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; vign(.42); }
+  x.restore();
+}
+/* ---------- today's album: Prompto shows the day's best shots at camp, and the friends comment ---------- */
+const SRCM_TALK = {
+  zoomies: [['dog', 'I was SO fast.'], ['cat', '…he hit the rug twice.']], roll: [['dog', 'ROLLY POLLY!'], ['cat', 'undignified.']],
+  sneeze: [['dog', 'that sneeze was HUGE.'], ['cat', 'bless you. ew.']], swat: [['cat', 'he had it coming.'], ['dog', 'ow… worth it.']],
+  pounceRun: [['cat', 'perfect form.'], ['dog', 'WHOA!']], snub: [['cat', 'my best side.'], ['dog', 'she loves me really.']],
+  stalk: [['cat', 'the hunter.'], ['dog', 'is she hunting ME?']], rollover: [['dog', 'look! I did the trick!'], ['cat', 'show-off.']],
+  belly: [['dog', 'BELLY RUBS!!'], ['cat', 'no comment.']], bow: [['dog', 'PLAY?? PLAY??'], ['cat', '…later.']],
+  rub: [['cat', 'don’t tell anyone.'], ['dog', 'she likes me!!']], yawn: [['dog', 'sleepy face!'], ['cat', 'majestic.']],
+  sleep: [['dog', 'I don’t snore.'], ['cat', 'he snores.']], cuddle: [['dog', 'best nap ever.'], ['cat', 'it was cold. that’s all.']],
+  perchWatch: [['cat', 'the gulls know what they did.'], ['dog', 'gulls!!']], watch: [['dog', 'the sea is SO big.'], ['cat', 'it’s just water.']],
+  pretty: [['dog', 'home!'], ['cat', 'acceptable.']], eat: [['dog', 'DINNER!!'], ['cat', 'he ate mine.']],
+  chase: [['dog', 'I GOT IT!'], ['cat', 'he dropped it twice.']], spin: [['dog', 'spinny!'], ['cat', 'dizzy yet?']], shake: [['dog', 'splash!'], ['cat', 'I was RIGHT there.']],
+  paw: [['dog', 'high five!!'], ['cat', 'never.']], happy: [['dog', 'happiest dog!'], ['cat', 'it’s a lot.']], beg: [['dog', 'dinner? dinner??'], ['cat', 'it’s not time.']],
+  groom: [['cat', 'beauty takes time.'], ['dog', 'can I lick it too?']], flop: [['cat', 'my sunbeam.'], ['dog', 'can I share?']], loaf: [['cat', 'loaf mode.'], ['dog', 'bread?!']],
+  knead: [['cat', 'making biscuits.'], ['dog', 'biscuits?!']], scratch: [['cat', 'the post deserved it.'], ['dog', 'wow.']], stretch: [['cat', 'streeetch.'], ['dog', 'me too!']],
+  bomb: [['dog', 'HI!! hi!!'], ['cat', 'not again.']], luck: [['dog', 'we both looked!! frame it!'], ['cat', '…fine. it’s a good one.']],
+};
+function srPickAlbum(all) {
+  const day = srDay(), L = all.filter(r => r.kind === 'photo' && r.tags && r.tags.day === day).sort((a, b) => a.t - b.t);
+  const picked = [], W = { ev: 2, v: .8, theme: .6, pets: .4 };   // redundancy weights per shared element
+  while (picked.length < 12) {
+    let best = null, bs = -1e9;
+    for (const r of L) { if (picked.includes(r)) continue;
+      let sc = r.hype + (r.tags.luck ? 2 : 0) + (r.tags.bomb ? 1.5 : 0) + (r.fav ? 3 : 0);   // uniqueness / value
+      for (const p of picked) { if (p.ev === r.ev) sc -= W.ev; if (p.v === r.v) sc -= W.v; if (p.tags.theme === r.tags.theme) sc -= W.theme; if (p.tags.pets.join() === r.tags.pets.join()) sc -= W.pets; if (Math.abs(p.t - r.t) < 60000) sc -= .7; }
+      if (sc > bs) { bs = sc; best = r; } }
+    if (!best || (picked.length >= 8 && bs < 1)) break; picked.push(best);
+  }
+  return picked.sort((a, b) => a.t - b.t);
+}
+let srAlb = [], srAlbI = 0, srAlbURL = null, srAlbShown = '';
+function srAlbumOpen() {
+  srRoll.all().then(a => {
+    srAlb = srPickAlbum(a); const el = $('#srAlb'); if (!srAlb.length) { $('#srAlbM').innerHTML = '<p class="cme">No photos today yet. Play a while and the cameraman will fill the album.</p>'; $('#srAlbN').textContent = ''; el.classList.add('on'); return; }
+    srAlbI = 0; el.classList.add('on'); srAlbShow();
+  });
+}
+function srAlbShow() {
+  const r = srAlb[srAlbI], m = $('#srAlbM'); if (srAlbURL) URL.revokeObjectURL(srAlbURL); srAlbURL = URL.createObjectURL(r.blob);
+  const t = r.tags || {}, oth = (t.who || 'dog') === 'dog' ? 'cat' : 'dog';
+  const talk = t.luck ? SRCM_TALK.luck : t.bomb ? [[t.who, 'not again.'], [t.bomb, 'HI!! hi!!']] : r.ev === 'say' && t.line ? [[t.who, 'I stand by it.'], [oth, 'you ALWAYS say “' + t.line + '”']] : (SRCM_TALK[r.ev] || SRCM_TALK[t.state] || [['dog', 'look at us!'], ['cat', 'hmph.']]);
+  const nm = k => (pets.find(p => p.kind === k) || {}).name || k, first = talk[0][0] === (t.who || 'dog') ? talk : [talk[1], talk[0]];
+  m.innerHTML = `<img src="${srAlbURL}"><div class="alb-talk">${first.map(([k, l]) => `<p class="alb-b ${k}"><b>${nm(k)}</b>${l}</p>`).join('')}</div>`;
+  $('#srAlbN').textContent = (srAlbI + 1) + ' / ' + srAlb.length + ' · ' + new Date(r.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+async function srAlbShare() {
+  const fs = srAlb.map((r, i) => new File([r.blob], 'sea-room-album-' + (i + 1) + (r.blob.type.includes('png') ? '.png' : '.jpg'), { type: r.blob.type }));
+  if (navigator.canShare && navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs, title: 'Sea Room · today' }); } catch (e) {} }
+}
+{ const el = document.createElement('div'); el.id = 'srAlb'; el.className = 'cmr alb';
+  el.innerHTML = '<div class="cmh"><b>Today’s album</b><span class="alb-sub">the cameraman’s best shots of the day</span></div><button class="cmx" id="srAlbX">✕</button><div class="cmvm alb-m" id="srAlbM"></div><div class="cmvb"><button id="srAlbP">‹</button><span id="srAlbN" class="alb-n"></span><button id="srAlbNx">›</button><button id="srAlbS" class="cms">Share album</button></div>';
+  $('#stage').append(el);
+  $('#srAlbX').onclick = () => el.classList.remove('on');
+  $('#srAlbP').onclick = () => { if (srAlb.length) { srAlbI = (srAlbI + srAlb.length - 1) % srAlb.length; srAlbShow(); } };
+  $('#srAlbNx').onclick = () => { if (srAlb.length) { srAlbI = (srAlbI + 1) % srAlb.length; srAlbShow(); } };
+  $('#srAlbS').onclick = srAlbShare;
+  const b = document.createElement('button'); b.textContent = '📔 Today’s album'; b.className = 'cms'; b.onclick = () => { srRoll.close(); srAlbumOpen(); };
+  document.querySelector('#srcmR .cmh').insertBefore(b, document.querySelector('#srcmA'));
+  const t = document.createElement('button'); t.id = 'srAlbT'; t.className = 'alb-toast'; t.textContent = '📔 Today’s album is ready'; t.onclick = () => { t.classList.remove('on'); srAlbumOpen(); }; $('#hud').append(t);
+}
+/* like camp in FFXV: when both pets settle down to sleep, offer the day's album */
+let srAlbChk = 0;
+function srAlbumNudge() {
+  const day = srDay(), now = performance.now(); if (srAlbShown === day || now < srAlbChk || !(isSleeping(dog) && isSleeping(cat))) return; srAlbChk = now + 5000;
+  srAlbShown = day; srRoll.all().then(a => { if (a.filter(r => r.kind === 'photo' && r.tags && r.tags.day === day).length >= 6) { const t = $('#srAlbT'); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 12000); } else srAlbShown = ''; });
+}
+
 function srShoot(q) {
   const now = performance.now(); if (!started || srRoll.isOpen || document.hidden || (q.ev !== 'snap' && now - srShotT < 2500)) return;
-  let v, f; for (let i = 0; i < 8; i++) { v = srPick(q); f = srFrame(v, q.p); if (srClear(f, q.p)) break; f = null; }
+  q.theme = q.theme || srTheme(q.ev);
+  const front = f => q.theme === 'wonderful' || ['top', 'sea', 'wide', 'duo'].includes(f.v) || q.p.ballMode || Math.abs(angDiff(q.p.yaw, Math.atan2(f.pos.x - q.p.x, f.pos.z - q.p.z))) < 1.75;
+  let v, f; for (let i = 0; i < 10; i++) { v = srPick(q); f = srFrame(v, q.p); f.v = v; if (front(f) && srClear(f, q.p)) break; f = null; }
   if (!f) return; const hk = q.p.kind + q.ev + ':' + v, score = q.hype + (srHist.slice(-12).includes(hk) ? 0 : 2);
   if (q.ev !== 'snap' && score < 4) return; srHist.push(hk); if (srHist.length > 40) srHist.shift(); srShotT = now;
   const big = srRoll.CFG.big, W = big ? 2160 : 1080, H = big ? 3840 : 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
   srAim(srCam, f, W / H);
-  const pr = renderer.getPixelRatio(), sz = renderer.getSize(new THREE.Vector2());
+  const pr = renderer.getPixelRatio(), sz = renderer.getSize(new THREE.Vector2()), pose = srPose(q, f);
   srRenderTo(srCam, () => { try { renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.render(scene, srCam); c.getContext('2d').drawImage(renderer.domElement, 0, 0, W, H); }
-    finally { renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); } });
+    finally { pose.restore(); renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); } });
   renderer.render(scene, camera);
+  srGrade(c, q.theme);
   srBubbles(c.getContext('2d'), srCam, W, H, W / 1080);
   const line = q.line || (q.p._cmSay && now - q.p._cmSay.at < 1800 ? q.p._cmSay.t : ''), tag = q.ev === 'say' ? q.line.toUpperCase().slice(0, 16) : (SRCM_TAG[q.ev] || q.ev.toUpperCase());
-  const cap = caption() + (line ? ' ' + q.p.name + ': “' + line + '”' : '');
-  Promise.all([cmBlob(c, big ? 'image/png' : 'image/jpeg', .92), cmBlob(cmShrink(c, 270), 'image/jpeg', .8)]).then(([blob, thumb]) => { if (blob) srRoll.put({ kind: 'photo', ev: q.ev, v, hype: score, tag, cap, blob, thumb, w: W, h: H }); });
+  const cap = caption() + (line ? ' ' + q.p.name + ': “' + line + '”' : '') + (pose.bomb ? ' ' + pose.bomb + ' photobombed!' : '') + (pose.luck ? ' Both looked at the camera!' : '');
+  const tags = { theme: q.theme, who: q.p.kind, pets: pets.filter(o => srInFrame(o, srCam)).map(o => o.kind), state: q.p.state, line, luck: pose.luck, bomb: pose.bomb ? q.p.other.kind : '', day: srDay(), at: Date.now() };
+  const tg = pose.luck ? '★ LUCKY' : pose.bomb ? 'PHOTOBOMB' : tag;
+  Promise.all([cmBlob(c, big ? 'image/png' : 'image/jpeg', .92), cmBlob(cmShrink(c, 270), 'image/jpeg', .8)]).then(([blob, thumb]) => { if (blob) srRoll.put({ kind: 'photo', ev: q.ev, v, hype: score + (pose.luck || pose.bomb ? 1 : 0), tag: tg, cap, blob, thumb, w: W, h: H, tags }); });
 }
 /* pet cam clips: the second camera follows the pet for a few seconds */
 function srClipStart(p, ev, h) {
@@ -2855,11 +3000,20 @@ function srBefore(dt) { if (srClip) { if (!started || srRoll.isOpen) srClipStop(
 function srAfter() {
   if (!started || srRoll.isOpen) return;
   if (srRoll.CFG.auto) srWatch();
-  const now = performance.now(), i = srQ.findIndex(q => now >= q.at); if (i >= 0) { const q = srQ.splice(i, 1)[0]; try { srShoot(q); } catch (e) {} }
+  srAlbumNudge();
+  const now = performance.now(); let fire = -1;
+  for (let i = 0; i < srQ.length && fire < 0; i++) {
+    const q = srQ[i];
+    if (!q.peak) { if (now >= q.at) fire = i; continue; }
+    if (now < q.t0) continue;
+    const I = srInterest(q.p); if (I > q.best) { q.best = I; q.bestT = now; }
+    if ((q.best > 0 && I < q.best * .9 && now - q.bestT > 60) || now >= q.t1) fire = i;   // just past the top of the curve
+  }
+  if (fire >= 0) { const q = srQ.splice(fire, 1)[0]; try { srShoot(q); } catch (e) {} }
 }
 $('#roll').onclick = () => { if (started) { initAudio(); srRoll.open(); } };
 
-window.__seaRoom = { srRoll, srQ: () => srQ, srHist: () => srHist, srEvent, srClipStart, pets, dog, cat, ball, turn, feed, napPets, throwBall, command, handleVoice, startCall, moveCall, endCall, safeSpot, toHud,
+window.__seaRoom = { srRoll, srQ: () => srQ, srHist: () => srHist, srEvent, srClipStart, srAlbumOpen, srPickAlbum, srInterest, pets, dog, cat, ball, turn, feed, napPets, throwBall, command, handleVoice, startCall, moveCall, endCall, safeSpot, toHud,
   dbg: () => ({ view, thetaCur, rho, hudRot, sensorOn, fov: camera.fov, dog: [dog.state, +dog.x.toFixed(2), +dog.z.toFixed(2)], cat: [cat.state, +cat.x.toFixed(2), +cat.z.toFixed(2)] }) };
 
 </script>
