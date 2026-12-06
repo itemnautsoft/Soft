@@ -421,6 +421,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space') { input.jump = true; input.jumpPressed = true; e.preventDefault(); }
   if (['KeyJ', 'KeyK', 'Enter', 'KeyF'].includes(e.code)) input.attackPressed = true;
   if (e.code === 'KeyM') cycleMood();
+  if (e.code === 'KeyC') { tcRoll.isOpen ? tcRoll.close() : tcRoll.open(); }
+  if (e.code === 'KeyP') tcQ.push({ at: tcNow() + 0.05, ev: 'snap', hype: 2 });
   if (e.code === 'KeyR' || e.code === 'KeyH') input.henshinPressed = true;
   if (e.code === 'KeyT') toggleTune();
 });
@@ -669,6 +671,7 @@ function doCut(type) {
     hitstop = Math.max(hitstop, Math.min(0.13, 0.055 + hits * 0.015));
     addShake(0.18 + hits * 0.06);
     swingCuts += hits;
+    cmEvent(hits >= 3 ? 'multicut' : 'cut', hits >= 3 ? 5 : 2 + hits * 0.5);
     if (hits >= 3) { impactFrame(2); letter('斬', P.pos.clone().add(V(0, 2.4, 0)), 'big'); }
     else letter(hits > 1 ? 'ZAN!!' : 'ZAN!', P.pos.clone().add(f.clone().multiplyScalar(1.4)).add(V(0, 1.8, 0)));
   }
@@ -732,11 +735,13 @@ function startFlip(turns = 1, time = 0.6) { P.flip = 0.0001; P.flipRate = turns 
 function land(groundY) {
   P.mantle = null;
   const fall = P.peakY - groundY, impact = -P.vel.y;
+  if (groundY - height(P.pos.x, P.pos.z) > 8) cmEvent('treetop', 4);
   P.pos.y = groundY; P.mode = 'ground'; P.flip = 0; P.flipRate = 0; P.spin = 0; P.airAttacks = 0;
   const hs = Math.hypot(P.vel.x, P.vel.z);
   P.speed = hs; if (hs > 0.5) P.face = Math.atan2(P.vel.x, P.vel.z);
   P.vel.y = 0;
   if (DIVE.has(P.attack)) {
+    cmEvent(P.attack === 'pDive' ? 'divekick' : 'doom', 5);
     startAttack(P.attack === 'pDive' ? 'pDiveEnd' : 'plungeEnd'); P.crouchK = 1; P.crouchT = 0.35;
     shockwave(P.pos, 9, 16); addShake(1.0); SFX.slam(); impactFrame(3);
     dustRing(P.pos, 16, 1, 9, 0.6); letter('DOOM', P.pos.clone().add(V(0, 1, 0)), 'big');
@@ -748,7 +753,7 @@ function land(groundY) {
     const k = clamp((fall - 8) / 14, 0.3, 1);
     if (P.quadK > 0.5 && hs > 12) { P.crouchK = 0.3; P.crouchT = 0.08; }
     else { P.crouchK = 1; P.crouchT = 0.12 + k * 0.18; P.speed *= 0.4; }
-    shockwave(P.pos, 4 + k * 6, 6 + k * 10); addShake(0.35 + k * 0.6); SFX.land();
+    shockwave(P.pos, 4 + k * 6, 6 + k * 10); addShake(0.35 + k * 0.6); SFX.land(); cmEvent('impact', 4);
     dustRing(P.pos, 12, 0.7, 5 + k * 5, 0.45); if (k > 0.7) { letter('DON', P.pos.clone().add(V(0, 0.6, 0))); impactFrame(1); }
   } else if (impact > 6) { P.crouchK = 0.45; P.crouchT = 0.07; dustRing(P.pos, 6, 0.4, 2, 0.25); SFX.land(); }
 }
@@ -838,7 +843,7 @@ function step(dt) {
       if (P.vel.y < term && !DIVE.has(P.attack)) P.vel.y = damp(P.vel.y, term, 6, dt);
       P.glide = input.jump && !rising && !DIVE.has(P.attack);
       // big held jumps get an anime front flip near the top
-      if (input.jump && !P.jumpCut && P.jumpT > 0.3 && P.flip === 0 && P.bigJump) { startFlip(1, 0.7); P.bigJump = false; }
+      if (input.jump && !P.jumpCut && P.jumpT > 0.3 && P.flip === 0 && P.bigJump) { startFlip(1, 0.7); P.bigJump = false; cmEvent('leap', 4); }
       // air control keeps momentum
       if (!DIVE.has(P.attack)) {
         const hs = Math.hypot(P.vel.x, P.vel.z), cap = Math.max(TUNE.walk, hs);
@@ -904,7 +909,7 @@ function startWall(n, vertical) {
     P.vel.y = Math.max(P.vel.y, 13); P.wallSide = 0;
     P.face = Math.atan2(-n.x, -n.z);
   }
-  SFX.grab();
+  SFX.grab(); cmEvent('wallrun', 3);
 }
 function wallStep(dt, jp, mv) {
   const W = P.wall; P.wallT -= dt; P.phase += dt * 16;
@@ -950,13 +955,13 @@ function tryGrab() {
   P.mode = 'swing'; P.swing = { a, L: clamp(a.p.distanceTo(hand), 2.5, a.len + 0.5) }; P.lastAnchor = a; P.attack = null; P.spin = 0; P.flip = 0; P.flipRate = 0;
   // keep momentum, convert some downward speed into the swing
   const hs = Math.hypot(P.vel.x, P.vel.z); if (hs > 1) { const k = Math.min(-P.vel.y, 10) * 0.4; if (k > 0) { P.vel.x += P.vel.x / hs * k; P.vel.z += P.vel.z / hs * k; } }
-  SFX.grab(); return true;
+  SFX.grab(); cmEvent('swing', 3); return true;
 }
 function swingStep(dt, jp, mv) {
   const S = P.swing, a = S.a.p;
   if (jp) {
     P.vel.multiplyScalar(1.12); P.vel.y = Math.max(P.vel.y + 7, 10);
-    releaseToAir(); P.jumpT = 0; P.jumpCut = false; startFlip(P.vel.y > 14 ? 2 : 1, 0.75); SFX.jump(); return;
+    releaseToAir(); P.jumpT = 0; P.jumpCut = false; startFlip(P.vel.y > 14 ? 2 : 1, 0.75); SFX.jump(); cmEvent('release', 4); return;
   }
   P.vel.y -= 24 * dt;
   P.vel.x += mv.x * mv.l * 11 * dt; P.vel.z += mv.z * mv.l * 11 * dt;
@@ -1026,6 +1031,7 @@ function doPunch(type) {
     spark(fist, 1.6); wireBurst(fist, 1.2, 0.25); ring(fist.clone().setY(P.pos.y), 2.2, 0.25); SFX.punch();
     letter(['BAM!', 'DOKA!', 'POW!', 'ドカッ'][Math.floor(Math.random() * 4)], fist.clone().add(V(0, 0.6, 0)));
     if (hits >= 3) impactFrame(2);
+    cmEvent('punch', 3 + Math.min(2, hits - 1));
   }
   if (type === 'pDiveEnd') { shockwave(P.pos, 9, 18); }
 }
@@ -1104,6 +1110,7 @@ function boom(at, r, gen) {
   addShake(0.3 + s * 0.25); hitstop = Math.max(hitstop, 0.04); SFX.boom(s);
   letter(['BOOM!', 'ドカーン', 'KA-BOOM'][Math.floor(Math.random() * 3)], at.clone().add(V(0, 1, 0)), s > 1 ? 'big' : '');
   if (s > 1.1) impactFrame(1);
+  cmEvent('boom', s > 1 ? 5 : 4, { subj: at });
   // the blast shoves its neighbours, and can set off a chain
   const R = 3 + s * 2;
   for (const o of pieces) {
@@ -1156,7 +1163,7 @@ function updateUfo(dt) {
   g.rotation.z = (tx - g.position.x) * -0.01; g.rotation.x = (tz - g.position.z) * 0.01;
   if (U_.mode === 'move' && Math.hypot(tx - g.position.x, tz - g.position.z) < 1.5) {
     U_.mode = 'beam'; U_.bt = 0;
-    const e = spawnEnemy(U_.target.clone(), g.position.y - 2); SFX.beam();
+    const e = spawnEnemy(U_.target.clone(), g.position.y - 2); SFX.beam(); cmEvent('ufo', 4, { subj: U_.target.clone().add(V(0, 1, 0)) });
   }
   if (U_.mode === 'beam') {
     U_.bt += dt;
@@ -1209,6 +1216,7 @@ function sliceEnemy(e, n, d, kick, power) {
   const out = splitPiece(pc, n, d, kick, power);
   if (out) out.forEach((o) => { o.frag = true; o.vel.add(V(0, 3, 0)); });
   letter('斬', e.pos.clone().add(V(0, 2.4, 0)), 'big');
+  cmEvent('slice', 5);
 }
 function explodeEnemy(e, gen) {
   const vel = e.vel.clone(); const pc = demonPiece(e); pc.vel.copy(vel); explodePiece(pc, gen);
@@ -1341,6 +1349,7 @@ function startHenshin() {
   P.henshin = { t: 0, to, dur: to === 'devil' ? 1.75 : 1.05, flashed: false, swapped: false };
   P.attack = 'henshin'; P.attackT = 0; P.spin = 0; P.flip = 0; P.flipRate = 0; trailOn = 0;
   SFX.charge(to === 'devil');
+  if (to === 'devil' && tcRoll.CFG.clips && tcRoll.CFG.auto && !tcClip) tcClipStart('henshin', 6, 'orbit');
 }
 function updateHenshin(rdt) {
   const Hs = P.henshin; Hs.t += rdt;
@@ -1373,7 +1382,271 @@ function updateHenshin(rdt) {
     setTone(H, k * k);
     H.root.scale.setScalar(lerp(0.88, 1, Math.min(1, (T - swapAt) / (D * 0.25))));
   }
-  if (T >= D) { setTone(H, 1); H.root.scale.setScalar(1); P.henshin = null; P.attack = null; P.inv = Math.max(P.inv, 0.4); P.hurt = false; }
+  if (T >= D) { if (Hs.to === 'devil') cmEvent('henshin', 6);
+    setTone(H, 1); H.root.scale.setScalar(1); P.henshin = null; P.attack = null; P.inv = Math.max(P.inv, 0.4); P.hurt = false; }
+}
+
+/* ---------- cameraman core: storage + Camera roll (shared across Itemnaut games) ---------- */
+function makeCamRoll(o) {
+  const $i = id => document.getElementById(id), P = o.prefix, CFG = { auto: true, clips: true, big: false };
+  try { Object.assign(CFG, JSON.parse(localStorage.getItem(P + '_cfg') || '{}')); } catch (e) {}
+  const saveCfg = () => { try { localStorage.setItem(P + '_cfg', JSON.stringify(CFG)); } catch (e) {} };
+  let db = null, list = [], cur = -1, urls = [], dirty = false, isOpen = false;
+  const openDB = () => db ? Promise.resolve(db) : new Promise((ok, no) => { const r = indexedDB.open(P + '_cam', 1); r.onupgradeneeded = () => r.result.createObjectStore('shots', { keyPath: 'id' }); r.onsuccess = () => { db = r.result; ok(db); }; r.onerror = () => no(r.error); });
+  const tx = (mode, fn) => openDB().then(d => new Promise((ok, no) => { const t = d.transaction('shots', mode), out = fn(t.objectStore('shots')); t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = () => no(t.error); }));
+  const all = () => tx('readonly', s => s.getAll()).then(a => (a || []).sort((x, y) => y.t - x.t)).catch(() => []);
+  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  async function put(rec) {
+    rec.id = rec.id || id(); rec.t = rec.t || Date.now();
+    try {
+      await tx('readwrite', s => s.put(rec)); const a = await all(), del = [];
+      [['photo', 48], ['clip', 12]].forEach(([k, cap]) => { const L = a.filter(r => r.kind === k && !r.fav); if (L.length > cap) { L.sort((x, y) => (x.hype - y.hype) || (x.t - y.t)); del.push(...L.slice(0, L.length - cap)); } });
+      if (del.length) await tx('readwrite', s => { del.forEach(r => s.delete(r.id)); });
+      flash(rec);
+    } catch (e) {}
+  }
+  function flash(rec) { const f = $i(P + 'F'); if (!f) return; f.textContent = (rec.kind === 'clip' ? '🎬 ' : '📸 ') + (rec.tag || ''); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+  const free = () => { urls.forEach(u => URL.revokeObjectURL(u)); urls = []; };
+  const url = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
+  function sync() { $i(P + 'A').textContent = 'Auto photos: ' + (CFG.auto ? 'on' : 'off'); $i(P + 'V').textContent = 'Clips: ' + (CFG.clips ? 'on' : 'off'); $i(P + 'Z').textContent = 'Size: ' + (CFG.big ? 'Poster 4K' : 'Phone'); }
+  async function show() {
+    free(); list = await all(); const g = $i(P + 'G'); g.innerHTML = '';
+    if (!list.length) { g.innerHTML = '<p class="cme">' + o.empty + '</p>'; return; }
+    list.forEach((r, i) => {
+      const d = document.createElement('button'); d.className = 'cmt';
+      if (r.thumb) { const im = new Image(); im.src = url(r.thumb); d.append(im); }
+      const t = document.createElement('span'); t.className = 'tag'; t.textContent = (r.kind === 'clip' ? '▶ ' : '') + (r.tag || '') + (r.kind === 'clip' && r.dur ? ' ' + r.dur + 's' : ''); d.append(t);
+      if (r.fav) { const s = document.createElement('span'); s.className = 'fav'; s.textContent = '★'; d.append(s); }
+      d.onclick = () => view(i); g.append(d);
+    });
+  }
+  function view(i) {
+    cur = (i + list.length) % list.length; const r = list[cur], m = $i(P + 'M'); m.innerHTML = '';
+    if (r.kind === 'clip') { const v = document.createElement('video'); v.src = url(r.blob); v.controls = v.loop = v.autoplay = v.muted = v.playsInline = true; v.setAttribute('playsinline', ''); m.append(v); }
+    else { const im = new Image(); im.src = url(r.blob); m.append(im); }
+    if (r.cap) { const c = document.createElement('p'); c.className = 'cmc'; c.textContent = r.cap; m.append(c); }
+    $i(P + 'K').textContent = r.fav ? '★ Kept' : '☆ Keep'; $i(P + 'W').classList.add('on');
+  }
+  const file = r => { const ty = r.blob.type || '', ext = ty.includes('png') ? 'png' : ty.includes('mp4') ? 'mp4' : ty.includes('webm') ? 'webm' : 'jpg'; return new File([r.blob], o.fileBase + '-' + (r.ev || 'shot') + '-' + r.id + '.' + ext, { type: ty }); };
+  function dl(r) { const f = file(r), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
+  async function share(r) { const f = file(r); if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: o.title, text: r.cap || '' }); } catch (e) {} } else dl(r); }
+  function open() { isOpen = true; o.onOpen && o.onOpen(); sync(); $i(P + 'R').classList.add('on'); show(); }
+  function close() { isOpen = false; $i(P + 'W').classList.remove('on'); $i(P + 'R').classList.remove('on'); $i(P + 'M').innerHTML = ''; free(); }
+  const closeView = () => { $i(P + 'W').classList.remove('on'); $i(P + 'M').innerHTML = ''; if (dirty) { dirty = false; show(); } };
+  // markup
+  const root = document.createElement('div'); root.id = P + 'R'; root.className = 'cmr';
+  root.innerHTML = `<div class="cmh"><b>Camera roll</b><button id="${P}S" class="cms">📸 Snap now</button><button id="${P}A"></button><button id="${P}V"></button><button id="${P}Z"></button></div><button id="${P}X" class="cmx">✕</button><div id="${P}G" class="cmg"></div><div id="${P}W" class="cmv"><div id="${P}M" class="cmvm"></div><div class="cmvb"><button id="${P}P">‹</button><button id="${P}K">☆ Keep</button><button id="${P}H">Share</button><button id="${P}D">Save</button><button id="${P}Q">Delete</button><button id="${P}N">›</button><button id="${P}C">✕</button></div></div>`;
+  (o.mount || document.body).append(root);
+  if (!$i(P + 'F')) { const f = document.createElement('div'); f.id = P + 'F'; f.className = 'cmf'; (o.flashMount || document.body).append(f); }
+  $i(P + 'X').onclick = close;
+  $i(P + 'A').onclick = () => { CFG.auto = !CFG.auto; saveCfg(); sync(); };
+  $i(P + 'V').onclick = () => { CFG.clips = !CFG.clips; saveCfg(); sync(); };
+  $i(P + 'Z').onclick = () => { CFG.big = !CFG.big; saveCfg(); sync(); };
+  $i(P + 'S').onclick = () => { close(); o.onSnap && o.onSnap(); };
+  $i(P + 'C').onclick = closeView;
+  $i(P + 'P').onclick = () => view(cur - 1); $i(P + 'N').onclick = () => view(cur + 1);
+  $i(P + 'H').onclick = () => share(list[cur]); $i(P + 'D').onclick = () => dl(list[cur]);
+  $i(P + 'K').onclick = async () => { const r = list[cur]; r.fav = !r.fav; await tx('readwrite', s => s.put(r)); $i(P + 'K').textContent = r.fav ? '★ Kept' : '☆ Keep'; dirty = true; };
+  $i(P + 'Q').onclick = async () => { const r = list[cur]; await tx('readwrite', s => s.delete(r.id)); closeView(); await show(); if (list.length) view(Math.min(cur, list.length - 1)); };
+  return { CFG, put, all, open, close, get isOpen() { return isOpen; } };
+}
+/* shared helpers */
+const cmBlob = (c, t, q) => new Promise(ok => c.toBlob(ok, t, q));
+function cmShrink(c, w) { const h = Math.round(c.height * w / c.width), k = document.createElement('canvas'); k.width = w; k.height = h; k.getContext('2d').drawImage(c, 0, 0, w, h); return k; }
+function cmMime() { if (!window.MediaRecorder) return ''; return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || ''; }
+/* comic speech bubble drawn into a capture (x,y = speaker's head in canvas px) */
+function cmBubble(x2, x, y, text, s, font) {
+  x2.save(); x2.font = '800 ' + Math.round(34 * s) + 'px ' + font; const w = x2.measureText(text).width + 34 * s, h = 58 * s, W = x2.canvas.width;
+  let bx = Math.max(12 * s, Math.min(W - w - 12 * s, x - w / 2)), by = Math.max(12 * s, y - h - 46 * s);
+  x2.lineWidth = 4 * s; x2.strokeStyle = '#1d1d24'; x2.fillStyle = '#fff';
+  const r = 18 * s; x2.beginPath(); x2.moveTo(bx + r, by); x2.arcTo(bx + w, by, bx + w, by + h, r); x2.arcTo(bx + w, by + h, bx, by + h, r);
+  const tx = Math.max(bx + 24 * s, Math.min(bx + w - 24 * s, x)); x2.lineTo(tx + 12 * s, by + h); x2.lineTo(Math.max(bx, Math.min(bx + w, x)), Math.min(y - 8 * s, by + h + 30 * s)); x2.lineTo(tx - 12 * s, by + h);
+  x2.arcTo(bx, by + h, bx, by, r); x2.arcTo(bx, by, bx + w, by, r); x2.closePath(); x2.fill(); x2.stroke();
+  x2.fillStyle = '#1d1d24'; x2.textBaseline = 'middle'; x2.fillText(text, bx + 17 * s, by + h / 2 + 1 * s); x2.restore();
+}
+
+
+/* ---------- TERRÆ cameraman: a second camera that catches the big moments ----------
+   The game reports events (cuts, kills, explosions, 変身, leaps, wall runs, swings, treetops, the saucer).
+   Each gets a hype score; the cameraman picks a theme and an angle, checks the hero is in plain view,
+   and renders a clean portrait photo from his own camera. Big moments also get a short clip from a
+   second camera (chase, side, orbit or roadside). The player's view never moves. 🎞 opens the roll. */
+const TCM_TAG = { cut: 'ZAN!', multicut: '斬 MULTI-CUT', slice: '斬 CUT DOWN', doom: 'DOOM', divekick: 'DIVE KICK', punch: 'BAM!', boom: 'BOOM', henshin: '変身', leap: 'LEAP', wallrun: 'WALL RUN', swing: 'VINE', release: 'LET GO', treetop: 'TREETOP', impact: 'IMPACT', ufo: 'THE SAUCER', gallop: 'ALL FOURS', vista: 'TERRÆ', snap: 'SNAP' };
+const TCM_THEMES = { vista: 'wonderful', ufo: 'wonderful', treetop: 'wonderful', henshin: 'heroic', leap: 'heroic', release: 'heroic', swing: 'heroic', impact: 'heroic' };
+const tcTheme = (ev) => ev === 'snap' ? ['heroic', 'exciting', 'wonderful'][(Math.random() * 3) | 0] : (TCM_THEMES[ev] || 'exciting');
+const TCM_ANG = { exciting: ['impact', 'low', 'dutch', 'side', 'close'], heroic: ['hero', 'low', 'sky', 'close'], wonderful: ['vista', 'wide', 'top'] };
+const TCM_DELAY = { cut: 0.03, multicut: 0.03, slice: 0.05, doom: 0.06, divekick: 0.06, punch: 0.03, boom: 0.08, leap: 0.3, wallrun: 0.35, swing: 0.5, release: 0.25, treetop: 0.2, impact: 0.06, ufo: 0.5, gallop: 0, vista: 0, henshin: 0.05 };
+const tcRoll = makeCamRoll({ prefix: 'tcm', title: 'TERRÆ', fileBase: 'terrae',
+  empty: 'Nothing yet. The cameraman catches cuts, explosions, leaps, wall runs and 変身 on his own. Tap 📸 Snap now for a shot from his angle.',
+  onOpen: () => { tcQ.length = 0; if (tcClip) tcClipStop(false); }, onSnap: () => tcQ.push({ at: tcNow() + 0.15, ev: 'snap', hype: 2 }) });
+const tcCam = new THREE.PerspectiveCamera(45, 9 / 16, 0.1, 2500);
+const tcNow = () => performance.now() / 1000;
+const tcQ = [], tcHist = [], tcLast = {};
+let tcShotT = -9, tcClip = null, tcClipT = -99, tcWhim = tcNow() + 45, tcGallopT = 0, tcEnabled = true;
+function cmEvent(ev, hype, o = {}) {
+  if (!tcEnabled || !tcRoll.CFG.auto || tcRoll.isOpen) return;
+  const now = tcNow();
+  if (hype < 5 && now - (tcLast[ev] || -99) < 7) return;
+  tcLast[ev] = now;
+  tcQ.push({ at: now + (TCM_DELAY[ev] ?? 0.05), ev, hype, subj: o.subj ? o.subj.clone() : null });
+  if (tcRoll.CFG.clips && !tcClip && hype >= (o.clipAt ?? 5) && now - tcClipT > 18) tcClipStart(ev, hype, o.mode);
+}
+const tcHero = () => P.pos.clone().add(V(0, P.form === 'devil' ? 1.15 : 1.0, 0));
+const tcHead = () => H.J.head.getWorldPosition(V());
+const _ty = V(0, 1, 0);
+function tcRot(v, a) { return v.clone().applyAxisAngle(_ty, a); }
+function tcGround(p, lift) { const g = groundAt(p.x, p.z, p.y + 0.5) + lift; if (p.y < g) p.y = g; return p; }
+function tcFrame(v, q) {
+  const f = fwd(P.face), r = V(-f.z, 0, f.x), side = Math.random() < 0.5 ? -1 : 1;
+  const c = q.subj ? q.subj.clone().lerp(tcHero(), q.subj.distanceTo(tcHero()) < 7 ? 0.45 : 0) : tcHero(), hd = tcHead();
+  let pos, look = c.clone(), fov = 45, roll = 0;
+  if (q.ev === 'ufo') {
+    const u = ufo.g.position, d = u.clone().sub(c).setY(0).normalize();
+    pos = tcGround(c.clone().addScaledVector(d, -3.2).addScaledVector(r, side * 1.2), 0.4); look = c.clone().lerp(u, 0.55); fov = 66; return { pos, look, fov, roll: side * 0.06 };
+  }
+  switch (v) {
+    case 'impact': pos = tcGround(c.clone().addScaledVector(tcRot(f, side * 0.5), 2.7).setY(-99), 0.22); look = c.clone().add(V(0, 0.25, 0)); fov = 82; roll = side * 0.12; break;
+    case 'low': pos = tcGround(c.clone().addScaledVector(tcRot(f, side * 0.75), 3.8).setY(-99), 0.45); look = c.clone().add(V(0, 0.45, 0)); fov = 50; break;
+    case 'dutch': pos = c.clone().addScaledVector(tcRot(f, side * 1.15), 4.2).add(V(0, 0.6, 0)); fov = 48; roll = side * (0.22 + Math.random() * 0.1); break;
+    case 'side': pos = c.clone().addScaledVector(r, side * 5).add(V(0, 0.3, 0)); fov = 42; roll = side * 0.05; break;
+    case 'close': pos = hd.clone().addScaledVector(tcRot(f, side * 0.45), 2.7).add(V(0, 0.05, 0)); look = hd.clone().add(V(0, -0.35, 0)); fov = 40; break;
+    case 'hero': pos = c.clone().addScaledVector(tcRot(f, side * 0.5), 3.3).add(V(0, -0.25, 0)); look = c.clone().add(V(0, 0.35, 0)); fov = 42; break;
+    case 'sky': pos = tcGround(P.pos.clone().addScaledVector(f, -2.6).addScaledVector(r, side * 1.8).setY(-99), 0.35); look = c; fov = 64; roll = side * 0.08; break;
+    case 'top': pos = c.clone().add(V(0, 10, 0)).addScaledVector(f, 1.6); fov = 45; break;
+    case 'wide': pos = c.clone().addScaledVector(tcRot(f, side * 0.9), 13).add(V(0, 3.5, 0)); look = c.clone().add(V(0, 0.5, 0)); fov = 45; break;
+    case 'vista': pos = c.clone().addScaledVector(f, -7).addScaledVector(r, side * 2.2).add(V(0, 2.8, 0)); look = c.clone().addScaledVector(f, 35).add(V(0, 6, 0)); fov = 55; break;
+  }
+  tcGround(pos, 0.2);
+  return { pos, look, fov, roll };
+}
+function tcBlocked(a, b) {
+  const d = b.clone().sub(a), L = d.length(); if (L < 0.8) return false;
+  for (let i = 1; i < 14; i++) { const t = (0.35 + (L - 0.75) * i / 14) / L; if (inside(a.clone().addScaledVector(d, t))) return true; }
+  return false;
+}
+function tcClear(fr, q) {
+  if (inside(fr.pos, 0.25)) return false;
+  const c = tcHero();
+  if (tcBlocked(fr.pos, c) && !q.subj) return false;
+  if (q.subj && tcBlocked(fr.pos, q.subj)) return false;
+  return true;
+}
+function tcAim(cam, fr, aspect) {
+  cam.position.copy(fr.pos); cam.fov = fr.fov; cam.aspect = aspect; cam.up.set(0, 1, 0);
+  cam.lookAt(fr.look); if (fr.roll) cam.rotateZ(fr.roll); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+function tcGrade(c, theme) {
+  const x = c.getContext('2d'), W = c.width, Hh = c.height;
+  x.save();
+  if (theme === 'exciting') {
+    x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.3; x.drawImage(c, 0, 0);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+    x.strokeStyle = world.mood === 'primordial' ? 'rgba(20,0,6,.22)' : 'rgba(255,255,255,.2)';
+    const R = Math.hypot(W, Hh) * 0.6;
+    for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, r0 = R * (0.5 + Math.random() * 0.25); x.lineWidth = (0.6 + Math.random() * 2.4) * W / 1080; x.beginPath(); x.moveTo(W / 2 + Math.cos(a) * r0, Hh * 0.47 + Math.sin(a) * r0); x.lineTo(W / 2 + Math.cos(a) * R, Hh * 0.47 + Math.sin(a) * R); x.stroke(); }
+  } else if (theme === 'heroic') {
+    const k = cmShrink(c, Math.round(W / 8)); x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.22; x.filter = 'blur(' + Math.round(W / 140) + 'px)'; x.drawImage(k, 0, 0, W, Hh); x.filter = 'none';
+    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.2; x.fillStyle = '#ffcf8a'; x.fillRect(0, 0, W, Hh);
+  } else {
+    x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.25; x.fillStyle = '#ffd98a'; x.fillRect(0, 0, W, Hh);
+    x.globalCompositeOperation = 'screen'; x.globalAlpha = 0.12; const g = x.createLinearGradient(0, 0, 0, Hh * 0.5); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+  }
+  x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  const v = x.createRadialGradient(W / 2, Hh / 2, Hh * 0.3, W / 2, Hh / 2, Hh * 0.75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,6,4,' + (theme === 'exciting' ? 0.45 : 0.3) + ')');
+  x.fillStyle = v; x.fillRect(0, 0, W, Hh); x.restore();
+}
+function tcRenderTo(cam, W, Hh) {
+  // the photo world: hide helpers, turn the hero's head toward the lens (feet stay planted)
+  const hv = hint.visible, rv = rope.visible, tv = trail.visible; hint.visible = false; trail.visible = false;
+  const head = H.J.head, hy = head.rotation.y, local = Math.atan2(cam.position.x - P.pos.x, cam.position.z - P.pos.z) - P.face;
+  head.rotation.y = hy + clamp(Math.atan2(Math.sin(local), Math.cos(local)), -0.8, 0.8) * 0.8;
+  const pr = renderer.getPixelRatio(), sz = renderer.getSize(V2());
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  try { renderer.setPixelRatio(1); renderer.setSize(W, Hh, false); renderer.render(scene, cam); c.getContext('2d').drawImage(renderer.domElement, 0, 0, W, Hh); }
+  finally { head.rotation.y = hy; hint.visible = hv; rope.visible = rv; trail.visible = tv; renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); }
+  return c;
+}
+const V2 = () => new THREE.Vector2();
+function tcShoot(q) {
+  const now = tcNow();
+  if (!started || tcRoll.isOpen || document.hidden || (q.ev !== 'snap' && q.hype < 5 && now - tcShotT < 1.8)) return null;
+  const theme = tcTheme(q.ev), list = TCM_ANG[theme];
+  let v, fr = null;
+  for (let i = 0; i < 12 && !fr; i++) {
+    v = list[(Math.random() * list.length) | 0];
+    if (v === 'sky' && P.mode === 'ground') continue;
+    fr = tcFrame(v, q);
+    if ((v === 'hero' || v === 'close') && Math.abs(angDiff(P.face, Math.atan2(fr.pos.x - P.pos.x, fr.pos.z - P.pos.z))) > 1.9) fr = null;
+    else if (!tcClear(fr, q)) fr = null;
+  }
+  if (!fr) return null;
+  const key = q.ev + ':' + v, score = q.hype + (tcHist.slice(-12).includes(key) ? 0 : 2);
+  if (q.ev !== 'snap' && score < 4) return null;
+  tcHist.push(key); if (tcHist.length > 40) tcHist.shift(); tcShotT = now;
+  const big = tcRoll.CFG.big, W = big ? 2160 : 1080, Hh = big ? 3840 : 1920;
+  tcAim(tcCam, fr, W / Hh);
+  const c = tcRenderTo(tcCam, W, Hh);
+  renderer.render(scene, camera);
+  tcGrade(c, theme);
+  const tag = TCM_TAG[q.ev] || q.ev.toUpperCase();
+  const cap = 'TERRÆ — ' + tag + ' · ' + (P.form === 'devil' ? 'the red form' : 'the Wanderer') + ' · ' + world.MOODS[world.mood].label.toLowerCase();
+  const tags = { theme, form: P.form, mood: world.mood, enemies: enemies.length, at: Date.now() };
+  const rec = { kind: 'photo', ev: q.ev, v, hype: score, tag, cap, w: W, h: Hh, tags };
+  if (window.TERRAE && TERRAE.onPhoto) TERRAE.onPhoto(c, rec);
+  Promise.all([cmBlob(c, big ? 'image/png' : 'image/jpeg', 0.92), cmBlob(cmShrink(c, 270), 'image/jpeg', 0.8)]).then(([blob, thumb]) => { if (blob) tcRoll.put(Object.assign(rec, { blob, thumb })); });
+  return c;
+}
+/* clips: a second camera films the moment for a few seconds */
+function tcClipStart(ev, hype, mode) {
+  const mt = cmMime(), k = document.createElement('canvas'); if (!mt || !k.captureStream) return;
+  const bs = renderer.getDrawingBufferSize(V2()), pr = renderer.getPixelRatio();
+  let ch = Math.min(tcRoll.CFG.big ? 1920 : 1280, bs.y, Math.floor(bs.x * 16 / 9)); ch -= ch % (2 * Math.ceil(pr)); const cw = Math.round(ch * 9 / 16 / 2) * 2; if (ch < 320) return;
+  k.width = cw; k.height = ch;
+  mode = mode || (ev === 'gallop' ? 'roadside' : ev === 'henshin' ? 'orbit' : ev === 'leap' ? 'chase' : ['side', 'orbit', 'chase'][(Math.random() * 3) | 0]);
+  try {
+    const rec = new MediaRecorder(k.captureStream(30), { mimeType: mt, videoBitsPerSecond: tcRoll.CFG.big ? 12e6 : 6e6 }), chunks = [];
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); }; rec.start(500);
+    const f = fwd(P.face);
+    tcClip = { ev, hype, mode, rec, chunks, mt, k, x2: k.getContext('2d'), t0: tcNow(), dur: mode === 'orbit' ? 7 : 6, pos: P.pos.clone().addScaledVector(f, -4).add(V(0, 1.6, 0)), look: tcHero(), a: P.face + Math.PI * 0.7, side: Math.random() < 0.5 ? -1 : 1, road: null, thumb: null,
+      cap: 'TERRÆ — ' + (TCM_TAG[ev] || ev) + ' · ' + world.MOODS[world.mood].label.toLowerCase() };
+  } catch (e) { tcClip = null; }
+}
+function tcClipFrame(dt) {
+  const C = tcClip, t = tcNow() - C.t0, f = fwd(P.face), r = V(-f.z, 0, f.x), c = tcHero();
+  let want;
+  if (C.mode === 'chase') want = P.pos.clone().addScaledVector(f, -4.6).add(V(0, 1.7, 0));
+  else if (C.mode === 'side') want = P.pos.clone().addScaledVector(r, C.side * 5.2).add(V(0, 1.1, 0));
+  else if (C.mode === 'orbit') { C.a += dt * 0.55; want = P.pos.clone().add(V(Math.sin(C.a) * 5, 1.3, Math.cos(C.a) * 5)); }
+  else {
+    if (!C.road || P.pos.clone().sub(C.road).dot(f) > 2 || C.road.distanceTo(P.pos) > 30) C.road = tcGround(P.pos.clone().addScaledVector(f, 15 + Math.hypot(P.vel.x, P.vel.z) * 0.3).addScaledVector(r, C.side * 3).setY(-99), 0.6);
+    want = C.road;
+  }
+  tcGround(want, 0.3);
+  for (let i = 0; i < 6 && inside(want, 0.2); i++) want.y += 1.2;
+  const kk = 1 - Math.exp(-(C.mode === 'roadside' ? 99 : 4) * dt);
+  C.pos.lerp(want, kk); C.look.lerp(c, 1 - Math.exp(-8 * dt));
+  tcAim(tcCam, { pos: C.pos, look: C.look, fov: C.mode === 'roadside' ? 40 : 52, roll: C.mode === 'side' ? C.side * 0.04 : 0 }, C.k.width / C.k.height);
+  const pr = renderer.getPixelRatio(), bs = renderer.getDrawingBufferSize(V2()), vp = renderer.getViewport(new THREE.Vector4()), w = C.k.width, h = C.k.height;
+  const hv = hint.visible, tv = trail.visible; hint.visible = false; trail.visible = false;
+  renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.setScissorTest(true);
+  try { renderer.render(scene, tcCam); C.x2.drawImage(renderer.domElement, 0, bs.y - h, w, h, 0, 0, w, h); }
+  finally { renderer.setScissorTest(false); renderer.setViewport(vp); hint.visible = hv; trail.visible = tv; }
+  if (!C.thumb && t > C.dur * 0.4) C.thumb = cmShrink(C.k, 270);
+  if (t > C.dur) tcClipStop(true);
+}
+function tcClipStop(keep) {
+  const C = tcClip; tcClip = null; tcClipT = tcNow(); if (!C) return;
+  C.rec.onstop = () => { if (window.TERRAE && TERRAE.debug) console.warn('clipstop', keep, C.chunks.length); if (!keep || !C.chunks.length) return; const blob = new Blob(C.chunks, { type: C.mt.split(';')[0] });
+    (C.thumb ? cmBlob(C.thumb, 'image/jpeg', 0.8) : Promise.resolve(null)).then((thumb) => tcRoll.put({ kind: 'clip', ev: C.ev, v: C.mode, hype: C.hype, tag: TCM_TAG[C.ev] || C.ev, cap: C.cap, blob, thumb, dur: Math.round(tcNow() - C.t0) })); };
+  try { C.rec.stop(); } catch (e) {}
+}
+function tcBefore(dt) { if (tcClip) { if (!started || tcRoll.isOpen) tcClipStop(false); else try { tcClipFrame(dt); } catch (e) { console.warn('clip', e.message); tcClipStop(false); } } }
+function tcAfter() {
+  if (!started || tcRoll.isOpen) return;
+  const now = tcNow();
+  if (tcRoll.CFG.auto && now > tcWhim && P.mode === 'ground' && !P.attack) { tcWhim = now + 55 + Math.random() * 30; cmEvent('vista', 3); }
+  if (tcRoll.CFG.auto && P.quadK > 0.9 && P.speed > 21 && now > tcGallopT) { tcGallopT = now + 40; cmEvent('gallop', 4, { clipAt: 4 }); }
+  for (let i = 0; i < tcQ.length; i++) if (now >= tcQ[i].at) { const q = tcQ.splice(i, 1)[0]; tcShoot(q); break; }
 }
 
 // ---------- UI ----------
@@ -1382,6 +1655,7 @@ let started = params.has('play');
 function hideTitle() { if (!started) { started = true; titleEl.classList.add('gone'); } }
 if (started) titleEl.classList.add('gone');
 titleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); audioInit(); hideTitle(); });
+document.getElementById('bRoll').addEventListener('click', (e) => { e.stopPropagation(); tcRoll.open(); });
 document.getElementById('bMusic').addEventListener('click', (e) => { e.stopPropagation(); audioInit(); musicOn = !musicOn; try { localStorage.setItem('terrae-music', musicOn ? 'on' : 'off'); } catch (err) {} syncMusic(); });
 syncMusic();
 const moodOrder = ['terrae', 'signal', 'primordial'];
@@ -1423,7 +1697,8 @@ function frame(now) {
   const rdt = Math.min(0.1, (now - last) / 1000); last = now;
   gatherInput(rdt);
   U.uTime.value += rdt;
-  if (P.henshin) { updateFX(rdt); }
+  if (tcRoll.isOpen) { }
+  else if (P.henshin) { updateFX(rdt); }
   else if (hitstop > 0) { hitstop -= rdt; }
   else {
     acc += rdt; let n = 0;
@@ -1463,7 +1738,9 @@ function render(rdt) {
     scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; world.sky.visible = true;
     return;
   }
+  tcBefore(rdt);
   renderer.render(scene, camera);
+  tcAfter();
 }
 requestAnimationFrame(frame);
 
@@ -1472,7 +1749,10 @@ window.TERRAE = {
   P, cam, input, pieces, TUNE, world, camera, renderer,
   step(n = 1, dt = STEP) { for (let i = 0; i < n; i++) { step(dt); updateFX(dt); } render(dt); },
   cut(type) { return doCut(type); },
-  enemies, ufo, henshin() { startHenshin(); }, spawn(n = 1) { for (let i = 0; i < n; i++) { const p = spawnPoint(); if (p) spawnEnemy(p); } return enemies.length; },
+  enemies, ufo, tcRoll, tcQ, shoot(ev = 'snap', hype = 6, subj = null) { return tcShoot({ ev, hype, subj }); }, set cmOn(v) { tcEnabled = v; },
+  get hitstop() { return hitstop; }, set hitstop(v) { hitstop = v; }, get impactFrames() { return impactFrames; },
+  clip(ev = 'snap', mode) { tcClipStart(ev, 6, mode); return !!tcClip; },
+  henshin() { startHenshin(); }, spawn(n = 1) { for (let i = 0; i < n; i++) { const p = spawnPoint(); if (p) spawnEnemy(p); } return enemies.length; },
   attack() { attackPressed(); },
   mood(m) { const M = world.setMood(m); moodBtn.textContent = M.label; document.body.dataset.mood = m; },
   impact() { impactFrame(3); },

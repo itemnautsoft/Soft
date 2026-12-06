@@ -75,6 +75,30 @@
   #tune input { width: 100%; accent-color: #3d8a2e; }
   #tune b { font: 11px "Arial Black", sans-serif; text-align: right; }
   #tune .foot { display: flex; gap: 6px; margin-top: 8px; }
+
+  /* camera roll (shared cameraman core), in the magazine style */
+  .cmr { position: fixed; inset: 0; background: var(--paper); display: none; flex-direction: column; box-sizing: border-box; padding: calc(max(14px, env(safe-area-inset-top)) + 6px) 16px 0; z-index: 20; color: var(--ink); font-family: Georgia, serif; touch-action: pan-y; }
+  .cmr.on { display: flex; }
+  .cmh { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 12px; border-bottom: 3px solid var(--ink); }
+  .cmh b { flex: 1 0 100%; font: 900 30px "Arial Black", "Helvetica Neue", sans-serif; letter-spacing: -1px; margin-bottom: 4px; }
+  .cmr button { font: 900 11px "Arial Black", "Helvetica Neue", sans-serif; letter-spacing: 1px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 7px 10px; cursor: pointer; }
+  .cmr .cms { background: var(--yel); }
+  .cmx { position: absolute; right: 16px; top: calc(max(14px, env(safe-area-inset-top)) + 4px); width: 38px; height: 38px; padding: 0 !important; font-size: 15px !important; }
+  .cmg { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; padding: 14px 0 30px; align-content: start; -webkit-overflow-scrolling: touch; }
+  .cmg .cmt { position: relative; padding: 0 0 177.78% !important; height: 0; overflow: hidden; background: #d9cfb6 !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+  .cmg .cmt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cmg .tag { position: absolute; z-index: 1; left: 5px; bottom: 6px; background: var(--yel); border: 2px solid var(--ink); padding: 0 5px; font: 900 9px "Arial Black", sans-serif; max-width: 85%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmg .fav { position: absolute; z-index: 1; right: 6px; top: 4px; font-size: 16px; }
+  .cme { grid-column: 1 / -1; font-size: 14px; line-height: 1.5; max-width: 340px; }
+  .cmv { position: absolute; inset: 0; z-index: 5; background: var(--paper); display: none; flex-direction: column; padding: 16px 14px max(16px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .cmv.on { display: flex; }
+  .cmvm { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .cmvm img, .cmvm video { max-width: 100%; min-height: 0; flex: 0 1 auto; max-height: 100%; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: #d9cfb6; object-fit: contain; }
+  .cmc { margin: 0; font-size: 13px; line-height: 1.45; text-align: center; max-width: 360px; }
+  .cmvb { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding-top: 12px; }
+  .cmf { position: fixed; left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 80px); z-index: 6; pointer-events: none; background: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); padding: 4px 9px; font: 900 12px "Arial Black", sans-serif; opacity: 0; }
+  .cmf.on { animation: cmfa 1.8s ease-out; }
+  @keyframes cmfa { 0% { opacity: 0; transform: translateY(-6px) } 12% { opacity: 1; transform: none } 75% { opacity: 1 } 100% { opacity: 0 } }
 </style>
 </head>
 <body>
@@ -87,11 +111,11 @@
 
 <div id="hud">
   <div id="brand">TERRÆ<small>jungle test room · vol.01</small></div>
-  <div class="btns"><button class="chip" id="bMood">TERRÆ DAY</button><button class="chip" id="bMusic">♪ ON</button><button class="chip" id="bTune">TUNE</button></div>
+  <div class="btns"><button class="chip" id="bMood">TERRÆ DAY</button><button class="chip" id="bRoll">🎞</button><button class="chip" id="bMusic">♪ ON</button><button class="chip" id="bTune">TUNE</button></div>
 </div>
 <div id="hp"><div id="hpfill"></div></div>
 <div id="cuts">斬 0</div>
-<div id="hint">WASD move · SPACE jump (hold = higher) · CLICK / J attack · R transform · drag = camera · SHIFT sprint · M mood · T tune</div>
+<div id="hint">WASD move · SPACE jump (hold = higher) · CLICK / J attack · R transform · drag = camera · SHIFT sprint · C camera roll · P snap · M mood · T tune</div>
 
 <div id="stick"><div id="knob"></div></div>
 <div class="tbtn" id="bSlash">SLASH</div>
