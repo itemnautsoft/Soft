@@ -1,0 +1,15 @@
+{
+  "name": "Maskonaut",
+  "short_name": "Maskonaut",
+  "description": "Wear 3D heads that follow your face in photos and videos, and swap them with a tap or an expression. A prototype by Claude (AI), made for itemnaut.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2224",
+  "theme_color": "#0b2224",
+  "icons": [
+    {"src": "icon-192.png","sizes": "192x192","type": "image/png"},
+    {"src": "icon-512.png","sizes": "512x512","type": "image/png"},
+    {"src": "icon-512.png","sizes": "512x512","type": "image/png","purpose": "maskable"}
+  ]
+}
