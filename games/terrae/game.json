@@ -10,5 +10,6 @@
     "prototype",
     "music"
   ],
-  "controls": "Left thumb move, JUMP (hold = higher), SLASH, 変身 transform; drag right side for camera. Desktop: WASD, Space, click/J, R, drag."
+  "controls": "Left thumb move, JUMP (hold = higher), SLASH, 変身 transform; drag right side for camera. Desktop: WASD, Space, click/J, R, drag.",
+  "trailer": "trailer.mp4"
 }

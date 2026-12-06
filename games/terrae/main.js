@@ -646,15 +646,16 @@ function doCut(type) {
     for (let i = 0; i < 4; i++) puff(hp.clone().add(V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(pc.radius)), V(Math.random() - 0.5, Math.random(), Math.random() - 0.5).multiplyScalar(4), 0.08 + Math.random() * 0.1, 0.5, pm);
     SFX[sfx]();
   }
+  let eh = 0;
   for (const e of enemies) {
-    if (hits >= 9) break;
+    if (eh >= 6) break;
     if (e.state === 'launched' || e.state === 'spawn' || e.inv > 0) continue;
     const c = e.pos.clone().add(V(0, 1.1, 0));
     const dx = c.x - P.pos.x, dz = c.z - P.pos.z, dh = Math.hypot(dx, dz);
     if (dh - 0.5 > reach) continue;
     if (dh > 0.8 && sector < Math.PI && (dx * f.x + dz * f.z) / dh < Math.cos(sector)) continue;
     if (e.pos.y + 2.2 < y0 || e.pos.y > y1) continue;
-    hits++;
+    hits++; eh++;
     const kickDir = type === 'air' || type === 'plungeEnd' ? V(dx, 0, dz).normalize() : kick.clone();
     e.hp -= (type === 'g3' || type === 'run' || type === 'plungeEnd') ? 2 : 1; e.inv = 0.14;
     spark(c, 1.2);
@@ -1193,8 +1194,8 @@ function spawnPoint() {
   }
   return null;
 }
-function spawnEnemy(p, fromY = null) {
-  const D = buildDemon(spawnCount++ % VARIANTS.length);
+function spawnEnemy(p, fromY = null, vi = null) {
+  const D = buildDemon(vi ?? (spawnCount++ % VARIANTS.length));
   D.root.position.copy(p); scene.add(D.root);
   const e = { D, pos: D.root.position, vel: V(), face: Math.atan2(P.pos.x - p.x, P.pos.z - p.z), state: 'spawn', st: 0, hp: 3, phase: Math.random() * 6, speed: 0, t: 0, inv: 0, cd: 1 + Math.random(), launched: null, y0: fromY ?? p.y, spawnT: fromY == null ? 0.6 : 1.6 };
   enemies.push(e);
@@ -1717,7 +1718,7 @@ function render(rdt) {
   poseHero(H, { mode: P.mode, speed: P.mode === 'ground' ? P.speed : 0, phase: P.phase, vy: P.vel.y, glide: P.glide, t: P.t, attack: P.attack, attackT: clamp(P.attackT, 0, 1), crouchK: P.crouchK, skid: P.skid, swingPhase: P.swingPhase || 0, wallSide: P.wallSide || 0, quadK: P.quadK, flip: P.flip, spin: P.spin, lean: P.lean }, hitstop > 0 ? 0 : rdt);
   U.uPlayer.value.copy(P.pos);
   updateTrail(hitstop > 0 ? 0 : rdt);
-  updateCamera(hitstop > 0 ? 0 : rdt, rdt);
+  if (window.TERRAE && TERRAE.camHook) TERRAE.camHook(camera, rdt, hitstop > 0); else updateCamera(hitstop > 0 ? 0 : rdt, rdt);
   // blob shadow + grab hint
   const g = groundAt(P.pos.x, P.pos.z, P.pos.y + 0.1);
   blob.position.set(P.pos.x, g + 0.04, P.pos.z); const hh = P.pos.y - g; blob.visible = hh > 0.4; blob.scale.setScalar(clamp(1 - hh / 30, 0.3, 1)); blob.material.opacity = 0.3 * clamp(1 - hh / 30, 0.2, 1);
@@ -1747,6 +1748,16 @@ requestAnimationFrame(frame);
 // ---------- debug / test hooks ----------
 window.TERRAE = {
   P, cam, input, pieces, TUNE, world, camera, renderer,
+  tick(fdt = 1 / 30) {
+    if (P.henshin) updateFX(fdt);
+    else if (hitstop > 0) hitstop -= fdt;
+    else { step(fdt / 2); updateFX(fdt / 2); step(fdt / 2); updateFX(fdt / 2); }
+    render(fdt);
+  },
+  get H() { return H; }, get started() { return started; },
+  set spawnT(v) { spawnT = v; }, height,
+  setForm(f) { H.root.visible = false; H = f === 'devil' ? HD : HW; H.root.visible = true; P.form = f; setTone(H, 1); }, spawnAt(x, z, fromY = null, vi = null) { return spawnEnemy(V(x, height(x, z), z), fromY, vi); },
+  bolt(a, b, w, l) { bolt(a, b, w, l); }, shake(a) { addShake(a); }, impactFrame(n) { impactFrame(n); }, V,
   step(n = 1, dt = STEP) { for (let i = 0; i < n; i++) { step(dt); updateFX(dt); } render(dt); },
   cut(type) { return doCut(type); },
   enemies, ufo, tcRoll, tcQ, shoot(ev = 'snap', hype = 6, subj = null) { return tcShoot({ ev, hype, subj }); }, set cmOn(v) { tcEnabled = v; },
