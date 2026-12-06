@@ -1,6 +1,7 @@
 // TERRÆ — the jungle test room.
 import { THREE, toon, outlineMat, addOutlineNormals, merge, tint, spike, spikeCluster, rng, smooth, clamp, U } from './lib.js';
 import { solidFromGeometry, joinSolids } from './cut.js';
+import { DEMON_MAT } from './enemy.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const R = rng(1987);
@@ -50,6 +51,7 @@ export const KINDS = {
   stone: { mats: [MAT.stone, MAT.stoneCap, MAT.moss], solid: [1, 1, 1], cap: 1, ol: 0.04, sfx: 'stone' },
   fruit: { mats: [MAT.fruit, MAT.flesh, MAT.leaf], solid: [1, 1, 0], cap: 1, ol: 0.025, sfx: 'juice' },
   mush: { mats: [MAT.mushStem, MAT.mushIn, MAT.mushCap], solid: [1, 1, 1], cap: 1, ol: 0.03, sfx: 'juice' },
+  demon: { mats: [DEMON_MAT, toon(0x3a0c34, { emissive: 0x2a0030, grain: 0.1 })], solid: [1, 1], cap: 1, ol: 0.028, sfx: 'juice' },
   plant: { mats: [MAT.leaf, MAT.leaf], solid: [0, 0], cap: 1, ol: 0, sfx: 'leaf' },
 };
 
@@ -166,7 +168,9 @@ export function buildWorld(scene, quality) {
       const a = k / 5 * Math.PI * 2 + R();
       addStatic('barkDark', place(new THREE.BoxGeometry(0.5, 3.2, r * 2.2), V(x + Math.cos(a) * r * 1.1, y0 + 1.2, z + Math.sin(a) * r * 1.1), [0.0, -a + Math.PI / 2, 0.35]));
     }
-    colliders.push({ type: 'cyl', x, z, r: r * 1.0, y0: y0 - 1, y1: y0 + h * 0.8, tree: true });
+    colliders.push({ type: 'cyl', x, z, r: r * 1.0, y0: y0 - 1, y1: y0 + h + 2.4, tree: true });
+    // land on top of the crown (one-way: you pass through from below and the side)
+    colliders.push({ type: 'cyl', x, z, r: 5.2, y0: y0 + h + 0.4, y1: y0 + h + 2.4, oneway: true });
     // branches with hanging vines
     const nb = 3;
     for (let b = 0; b < nb; b++) {
@@ -178,6 +182,12 @@ export function buildWorld(scene, quality) {
       g.translate(mid.x, mid.y, mid.z);
       addStatic('bark', g);
       const end = V(x, by, z).addScaledVector(dir, L + r * 0.4);
+      // walkable branch: a row of one-way footholds along the limb, plus the leafy clump at its end
+      for (let sI = r * 0.9; sI < L + r * 0.4; sI += 0.7) {
+        const f = sI / (L + r * 0.5), rad = 0.55 + (0.28 - 0.55) * f, q = V(x, by, z).addScaledVector(dir, sI);
+        colliders.push({ type: 'cyl', x: q.x, z: q.z, r: 0.75, y0: q.y - 1, y1: q.y + rad * 0.85, oneway: true });
+      }
+      colliders.push({ type: 'cyl', x: end.x, z: end.z, r: 2.6, y0: end.y, y1: end.y + 2.1, oneway: true });
       for (let c = 0; c < 4; c++) canopy.push({ pos: end.clone().add(V(rr(-2.5, 2.5), rr(0, 2.5), rr(-2.5, 2.5))), s: rr(2.2, 3.4), col: leafCols[Math.floor(R() * 5)] });
       // vine anchor along the branch
       const ap = V(x, by, z).addScaledVector(dir, L * 0.8 + r * 0.4); ap.y -= 0.3;

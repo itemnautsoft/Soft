@@ -31,8 +31,14 @@
   #hud .btns { display: flex; gap: 6px; pointer-events: auto; }
   .chip { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font: 11px "Arial Black", sans-serif; letter-spacing: 1px; padding: 6px 9px; cursor: pointer; }
   .chip:active { transform: translate(2px,2px); box-shadow: none; }
+  #hp { position: fixed; left: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 34px); width: 150px; height: 12px; border: 2px solid var(--ink); background: rgba(13,18,13,.5); box-shadow: 2px 2px 0 var(--ink); pointer-events: none; }
+  #hpfill { height: 100%; width: 100%; background: linear-gradient(#9fe05a, #4fa431); transition: width .15s; }
+  #hp.devil #hpfill { background: linear-gradient(#ff6a5a, #d81c26); }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #flash.go { animation: flash .45s ease-out; }
+  @keyframes flash { 0% { opacity: 1 } 100% { opacity: 0 } }
   #cuts { position: fixed; left: 14px; bottom: max(12px, env(safe-area-inset-bottom)); color: #fff; font-size: 20px; text-shadow: 2px 2px 0 var(--ink); pointer-events: none; }
-  body.touch #cuts { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 40px); font-size: 15px; }
+  body.touch #cuts { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 52px); font-size: 14px; }
 
   /* touch controls */
   #stick { position: fixed; width: 128px; height: 128px; margin: -64px 0 0 -64px; border-radius: 50%; border: 3px solid rgba(255,255,255,.65); background: rgba(13,18,13,.18); display: none; pointer-events: none; }
@@ -41,6 +47,7 @@
   .tbtn.on { transform: translate(3px,3px); box-shadow: none; filter: brightness(1.15); }
   body.touch .tbtn { display: flex; }
   #bJump { right: max(22px, env(safe-area-inset-right)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 4px); width: 92px; height: 92px; background: var(--grn); color: #fff; -webkit-text-stroke: 1px var(--ink); }
+  #bHenshin { right: calc(max(22px, env(safe-area-inset-right)) + 14px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 112px); width: 62px; height: 62px; background: #e8202a; color: #ffd21a; font-size: 18px; -webkit-text-stroke: 1px var(--ink); }
   #bSlash { right: calc(max(22px, env(safe-area-inset-right)) + 104px); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 34px); width: 76px; height: 76px; background: #8fd0ff; }
   #hint { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); color: #fff; font: 11px "Arial Black", sans-serif; letter-spacing: 1px; text-shadow: 1px 1px 0 var(--ink); opacity: .8; pointer-events: none; white-space: nowrap; }
   body.touch #hint { display: none; }
@@ -76,17 +83,20 @@
 <div id="vig"></div>
 <div id="grain"></div>
 <div id="sfx"></div>
+<div id="flash"></div>
 
 <div id="hud">
   <div id="brand">TERRÆ<small>jungle test room · vol.01</small></div>
-  <div class="btns"><button class="chip" id="bMood">TERRÆ DAY</button><button class="chip" id="bTune">TUNE</button></div>
+  <div class="btns"><button class="chip" id="bMood">TERRÆ DAY</button><button class="chip" id="bMusic">♪ ON</button><button class="chip" id="bTune">TUNE</button></div>
 </div>
+<div id="hp"><div id="hpfill"></div></div>
 <div id="cuts">斬 0</div>
-<div id="hint">WASD move · SPACE jump (hold = higher) · CLICK / J slash · drag = camera · SHIFT sprint · M mood · T tune</div>
+<div id="hint">WASD move · SPACE jump (hold = higher) · CLICK / J attack · R transform · drag = camera · SHIFT sprint · M mood · T tune</div>
 
 <div id="stick"><div id="knob"></div></div>
 <div class="tbtn" id="bSlash">SLASH</div>
 <div class="tbtn" id="bJump">JUMP</div>
+<div class="tbtn" id="bHenshin">変身</div>
 
 <div id="tune">
   <h3>FEEL TUNING <span class="chip close">✕</span></h3>
@@ -108,7 +118,8 @@
       <b>JUMP</b><span>Hold for a big leap; hold while falling to float.</span>
       <b>SLASH</b><span>Tap for combos. In the air: spin, or plunge from high up.</span>
       <b>CAMERA</b><span>Drag on the right side.</span></span>
-      <b>MORE</b><span>Jump into vines to swing, jump again to let go. Run at walls to wall-run. Gallop through bamboo.</span>
+      <b>変身</b><span>R / the red button / gamepad Y: become the red demon. No sword: punches and kicks send things flying until they hit something and explode.</span>
+      <b>MORE</b><span>Jump into vines to swing. Run at walls to wall-run. Land on treetops and branches. The UFO crew beams down from the saucer: cut them down. ♪ toggles the music.</span>
     </div>
     <div class="go">TAP TO ENTER</div>
     <div class="num">01</div>

@@ -1,8 +1,14 @@
 {
   "title": "TERRÆ — Jungle Test Room",
-  "blurb": "The Wanderer: wrecking-ball strength, butterfly float. 10× jumps, all-fours sprints, wall runs, vine swings and a sword that slices anything in one swing.",
+  "blurb": "The Wanderer: wrecking-ball strength, butterfly float. 10× jumps, all-fours sprints, wall runs, treetops, vine swings, one-swing sword cuts — and a 変身 into a red demon whose punches send things flying until they explode. The UFO crew beams down to fight.",
   "date": "2026-12-05",
-  "updated": "2026-12-05",
-  "tags": ["3d", "action", "mobile", "prototype"],
-  "controls": "Left thumb move, JUMP (hold = higher), SLASH; drag right side for camera. Desktop: WASD, Space, click/J, drag."
+  "updated": "2026-12-06",
+  "tags": [
+    "3d",
+    "action",
+    "mobile",
+    "prototype",
+    "music"
+  ],
+  "controls": "Left thumb move, JUMP (hold = higher), SLASH, 変身 transform; drag right side for camera. Desktop: WASD, Space, click/J, R, drag."
 }
