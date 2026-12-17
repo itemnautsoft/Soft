@@ -3060,9 +3060,20 @@ function guide() {
       for (let r = 40; r <= 400 && !tgt; r += 20) for (let a = 0; a < 16; a++) { const ang = a / 16 * Math.PI * 2 + r * .01, x = W.pos.x + Math.cos(ang) * r, y = W.pos.y + Math.sin(ang) * r; if (!lit(x, y)) { tgt = { x, y, d: r }; why = 'new'; break; } }
     }
   }
-  if (why === 'sniff') W.path = null;
+  if (why === 'sniff') {
+    // follow the streets to the smell too, so he can stretch along them
+    W.path = null;
+    if (W.grid) {
+      const g = W.world.g, my = nearestNode(W.pos.x, W.pos.y, 120), to = nearestNode(tgt.x, tgt.y, 80);
+      if (my >= 0 && to >= 0) {
+        const t = dijkstra(my, 1500);
+        if (isFinite(t.d[to])) { const rev = []; let c = to, k = 0; while (c >= 0 && k++ < 5000) { rev.push(g.x[c], g.y[c]); c = t.pv[c]; } const pts = [W.pos.x, W.pos.y]; for (let i = rev.length - 2; i >= 0; i -= 2) pts.push(rev[i], rev[i + 1]); pts.push(tgt.x, tgt.y); W.path = pts; }
+      }
+    }
+  }
   const changed = !W.target || !tgt || Math.hypot(tgt.x - W.target.x, tgt.y - W.target.y) > 40;
   W.target = tgt; W.dirty = true;
+  if (changed && tgt) W.snakeT = performance.now();   // he stretches out along the new way
   if (changed && tgt && why === 'new' && now - W.sayT > 20000) { W.sayT = now; say(pick(['Smells new this way!', 'Never been down there. Let’s go!', 'This way! New smells!']), 2.4); }
   if (!tgt && now - W.sayT > 30000) { W.sayT = now; say('We know all of this. Let’s go farther!', 2.4); }
 }
@@ -3179,7 +3190,8 @@ function drawMap(t) {
   // where Sprout wants to go: a green highlighter line
   const line = (pts, col, w, dash) => { if (!pts || pts.length < 4) return; const q = new Path2D(); q.moveTo(msx(pts[0]), msy(pts[1])); for (let i = 2; i < pts.length; i += 2) q.lineTo(msx(pts[i]), msy(pts[i + 1])); c.setLineDash(dash || []); c.strokeStyle = col; c.lineWidth = w; c.stroke(q); c.setLineDash([]); };
   if (W.race) { const p = W.race.r.pts, xy = []; for (let i = 0; i < p.length; i += 3) xy.push(p[i], p[i + 1]); line(xy, 'rgba(47,128,237,.5)', 6); }
-  else if (W.target && W.pos) line(W.path || [W.pos.x, W.pos.y, W.target.x, W.target.y], 'rgba(35,209,96,.7)', 4, W.path ? [] : [3, 3]);
+  let snaked = false;
+  if (!W.race && W.target && W.pos && W.D.ok) snaked = drawSnake(c, t);
   const dot = (x, y, r, fill, stroke) => { c.beginPath(); c.arc(Math.round(msx(x)), Math.round(msy(y)), r, 0, 7); c.fillStyle = fill; c.fill(); if (stroke) { c.lineWidth = 1; c.strokeStyle = stroke; c.stroke(); } };
   const flag = (x, y, col) => { const X = Math.round(msx(x)), Y = Math.round(msy(y)); c.fillStyle = INK; c.fillRect(X, Y - 9, 1, 10); c.fillStyle = col; c.fillRect(X + 1, Y - 9, 6, 4); };
   if (W.origin) flag(0, 0, '#ff3b30');
@@ -3187,7 +3199,8 @@ function drawMap(t) {
     if (W.race.phase === 'run') { const g = routeAt(W.race.r, (Date.now() - W.race.t0) / 1000); c.globalAlpha = .55; dot(g.x, g.y, 4, '#3cbf55', INK); c.globalAlpha = 1; } }
   // things to dig up, once he's close enough to smell them
   if (W.pos) for (const s of spotsNear(W.pos.x, W.pos.y, 70)) { const bob = Math.floor(t / 300) % 2; const X = Math.round(msx(s.x)), Y = Math.round(msy(s.y)) - bob; c.fillStyle = INK; c.fillRect(X - 3, Y - 3, 7, 7); c.fillStyle = ['#ff8a2b', '#1fa3ff', '#ff5fa2'][s.tier]; c.fillRect(X - 2, Y - 2, 5, 5); }
-  if (W.D.ok) {
+  if (W.D.ok && snaked) dot(W.D.x, W.D.y, 3.5, '#fff', INK), dot(W.D.x, W.D.y, 1.5, INK);
+  if (W.D.ok && !snaked) {
     // you, and Sprout trotting a step behind
     const bx = W.D.x - (W.D.hx || 0) * 6, by = W.D.y - (W.D.hy || 0) * 6, hop = W.speed > .3 ? Math.floor(t / 180) % 2 : 0;
     const SX = Math.round(msx(bx)), SY = Math.round(msy(by)) - hop;
@@ -3195,6 +3208,75 @@ function drawMap(t) {
     c.fillStyle = '#3cbf55'; c.beginPath(); c.arc(SX + .5, SY, 3, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 1; c.stroke();
     dot(W.D.x, W.D.y, 3.5, '#fff', INK); dot(W.D.x, W.D.y, 1.5, INK);
   }
+}
+// Sprout as the guide line: he stretches like a snake along the way he picked, round every corner.
+// His body and legs stay with you at the start; the far end is the top of his head, eyes and ears
+// pointing where he wants to go. When he picks a new way, his head shoots out along it.
+function drawSnake(c, t) {
+  const INK = '#111', GRN = '#3cbf55', NAVY = '#2b2d70';
+  const back = 7 * Math.max(1, W.view.m), sx = W.D.x - (W.D.hx || 0) * back, sy = W.D.y - (W.D.hy || 0) * back;
+  const src = W.path ? W.path.slice() : [W.pos.x, W.pos.y, W.target.x, W.target.y];
+  // join the way at its nearest point to him (the street may start back the way you came), then go on from there
+  let bi = 2, bt = 0, bd = Infinity;
+  for (let i = 2, run = 0; i < src.length && run < 80; i += 2) {
+    const ax = src[i - 2], ay = src[i - 1], vx = src[i] - ax, vy = src[i + 1] - ay, LL = vx * vx + vy * vy || 1;
+    const k = clamp(((sx - ax) * vx + (sy - ay) * vy) / LL, 0, 1), d = Math.hypot(ax + vx * k - sx, ay + vy * k - sy);
+    if (d < bd) { bd = d; bi = i; bt = k; } run += Math.sqrt(LL);
+  }
+  src.splice(0, bi, sx, sy, src[bi - 2] + (src[bi] - src[bi - 2]) * bt, src[bi - 1] + (src[bi + 1] - src[bi - 1]) * bt);
+  // to screen, dropping points closer than a pixel
+  const P = [];
+  for (let i = 0; i < src.length; i += 2) { const x = msx(src[i]), y = msy(src[i + 1]); const n = P.length; if (!n || Math.hypot(x - P[n - 2], y - P[n - 1]) > .8) P.push(x, y); }
+  if (P.length < 4) return false;
+  let total = 0; for (let i = 2; i < P.length; i += 2) total += Math.hypot(P[i] - P[i - 2], P[i + 1] - P[i - 1]);
+  // grow out along the path, then stay put
+  const g = clamp((t - (W.snakeT || -1e9)) / 900, 0, 1), ease = 1 - Math.pow(1 - g, 3);
+  if (g < 1) W.dirty = true;
+  let L = Math.max(6, total * ease), Q = [P[0], P[1]], ex = P[0], ey = P[1], dx = 1, dy = 0;
+  for (let i = 2; i < P.length; i += 2) {
+    const ax = P[i - 2], ay = P[i - 1], bx = P[i], by = P[i + 1], d = Math.hypot(bx - ax, by - ay);
+    if (d < 1e-6) continue; dx = (bx - ax) / d; dy = (by - ay) / d;
+    if (d >= L) { ex = ax + dx * L; ey = ay + dy * L; Q.push(ex, ey); L = 0; break; }
+    L -= d; Q.push(bx, by); ex = bx; ey = by;
+  }
+  const big = W.view.m < 2.6, w = big ? 4 : 3;
+  const body = new Path2D(); body.moveTo(Q[0], Q[1]); for (let i = 2; i < Q.length; i += 2) body.lineTo(Q[i], Q[i + 1]);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.strokeStyle = INK; c.lineWidth = w + 2; c.stroke(body);
+  // his back end: torso, four trotting legs, a wagging tail (drawn before the green so the outline joins up)
+  let fx = Q[2] - Q[0], fy = Q[3] - Q[1]; const fl = Math.hypot(fx, fy) || 1; fx /= fl; fy /= fl;
+  const nx = -fy, ny = fx, TX = Q[0], TY = Q[1], rT = w * .5 + 3.5;
+  const step = (Date.now() - W.lastMove < 4000) ? (Math.floor(t / 180) % 2 ? 1 : -1) : 0;
+  const legs = [[1.6, 1, step], [1.6, -1, -step], [-1.8, 1, -step], [-1.8, -1, step]];
+  c.lineCap = 'round';
+  for (const [along, side, kick] of legs) {
+    const bx = TX + fx * (along + kick * .8), by = TY + fy * (along + kick * .8), lx = bx + nx * side * (rT + 2.2), ly = by + ny * side * (rT + 2.2);
+    c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(bx, by); c.lineTo(lx, ly); c.stroke();
+    c.strokeStyle = GRN; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, by); c.lineTo(lx, ly); c.stroke();
+  }
+  const wag = Math.sin(t / 110) * .9, tx = TX - fx * (rT + 3) + nx * wag * 2, ty = TY - fy * (rT + 3) + ny * wag * 2;
+  c.strokeStyle = INK; c.lineWidth = 3.5; c.beginPath(); c.moveTo(TX, TY); c.lineTo(tx, ty); c.stroke();
+  c.strokeStyle = GRN; c.lineWidth = 1.6; c.beginPath(); c.moveTo(TX, TY); c.lineTo(tx, ty); c.stroke();
+  c.beginPath(); c.arc(TX, TY, rT + 1, 0, 7); c.fillStyle = INK; c.fill();
+  c.strokeStyle = GRN; c.lineWidth = w; c.stroke(body);
+  c.beginPath(); c.arc(TX, TY, rT, 0, 7); c.fillStyle = GRN; c.fill();
+  // the stretchy neck gets a lighter stripe down the middle so it reads as round
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1; c.stroke(body);
+  // the far end: the top bulb of his head, ears flopped out to the sides, eyes looking ahead
+  const rH = w * .5 + 4.6, bob = Math.sin(t / 260) * .4, HX = ex + dx * 1.5, HY = ey + dy * 1.5 + bob, px = -dy, py = dx;
+  c.fillStyle = NAVY; c.strokeStyle = INK; c.lineWidth = 1;
+  for (const s of [-1, 1]) {
+    const ax = HX + px * s * (rH + .2) - dx * 2, ay = HY + py * s * (rH + .2) - dy * 2;
+    c.beginPath(); c.ellipse(ax, ay, 4, 2.1, Math.atan2(dy, dx) + s * .35, 0, 7); c.fill(); c.stroke();
+  }
+  c.beginPath(); c.arc(HX, HY, rH + 1, 0, 7); c.fillStyle = INK; c.fill();
+  c.beginPath(); c.arc(HX, HY, rH, 0, 7); c.fillStyle = GRN; c.fill();
+  for (const s of [-1, 1]) {
+    const ex2 = HX + dx * rH * .38 + px * s * 2.2, ey2 = HY + dy * rH * .38 + py * s * 2.2;
+    c.beginPath(); c.arc(ex2, ey2, 1.9, 0, 7); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INK; c.lineWidth = .6; c.stroke();
+    c.beginPath(); c.arc(ex2 + dx * .7, ey2 + dy * .7, 1, 0, 7); c.fillStyle = NAVY; c.fill();
+  }
+  return true;
 }
 function mapLoop(t) {
   if (!W.on) return;
