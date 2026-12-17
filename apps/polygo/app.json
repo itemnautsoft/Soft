@@ -1,0 +1,14 @@
+{
+  "title": "Polygo",
+  "blurb": "An on-the-go 3D creation tool for touch screens. Tap points into faces, mirror as you go, select and slide things into place, and cut faces with the knife.",
+  "date": "2026-11-17",
+  "updated": "2026-12-01",
+  "tags": [
+    "mobile",
+    "3d",
+    "modelling",
+    "tool"
+  ],
+  "controls": "Hold the eye (bottom left) to move the view: drag to turn, pinch to zoom, two fingers to pan. Points: tap to place, tap the first point to make a face. Select: tap or lasso; drag a mesh to move it; two fingers twist, pinch and drag a selection. Knife: drag across faces. Pyramid adds shapes (hold to choose). Two-finger tap undoes. Menu \u2192 Modelling \u2192 SDF for smooth blended shapes. Menu \u2192 Boid adds a rig: Model / Boid (bone lengths, lasso to bind) / Pose. The slider at the top turns the view between back, side and front.",
+  "artifact": "https://claude.ai/artifact/9r6kfueP1DJ5TWi8ZPS6yf"
+}
