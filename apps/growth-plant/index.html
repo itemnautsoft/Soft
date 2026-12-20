@@ -44,7 +44,6 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 .leafBtn:hover .blade{filter:brightness(1.06)}
 .leafBtn:focus-visible .blade{stroke:var(--accent);stroke-width:3}
 .lt{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(30,70,20,.45);stroke-width:2.4px;letter-spacing:.01em}
-.dt{fill:var(--mute);font-size:12px;font-weight:500}
 .lbl.new{animation:fade .5s .55s both}
 .leaf.new{animation:grow .8s cubic-bezier(.3,1.5,.5,1) both}
 .bud{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
@@ -83,7 +82,7 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 #sheet{width:100%;max-width:520px;background:light-dark(#fbfcf6,#17261b);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
 #sheetWrap.open #sheet{transform:none}
 #sheet h2{margin:0 0 4px;font-size:22px;line-height:1.2}
-#sheet p{margin:0 0 12px;color:var(--mute);font-size:14px}
+#sheet p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .field{position:relative}
 #text{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 56px 12px 14px}
 #mic{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center}
@@ -110,7 +109,7 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
       <textarea id="text" maxlength="40" placeholder="Coffee with a good friend…"></textarea>
       <button type="button" id="mic" hidden aria-label="Dictate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </div>
-    <div id="whenRow" hidden><label for="when">Date &amp; time</label><input id="when" type="datetime-local"></div>
+    <div id="whenRow" hidden><label for="when">Change date &amp; time</label><input id="when" type="datetime-local"></div>
     <div class="row">
       <button type="button" id="del" hidden>Delete</button>
       <button type="button" id="cancel">Cancel</button>
@@ -165,6 +164,7 @@ async function connect(){
 
 /* ---------- helpers ---------- */
 const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const longDate=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
 function streak(){
   const days=new Set(leaves.map(l=>dayKey(new Date(l.t))));
@@ -219,13 +219,6 @@ function render(){
       const tp=el('textPath',{href:'#'+id,startOffset:'50%','text-anchor':'middle'},tx);
       tp.textContent=t;
     });
-    // date + time, hanging just under the leaf's lower edge
-    const edge=u=>{const t=u/L;return dn*(w*(right?.62:.8)*4*t*Math.pow(1-t,1.1)+3)};
-    const did=`d${l.id}`;
-    el('path',{id:did,d:along(edge,L*.12,L*.88),fill:'none'},defs);
-    const dt=el('text',{class:'dt','dominant-baseline':'hanging'},textG);
-    const dp=el('textPath',{href:'#'+did,startOffset:'50%','text-anchor':'middle'},dt);
-    dp.textContent=fmt(l.t);
   });
 
   // bud on top
@@ -291,7 +284,7 @@ const toLocalInput=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTime
 function openSheet(id){
   editId=id||null; const l=leaves.find(x=>x.id===id);
   $('sheetTitle').textContent=l?'Edit this leaf':'A good thing';
-  $('sheetSub').textContent=l?'Change the words or the time it happened.':'A few words, written on the leaf. Type it, or tap the mic and say it.';
+  $('sheetSub').textContent=l?longDate(l.t):'A few words, written on the leaf. Type it, or tap the mic and say it.';
   text.value=l?l.text:(text.dataset.draft||'');
   $('whenRow').hidden=!l; del.hidden=!l; del.classList.remove('sure'); del.textContent='Delete';
   if(l)when.value=toLocalInput(l.t);

@@ -1,6 +1,6 @@
 {
   "title": "Growth Plant",
-  "blurb": "A good-things journal shaped like a plant. Tap the + on the mound of soil, type or dictate something good that happened, and a new leaf sprouts higher up the stem with your words written along its centre vein and the date and time tucked under its edge. Count and daily streak up top.",
+  "blurb": "A good-things journal shaped like a plant. Tap the + on the mound of soil, type or dictate something good that happened, and a new leaf sprouts higher up the stem with your words written along its centre vein. Open a leaf to see when it grew. Count and daily streak up top.",
   "date": "2026-12-19",
   "updated": "2026-12-19",
   "tags": [
@@ -8,6 +8,6 @@
     "journal",
     "gratitude"
   ],
-  "controls": "Tap + to add a good thing (a few words; the mic button dictates where the browser allows it). Tap a leaf to edit its words or time, or delete it. Leaves are saved on this device.",
+  "controls": "Tap + to add a good thing (a few words; the mic button dictates where the browser allows it). Tap a leaf to see its date and time, edit it, or delete it. Leaves are saved on this device.",
   "artifact": "https://claude.ai/artifact/GMCWCffK1DG9LSE9N3PwH4"
 }
