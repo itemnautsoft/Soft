@@ -39,12 +39,13 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 #scroller::-webkit-scrollbar{display:none}
 #stage{position:relative;max-width:520px;margin:0 auto}
 #plant{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.card{position:absolute;padding:9px 13px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(40,70,30,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left;cursor:pointer;transition:transform .15s}
-.card:hover{transform:translateY(-2px)}
-.card.l{text-align:right}
-.card small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
-.card b{display:block;font-weight:500;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
-.card.new{animation:fade .6s .45s both}
+
+.leafBtn{cursor:pointer;outline:none}
+.leafBtn:hover .blade{filter:brightness(1.06)}
+.leafBtn:focus-visible .blade{stroke:var(--accent);stroke-width:3}
+.lt{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(30,70,20,.45);stroke-width:2.4px;letter-spacing:.01em}
+.dt{fill:var(--mute);font-size:12px;font-weight:500}
+.lbl.new{animation:fade .5s .55s both}
 .leaf.new{animation:grow .8s cubic-bezier(.3,1.5,.5,1) both}
 .bud{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 .halo{animation:pulse 2.4s ease-in-out infinite}
@@ -106,7 +107,7 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
     <h2 id="sheetTitle">A good thing</h2>
     <p id="sheetSub">Type it, or tap the mic and say it.</p>
     <div class="field">
-      <textarea id="text" maxlength="140" placeholder="Coffee with a good friend…"></textarea>
+      <textarea id="text" maxlength="40" placeholder="Coffee with a good friend…"></textarea>
       <button type="button" id="mic" hidden aria-label="Dictate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </div>
     <div id="whenRow" hidden><label for="when">Date &amp; time</label><input id="when" type="datetime-local"></div>
@@ -124,7 +125,7 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const KEY='growthPlant.v1';
-const GAP=92, TOPPAD=190, BASE=150;
+const GAP=104, TOPPAD=190, BASE=150;
 const scroller=$('scroller'), stage=$('stage'), svg=$('plant');
 let leaves=[], col=null, dbRef=null, editId=null, justAdded=null, lastDeleted=null, toastT=0;
 
@@ -181,7 +182,6 @@ function render(){
   const cx=W/2, sx=y=>cx+Math.sin((H-y)/150)*5;
   const tipY=H-BASE-n*GAP+ (n?10:40);
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
-  stage.querySelectorAll('.card').forEach(c=>c.remove());
 
   const defs=el('defs',{},svg);
   const g=el('linearGradient',{id:'lg',x1:0,y1:0,x2:1,y2:1},defs);
@@ -193,26 +193,39 @@ function render(){
   el('path',{d,fill:'none',stroke:'rgba(255,255,255,.25)','stroke-width':2,transform:'translate(-1.5 0)'},svg);
 
   leaves.forEach((l,i)=>{
-    const y=H-BASE-i*GAP, x=sx(y), right=i%2===1, s=right?1:-1, L=Math.min(110,W*.27);
-    const r=right?-32:-148, isNew=l.id===justAdded;
-    // node bump + petiole
-    el('path',{d:`M${x} ${y+6} q${s*8} -6 ${s*16} -14`,fill:'none',stroke:'var(--stem)','stroke-width':4,'stroke-linecap':'round'},svg);
-    const lg=el('g',{transform:`translate(${x+s*15} ${y-8})`},svg);
+    const y=H-BASE-i*GAP, x=sx(y), right=i%2===1, s=right?1:-1, isNew=l.id===justAdded;
+    const fit=fitLabel(l.text,W), L=fit.L, w=L*.42;
+    const r=right?-20:-160, bx=x+s*14, by=y-8;
+    const ca=Math.cos(r*Math.PI/180), sa=Math.sin(r*Math.PI/180);
+    const P=(u,v)=>[bx+u*ca-v*sa, by+u*sa+v*ca];
+    const dn=right?1:-1; // local v sign that points down on screen
+    const g=el('g',{class:'leafBtn',tabindex:0,role:'button','aria-label':'Edit: '+l.text},svg);
+    g.addEventListener('click',()=>openSheet(l.id));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(l.id)}});
+    el('path',{d:`M${x} ${y+6} q${s*8} -6 ${s*16} -14`,fill:'none',stroke:'var(--stem)','stroke-width':4,'stroke-linecap':'round'},g);
+    const lg=el('g',{transform:`translate(${bx} ${by})`},g);
     const inner=el('g',{class:'leaf'+(isNew?' new':''),style:`--r:${r}deg;--r0:${r+s*40}deg;transform:rotate(${r}deg);transform-origin:0 0;transform-box:view-box`},lg);
     leafShape(inner,L);
-    // connector + card
-    const cardY=y-2;
-    el('circle',{cx:x+s*28,cy:cardY,r:4.5,fill:'light-dark(#fff,#cfe3c4)',stroke:'var(--line)','stroke-width':1.5},svg);
-    el('line',{x1:x+s*33,y1:cardY,x2:x+s*46,y2:cardY,stroke:'var(--mute)','stroke-dasharray':'3 3','stroke-width':1.2},svg);
-    const c=document.createElement('button');
-    c.className='card '+(right?'r':'l')+(isNew?' new':'');
-    c.style.top=(cardY-30)+'px'; c.style.width=Math.min(240,W/2-56)+'px';
-    if(right)c.style.left=(x+46)+'px'; else c.style.right=(W-x+46)+'px';
-    const sm=document.createElement('small'); sm.textContent='Good Thing · '+fmt(l.t);
-    const b=document.createElement('b'); b.textContent=l.text;
-    c.append(sm,b); c.setAttribute('aria-label','Edit: '+l.text);
-    c.onclick=()=>openSheet(l.id);
-    stage.appendChild(c);
+    // a path along the leaf, always drawn left to right on screen
+    const along=(vf,u0,u1)=>{const pts=[];for(let k=0;k<=16;k++){const u=u0+(u1-u0)*k/16;pts.push(P(u,vf(u)))}
+      if(!right)pts.reverse();return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')};
+    const mid=u=>-w*.08*4*(u/L)*(1-u/L)*.5;
+    const textG=el('g',{class:'lbl'+(isNew?' new':'')},g);
+    fit.lines.forEach((t,k)=>{
+      const n=fit.lines.length, off=(k-(n-1)/2)*fit.fs*(n===3?1.12:1.24)*dn;
+      const id=`p${l.id}_${k}`;
+      el('path',{id,d:along(u=>mid(u)+off,L*.1,L*.92),fill:'none'},defs);
+      const tx=el('text',{'font-size':fit.fs,'dominant-baseline':'central',class:'lt'},textG);
+      const tp=el('textPath',{href:'#'+id,startOffset:'50%','text-anchor':'middle'},tx);
+      tp.textContent=t;
+    });
+    // date + time, hanging just under the leaf's lower edge
+    const edge=u=>{const t=u/L;return dn*(w*(right?.62:.8)*4*t*Math.pow(1-t,1.1)+3)};
+    const did=`d${l.id}`;
+    el('path',{id:did,d:along(edge,L*.12,L*.88),fill:'none'},defs);
+    const dt=el('text',{class:'dt','dominant-baseline':'hanging'},textG);
+    const dp=el('textPath',{href:'#'+did,startOffset:'50%','text-anchor':'middle'},dt);
+    dp.textContent=fmt(l.t);
   });
 
   // bud on top
@@ -238,13 +251,32 @@ function render(){
   $('stats').textContent=n?`${n} Good Thing${n>1?'s':''} Recorded`+(k>1?` · ${k}-day streak`:''):'Plant your first good thing';
 }
 
+const mctx=document.createElement('canvas').getContext('2d');
+const tw=(t,fs)=>{mctx.font=`600 ${fs}px Figtree, system-ui, sans-serif`;return mctx.measureText(t).width+t.length*.15};
+function split2(t){const ws=t.split(' ');if(ws.length<2)return null;let best=null;
+  for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),m=Math.max(a.length,b.length);if(!best||m<best.m)best={a,b,m}}return [best.a,best.b]}
+function fitLabel(t,W){
+  const Lmax=Math.min(230,W/2-34), Lmin=Math.min(120,Lmax);
+  for(const fs of [15,14,13]){const wd=tw(t,fs);if(wd<=.72*Lmax)return {L:Math.max(Lmin,wd/.72+8),fs,lines:[t]}}
+  const two=split2(t);
+  if(two)for(const fs of [14,13,12]){const wd=Math.max(tw(two[0],fs),tw(two[1],fs));if(wd<=.6*Lmax)return {L:Math.max(Lmin,wd/.6+8),fs,lines:two}}
+  const ws=t.split(' ');
+  if(ws.length>=3){let best=null;
+    for(let i=1;i<ws.length-1;i++)for(let j=i+1;j<ws.length;j++){const p=[ws.slice(0,i).join(' '),ws.slice(i,j).join(' '),ws.slice(j).join(' ')];
+      for(const fs of [13,12]){const need=Math.max(tw(p[0],fs)/.5,tw(p[1],fs)/.68,tw(p[2],fs)/.5);if(need<=Lmax&&(!best||fs>best.fs||(fs===best.fs&&need<best.need)))best={need,fs,p}}}
+    if(best)return {L:Math.max(Lmin,best.need+8),fs:best.fs,lines:best.p}}
+  // still too long: trim with an ellipsis
+  const fs=12,lim=.6*Lmax,cut=x=>{if(tw(x,fs)<=lim)return x;while(x.length>1&&tw(x+'…',fs)>lim)x=x.slice(0,-1);return x.trimEnd()+'…'};
+  const parts=two||[t.slice(0,Math.ceil(t.length/2)),t.slice(Math.ceil(t.length/2))];
+  return {L:Lmax,fs,lines:[cut(parts[0]),cut(parts[1])]};
+}
 function leafShape(g,L){
-  const w=L*.36;
-  el('path',{d:`M0 0 C${L*.22} ${-w} ${L*.72} ${-w*.95} ${L} 0 C${L*.7} ${w*.75} ${L*.24} ${w*.8} 0 0Z`,fill:'url(#lg)'},g);
-  el('path',{d:`M2 0 Q${L*.5} ${-w*.08} ${L*.97} 0`,fill:'none',stroke:'rgba(230,255,200,.75)','stroke-width':1.6},g);
+  const w=L*.42;
+  el('path',{d:`M0 0 C${L*.22} ${-w} ${L*.72} ${-w*.95} ${L} 0 C${L*.7} ${w*.75} ${L*.24} ${w*.8} 0 0Z`,fill:'url(#lg)',class:'blade'},g);
+  el('path',{d:`M2 0 Q${L*.5} ${-w*.08} ${L*.97} 0`,fill:'none',stroke:'rgba(230,255,200,.45)','stroke-width':1.2},g);
   for(let i=1;i<=4;i++){const t=i/5*L;
-    el('path',{d:`M${t} ${-w*.03} q${L*.1} ${-w*.32} ${L*.17} ${-w*.55}`,fill:'none',stroke:'rgba(230,255,200,.45)','stroke-width':1},g);
-    el('path',{d:`M${t} ${w*.02} q${L*.1} ${w*.28} ${L*.16} ${w*.46}`,fill:'none',stroke:'rgba(20,60,10,.25)','stroke-width':1},g);}
+    el('path',{d:`M${t} ${-w*.03} q${L*.08} ${-w*.22} ${L*.13} ${-w*.36}`,fill:'none',stroke:'rgba(230,255,200,.45)','stroke-width':1},g);
+    el('path',{d:`M${t} ${w*.02} q${L*.08} ${w*.2} ${L*.12} ${w*.32}`,fill:'none',stroke:'rgba(20,60,10,.25)','stroke-width':1},g);}
 }
 
 // soil crumbs + tiny sprouts on the mound
@@ -259,7 +291,7 @@ const toLocalInput=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTime
 function openSheet(id){
   editId=id||null; const l=leaves.find(x=>x.id===id);
   $('sheetTitle').textContent=l?'Edit this leaf':'A good thing';
-  $('sheetSub').textContent=l?'Change the words or the time it happened.':'Type it, or tap the mic and say it.';
+  $('sheetSub').textContent=l?'Change the words or the time it happened.':'A few words, written on the leaf. Type it, or tap the mic and say it.';
   text.value=l?l.text:(text.dataset.draft||'');
   $('whenRow').hidden=!l; del.hidden=!l; del.classList.remove('sure'); del.textContent='Delete';
   if(l)when.value=toLocalInput(l.t);
@@ -322,6 +354,7 @@ function start(data){
 }
 window.claude?.hot?.snapshot?.(()=>({draft:wrap.classList.contains('open')&&!editId?text.value:(text.dataset.draft||'')}));
 new ResizeObserver(()=>render()).observe(scroller);
+document.fonts?.ready.then(()=>render());
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
