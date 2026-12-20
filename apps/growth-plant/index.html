@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Growth Plant</title>
+<meta name="claude:search" content="A gratitude journal shaped like a growing plant. Tap the plus on a mound of soil, type or dictate a good thing that happened, and a new labelled leaf with its date and time sprouts higher up the stem. The plant gets taller with every entry, with a running count and a daily streak. Similar to a good-things diary, gratitude log or habit tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f4f6ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ea,#0f1a12);--bg2:light-dark(#e6efd9,#132418);--ink:light-dark(#18201a,#eef3e8);--mute:light-dark(#5f6b5f,#9fb09f);--card:light-dark(rgba(255,255,255,.82),rgba(24,40,28,.82));--line:light-dark(#cfdcc2,#2d4733);--leaf1:#8fcf55;--leaf2:#3f8f2c;--stem:light-dark(#6a9f3a,#7fb44a);--accent:#f2b544;--soil:#3b2a1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto;z-index:5;text-align:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 22px;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
+h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;letter-spacing:.02em}
+#stats{margin:6px 0 0;color:var(--mute);font-size:16px}
+</style>
+<header>
+  <h1>Growth Plant</h1>
+  <p id="stats">Plant your first good thing</p>
+</header>
+
+<style>
+#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#scroller::-webkit-scrollbar{display:none}
+#stage{position:relative;max-width:520px;margin:0 auto}
+#plant{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.card{position:absolute;padding:9px 13px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(40,70,30,.12);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-align:left;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card.l{text-align:right}
+.card small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.card b{display:block;font-weight:500;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.card.new{animation:fade .6s .45s both}
+.leaf.new{animation:grow .8s cubic-bezier(.3,1.5,.5,1) both}
+.bud{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.halo{animation:pulse 2.4s ease-in-out infinite}
+@keyframes grow{from{transform:scale(0) rotate(var(--r0))}to{transform:scale(1) rotate(var(--r))}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes sway{50%{transform:rotate(4deg)}}
+@keyframes pulse{50%{opacity:.35}}
+#hint{position:absolute;left:0;right:0;text-align:center;color:var(--mute);font-size:16px}
+</style>
+<div id="scroller"><div id="stage"><svg id="plant" aria-hidden="true"></svg><p id="hint" hidden>Tap <b>+</b> to grow your first leaf</p></div></div>
+
+<style>
+#mound{position:fixed;left:0;right:0;bottom:0;height:calc(150px + env(safe-area-inset-bottom));z-index:6;pointer-events:none}
+#mound svg{position:absolute;inset:0;width:100%;height:100%}
+#add{pointer-events:auto;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:84px;height:84px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 40%,#6b5340,#3a2a1d);box-shadow:0 0 0 4px rgba(242,181,68,.25),0 0 28px rgba(242,181,68,.45),inset 0 2px 6px rgba(255,255,255,.15);display:grid;place-items:center;transition:transform .15s}
+#add:hover{transform:translateX(-50%) scale(1.05)}
+#add:active{transform:translateX(-50%) scale(.95)}
+#add span{width:62px;height:62px;border-radius:50%;border:3px solid #f6d38c;display:grid;place-items:center}
+#add svg{position:static;width:30px;height:30px}
+</style>
+<div id="mound">
+  <svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <radialGradient id="dirt" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#5a4130"/><stop offset=".6" stop-color="#3b2a1e"/><stop offset="1" stop-color="#24180f"/></radialGradient>
+    </defs>
+    <path d="M0 150 L0 112 C40 104 70 96 110 82 C150 66 172 40 200 38 C228 40 252 66 290 82 C330 96 360 104 400 112 L400 150Z" fill="url(#dirt)"/>
+    <g id="crumbs"></g>
+  </svg>
+  <button id="add" aria-label="Add a good thing"><span><svg viewBox="0 0 30 30"><path d="M15 4v22M4 15h22" stroke="#f6d38c" stroke-width="3.4" stroke-linecap="round"/></svg></span></button>
+</div>
+
+<style>
+#sheetWrap{position:fixed;inset:0;z-index:10;background:rgba(10,20,10,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#sheetWrap.open{opacity:1;pointer-events:auto}
+#sheet{width:100%;max-width:520px;background:light-dark(#fbfcf6,#17261b);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
+#sheetWrap.open #sheet{transform:none}
+#sheet h2{margin:0 0 4px;font-size:22px;line-height:1.2}
+#sheet p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.field{position:relative}
+#text{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 56px 12px 14px}
+#mic{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center}
+#mic.on{background:#e0523f;border-color:#e0523f;color:#fff;animation:pulse 1.2s infinite}
+#mic svg{width:20px;height:20px}
+#whenRow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
+#when{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.row{display:flex;gap:10px;margin-top:16px}
+.row button{min-height:48px;border-radius:14px;border:0;padding:0 18px;font-weight:600}
+#save{flex:1;background:var(--leaf2);color:#fff}
+#save:disabled{opacity:.45;cursor:default}
+#cancel{background:transparent;border:1.5px solid var(--line)!important}
+#del{background:transparent;color:#c2412d;border:1.5px solid currentColor!important}
+#del.sure{background:#c2412d;color:#fff}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translate(-50%,-10px);z-index:9;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:0;border-radius:999px;background:var(--accent);color:#2a1d08;font-weight:600;padding:6px 12px;min-height:32px}
+</style>
+<div id="sheetWrap">
+  <form id="sheet" autocomplete="off">
+    <h2 id="sheetTitle">A good thing</h2>
+    <p id="sheetSub">Type it, or tap the mic and say it.</p>
+    <div class="field">
+      <textarea id="text" maxlength="140" placeholder="Coffee with a good friend…"></textarea>
+      <button type="button" id="mic" hidden aria-label="Dictate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <div id="whenRow" hidden><label for="when">Date &amp; time</label><input id="when" type="datetime-local"></div>
+    <div class="row">
+      <button type="button" id="del" hidden>Delete</button>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" id="save" disabled>Grow leaf</button>
+    </div>
+  </form>
+</div>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const KEY='growthPlant.v1';
+const GAP=92, TOPPAD=190, BASE=150;
+const scroller=$('scroller'), stage=$('stage'), svg=$('plant');
+let leaves=[], col=null, dbRef=null, editId=null, justAdded=null, lastDeleted=null, toastT=0;
+
+/* ---------- storage ---------- */
+function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(leaves))}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function put(l){
+  const i=leaves.findIndex(x=>x.id===l.id); if(i<0)leaves.push(l); else leaves[i]=l;
+  sortL(); saveLocal();
+  if(col){dbRef.doc(col+'/'+l.id).set({text:l.text,t:l.t}).catch(()=>{l.l=1;saveLocal()})} else l.l=1;
+}
+function remove(id){
+  leaves=leaves.filter(x=>x.id!==id); saveLocal();
+  if(col)dbRef.doc(col+'/'+id).delete().catch(()=>{});
+}
+const sortL=()=>leaves.sort((a,b)=>a.t-b.t);
+
+async function connect(){
+  if(!window.claude?.use)return;
+  try{
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id(); if(!id)return;
+    dbRef=db; col='data/users/'+id+'/leaves';
+    let first=true;
+    db.collection(col).onSnapshot(snap=>{
+      if(snap.metadata?.fromCache&&!snap.docs.length)return;
+      const remote=snap.docs.map(d=>({id:d.id,...d.data()}));
+      const ids=new Set(remote.map(r=>r.id));
+      const pending=leaves.filter(l=>l.l&&!ids.has(l.id));
+      if(first&&!snap.metadata?.fromCache){first=false;pending.forEach(l=>{delete l.l;db.doc(col+'/'+l.id).set({text:l.text,t:l.t}).catch(()=>{})})}
+      leaves=remote.concat(pending.filter(p=>!ids.has(p.id))); sortL(); saveLocal(); render();
+    },()=>{});
+  }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+function streak(){
+  const days=new Set(leaves.map(l=>dayKey(new Date(l.t))));
+  const d=new Date(); if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
+  let n=0; while(days.has(dayKey(d))){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+
+/* ---------- drawing ---------- */
+function render(){
+  const n=leaves.length, W=stage.clientWidth||360, vh=scroller.clientHeight;
+  const H=Math.max(vh, TOPPAD+n*GAP+BASE+40);
+  stage.style.height=H+'px';
+  const cx=W/2, sx=y=>cx+Math.sin((H-y)/150)*5;
+  const tipY=H-BASE-n*GAP+ (n?10:40);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
+  stage.querySelectorAll('.card').forEach(c=>c.remove());
+
+  const defs=el('defs',{},svg);
+  const g=el('linearGradient',{id:'lg',x1:0,y1:0,x2:1,y2:1},defs);
+  el('stop',{offset:0,'stop-color':'var(--leaf1)'},g); el('stop',{offset:1,'stop-color':'var(--leaf2)'},g);
+
+  // stem, bottom to top
+  let d=`M${sx(H)} ${H}`; for(let y=H-8;y>=tipY;y-=8)d+=` L${sx(y).toFixed(1)} ${y}`;
+  const stem=el('path',{d,fill:'none',stroke:'var(--stem)','stroke-width':7,'stroke-linecap':'round'},svg);
+  el('path',{d,fill:'none',stroke:'rgba(255,255,255,.25)','stroke-width':2,transform:'translate(-1.5 0)'},svg);
+
+  leaves.forEach((l,i)=>{
+    const y=H-BASE-i*GAP, x=sx(y), right=i%2===1, s=right?1:-1, L=Math.min(110,W*.27);
+    const r=right?-32:-148, isNew=l.id===justAdded;
+    // node bump + petiole
+    el('path',{d:`M${x} ${y+6} q${s*8} -6 ${s*16} -14`,fill:'none',stroke:'var(--stem)','stroke-width':4,'stroke-linecap':'round'},svg);
+    const lg=el('g',{transform:`translate(${x+s*15} ${y-8})`},svg);
+    const inner=el('g',{class:'leaf'+(isNew?' new':''),style:`--r:${r}deg;--r0:${r+s*40}deg;transform:rotate(${r}deg);transform-origin:0 0;transform-box:view-box`},lg);
+    leafShape(inner,L);
+    // connector + card
+    const cardY=y-2;
+    el('circle',{cx:x+s*28,cy:cardY,r:4.5,fill:'light-dark(#fff,#cfe3c4)',stroke:'var(--line)','stroke-width':1.5},svg);
+    el('line',{x1:x+s*33,y1:cardY,x2:x+s*46,y2:cardY,stroke:'var(--mute)','stroke-dasharray':'3 3','stroke-width':1.2},svg);
+    const c=document.createElement('button');
+    c.className='card '+(right?'r':'l')+(isNew?' new':'');
+    c.style.top=(cardY-30)+'px'; c.style.width=Math.min(240,W/2-56)+'px';
+    if(right)c.style.left=(x+46)+'px'; else c.style.right=(W-x+46)+'px';
+    const sm=document.createElement('small'); sm.textContent='Good Thing · '+fmt(l.t);
+    const b=document.createElement('b'); b.textContent=l.text;
+    c.append(sm,b); c.setAttribute('aria-label','Edit: '+l.text);
+    c.onclick=()=>openSheet(l.id);
+    stage.appendChild(c);
+  });
+
+  // bud on top
+  const bx=sx(tipY), budWrap=el('g',{},svg), budInner=el('g',{class:'bud'},budWrap), bud=budWrap;
+  const halo=el('ellipse',{cx:bx,cy:tipY-26,rx:26,ry:38,fill:'none',stroke:'var(--leaf2)','stroke-dasharray':'5 5','stroke-width':1.5,class:'halo',opacity:.6},svg);
+  el('path',{d:`M${bx} ${tipY} C${bx-16} ${tipY-14} ${bx-14} ${tipY-38} ${bx-4} ${tipY-52} C${bx} ${tipY-34} ${bx+2} ${tipY-14} ${bx} ${tipY}Z`,fill:'url(#lg)'},budInner);
+  el('path',{d:`M${bx} ${tipY} C${bx+16} ${tipY-14} ${bx+14} ${tipY-38} ${bx+5} ${tipY-54} C${bx} ${tipY-34} ${bx-2} ${tipY-14} ${bx} ${tipY}Z`,fill:'var(--leaf1)',opacity:.9},budInner);
+  el('path',{d:`M${bx} ${tipY} C${bx-6} ${tipY-20} ${bx-3} ${tipY-40} ${bx+1} ${tipY-60} C${bx+5} ${tipY-40} ${bx+6} ${tipY-20} ${bx} ${tipY}Z`,fill:'#b8e07e'},budInner);
+
+  // grow animation for the stem
+  if(justAdded){
+    const len=stem.getTotalLength();
+    stem.style.strokeDasharray=len; stem.style.strokeDashoffset=GAP;
+    for(const e of [bud,halo]){e.style.transition='none';e.style.transform=`translateY(${GAP}px)`}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      stem.style.transition='stroke-dashoffset .7s ease-out';stem.style.strokeDashoffset=0;
+      for(const e of [bud,halo]){e.style.transition='transform .7s ease-out';e.style.transform='none'}
+    }));
+  }
+
+  const hint=$('hint'); hint.hidden=n>0; hint.style.top=(tipY-110)+'px';
+  const k=streak();
+  $('stats').textContent=n?`${n} Good Thing${n>1?'s':''} Recorded`+(k>1?` · ${k}-day streak`:''):'Plant your first good thing';
+}
+
+function leafShape(g,L){
+  const w=L*.36;
+  el('path',{d:`M0 0 C${L*.22} ${-w} ${L*.72} ${-w*.95} ${L} 0 C${L*.7} ${w*.75} ${L*.24} ${w*.8} 0 0Z`,fill:'url(#lg)'},g);
+  el('path',{d:`M2 0 Q${L*.5} ${-w*.08} ${L*.97} 0`,fill:'none',stroke:'rgba(230,255,200,.75)','stroke-width':1.6},g);
+  for(let i=1;i<=4;i++){const t=i/5*L;
+    el('path',{d:`M${t} ${-w*.03} q${L*.1} ${-w*.32} ${L*.17} ${-w*.55}`,fill:'none',stroke:'rgba(230,255,200,.45)','stroke-width':1},g);
+    el('path',{d:`M${t} ${w*.02} q${L*.1} ${w*.28} ${L*.16} ${w*.46}`,fill:'none',stroke:'rgba(20,60,10,.25)','stroke-width':1},g);}
+}
+
+// soil crumbs + tiny sprouts on the mound
+{const cg=$('crumbs');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<90;i++){const x=rnd()*400,y=60+rnd()*90;if(y<112-Math.max(0,74-Math.abs(x-200)*.45)+8)continue;
+   el('ellipse',{cx:x,cy:y,rx:1+rnd()*2.6,ry:.8+rnd()*1.6,fill:rnd()>.5?'#6b4f3a':'#1d130b',opacity:.8},cg)}
+ [[46,108],[330,100],[372,110],[96,96]].forEach(([x,y])=>{el('path',{d:`M${x} ${y} l-3 -7 M${x} ${y} l2 -9 M${x} ${y} l5 -6`,stroke:'#7fbf4a','stroke-width':1.4,'stroke-linecap':'round'},cg)});}
+
+/* ---------- sheet ---------- */
+const wrap=$('sheetWrap'), text=$('text'), save=$('save'), del=$('del'), when=$('when');
+const toLocalInput=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+function openSheet(id){
+  editId=id||null; const l=leaves.find(x=>x.id===id);
+  $('sheetTitle').textContent=l?'Edit this leaf':'A good thing';
+  $('sheetSub').textContent=l?'Change the words or the time it happened.':'Type it, or tap the mic and say it.';
+  text.value=l?l.text:(text.dataset.draft||'');
+  $('whenRow').hidden=!l; del.hidden=!l; del.classList.remove('sure'); del.textContent='Delete';
+  if(l)when.value=toLocalInput(l.t);
+  save.textContent=l?'Save':'Grow leaf'; save.disabled=!text.value.trim();
+  wrap.classList.add('open'); setTimeout(()=>text.focus(),250);
+}
+function closeSheet(){stopMic();wrap.classList.remove('open');editId=null;text.blur()}
+$('add').onclick=()=>openSheet();
+$('cancel').onclick=()=>{if(!editId)text.dataset.draft=text.value;closeSheet()};
+wrap.addEventListener('pointerdown',e=>{if(e.target===wrap)$('cancel').click()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('open'))$('cancel').click()});
+text.addEventListener('input',()=>{save.disabled=!text.value.trim()});
+text.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!save.disabled)$('sheet').requestSubmit()}});
+$('sheet').addEventListener('submit',e=>{
+  e.preventDefault(); const v=text.value.trim().replace(/\s+/g,' '); if(!v)return;
+  if(editId){const l=leaves.find(x=>x.id===editId);const t=when.value?new Date(when.value).getTime():l.t;put({...l,text:v,t:isNaN(t)?l.t:t});justAdded=null}
+  else{const l={id:uid(),text:v,t:Date.now()};put(l);justAdded=l.id;text.dataset.draft=''}
+  const adding=!!justAdded; closeSheet(); render();
+  if(adding){scroller.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{justAdded=null},1500)}
+});
+del.onclick=()=>{
+  if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Tap to confirm';return}
+  lastDeleted=leaves.find(x=>x.id===editId); remove(editId); closeSheet(); render();
+  showToast('Leaf removed');
+};
+function showToast(m){$('toastMsg').textContent=m;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+$('undo').onclick=()=>{if(lastDeleted){const l={...lastDeleted};delete l.l;put(l);lastDeleted=null;render()}$('toast').classList.remove('show')};
+
+/* ---------- dictation ---------- */
+const mic=$('mic'); let dict=null, sr=null, listening=false, baseText='';
+function setMic(on){listening=on;mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Stop dictating':'Dictate')}
+function joinText(a,b){a=a.trim();b=b.trim();return a&&b?a+' '+b:a||b}
+function showPartial(p){text.value=joinText(baseText,p);save.disabled=!text.value.trim()}
+function stopMic(){if(!listening)return;try{dict?dict.stop():sr&&sr.stop()}catch(e){}setMic(false)}
+mic.onclick=()=>{
+  if(listening){stopMic();return}
+  baseText=text.value;
+  if(dict){dict.start().then(()=>setMic(true)).catch(e=>{setMic(false);if(String(e&&(e.code||e.message||e)).includes('not_granted'))mic.hidden=true});setMic(true);return}
+  if(sr){try{sr.start();setMic(true)}catch(e){}}
+};
+if(window.claude?.use){
+  claude.use('dictation').then(d=>{if(!d)return;dict=d;mic.hidden=false;
+    d.onPartial(({text:t})=>showPartial(t));
+    d.onFinal(({text:t})=>{baseText=joinText(baseText,t);showPartial('')});
+    d.onState(({state})=>setMic(state==='listening'));
+  }).catch(()=>{});
+}else{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){sr=new SR();sr.interimResults=true;sr.continuous=true;mic.hidden=false;
+    sr.onresult=e=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)baseText=joinText(baseText,r[0].transcript);else p+=r[0].transcript}showPartial(p)};
+    sr.onend=()=>setMic(false); sr.onerror=e=>{setMic(false);if(e.error==='not-allowed')mic.hidden=true};}
+}
+
+/* ---------- boot ---------- */
+function start(data){
+  leaves=loadLocal(); sortL();
+  if(data&&data.draft)text.dataset.draft=data.draft;
+  render(); scroller.scrollTop=0;
+  connect();
+}
+window.claude?.hot?.snapshot?.(()=>({draft:wrap.classList.contains('open')&&!editId?text.value:(text.dataset.draft||'')}));
+new ResizeObserver(()=>render()).observe(scroller);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
