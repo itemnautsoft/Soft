@@ -434,6 +434,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyP') tcQ.push({ at: tcNow() + 0.05, ev: 'snap', hype: 2 });
   if (e.code === 'KeyR' || e.code === 'KeyH') input.henshinPressed = true;
   if (e.code === 'KeyT') toggleTune();
+  if (e.code === 'Escape' && started) { if (tcRoll.isOpen) tcRoll.close(); else setPaused(!paused); }
 });
 addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space') input.jump = false; });
 const cvs = renderer.domElement;
@@ -476,19 +477,69 @@ function holdBtn(id, down, up) {
 holdBtn('bJump', () => { input.jump = true; input.jumpPressed = true; }, () => { input.jump = false; });
 holdBtn('bSlash', () => { input.attackPressed = true; });
 holdBtn('bHenshin', () => { input.henshinPressed = true; });
-let padPrev = {};
-function readPad() {
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  const gp = pads && [...pads].find((p) => p);
-  if (!gp) return null;
-  const dz = (v) => Math.abs(v) < 0.15 ? 0 : v;
-  const b = (i) => gp.buttons[i] && gp.buttons[i].pressed;
-  if (b(0) && !padPrev[0]) input.jumpPressed = true;
-  if ((b(2) || b(1)) && !(padPrev[2] || padPrev[1])) input.attackPressed = true;
-  if (b(3) && !padPrev[3]) input.henshinPressed = true;
-  const r = { x: dz(gp.axes[0]), y: -dz(gp.axes[1]), cx: dz(gp.axes[2] || 0), cy: dz(gp.axes[3] || 0), jump: b(0), sprint: b(5) || b(7) };
-  padPrev = { 0: b(0), 1: b(1), 2: b(2), 3: b(3) };
-  return r;
+// ---------- Xbox controller (any standard gamepad works the same way) ----------
+// A jump · X/B attack · Y 変身 · RT/RB sprint · LT/R3 camera behind him · LB photo · View camera roll · Menu pause · d-pad up mood, left music, down tuning
+const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+let padIdx = -1, padPrev = [], padUsing = false, padNavT = 0, padBehind = 0, padFocus = null, rumbleT = 0;
+const usePad = (on) => { if (on !== padUsing) { padUsing = on; document.body.classList.toggle('pad', on); if (!on) focusPad(null); } };
+addEventListener('gamepadconnected', (e) => { padIdx = e.gamepad.index; usePad(true); });
+addEventListener('gamepaddisconnected', (e) => { if (e.gamepad.index !== padIdx) return; padIdx = -1; padPrev = []; if (padJump) { padJump = false; input.jump = false; } if (padUsing && started && !paused) setPaused(true); usePad(false); });
+addEventListener('pointerdown', () => usePad(false), true); addEventListener('keydown', () => usePad(false), true);
+// every browser reports sticks and buttons its own way when it doesn't know the pad: bring them all to the standard layout
+function padState(gp) {
+  const down = (i) => { const b = gp.buttons[i]; return !!b && (b.pressed || b.value > 0.35); }, ax = (i) => gp.axes[i] || 0; let on = [], rx = ax(2), ry = ax(3);
+  if (gp.mapping === 'standard' || gp.axes.length < 6) for (let i = 0; i < 16; i++) on[i] = down(i);
+  else { // raw Linux-style Xbox layout: triggers on axes 2 and 5, d-pad on axes 6 and 7
+    on = [down(0), down(1), down(2), down(3), down(4), down(5), ax(2) > 0.1, ax(5) > 0.1, down(6), down(7), down(9), down(10), ax(7) < -0.5, ax(7) > 0.5, ax(6) < -0.5, ax(6) > 0.5]; rx = ax(3); ry = ax(4);
+  }
+  const round = (x, y) => { const l = Math.hypot(x, y); if (l < 0.18) return [0, 0]; const k = Math.min(1, (l - 0.18) / 0.74) / l; return [x * k, y * k]; }; // round dead zone, full tilt reached a little early
+  return { on, l: round(ax(0), ax(1)), r: round(rx, ry) };
+}
+function rumble(a) { // big hits shake the pad
+  const now = performance.now(); if (!padUsing || a < 0.1 || now < rumbleT) return; const gp = navigator.getGamepads()[padIdx], v = gp && gp.vibrationActuator; if (!v || !v.playEffect) return;
+  rumbleT = now + 70; try { v.playEffect('dual-rumble', { duration: 70 + a * 230, strongMagnitude: clamp(a, 0, 1), weakMagnitude: clamp(a * 0.8, 0, 1) }).catch(() => {}); } catch (e) {}
+}
+function focusPad(el) { if (padFocus) padFocus.classList.remove('padfocus'); padFocus = el; if (el) { el.classList.add('padfocus'); el.scrollIntoView({ block: 'nearest' }); } }
+function navPad(root, dx, dy) { // move the highlight to the nearest control in that direction
+  const L = [...root.querySelectorAll('button, input')].filter((e) => e.offsetParent !== null || e.getClientRects().length); if (!L.length) return;
+  if (!padFocus || !L.includes(padFocus)) return focusPad(root.querySelector('.cmt') || L[0]);
+  if (padFocus.type === 'range' && dx) { dx > 0 ? padFocus.stepUp() : padFocus.stepDown(); padFocus.dispatchEvent(new Event('input')); return; }
+  const c = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = c(padFocus); let best = null, bd = 1e9;
+  for (const e of L) { if (e === padFocus) continue; const [a, b] = c(e), f = (a - x) * dx + (b - y) * dy, o = Math.abs((a - x) * dy) + Math.abs((b - y) * dx); if (f < 4) continue; const d = f + o * 2.5; if (d < bd) { bd = d; best = e; } }
+  if (best) focusPad(best);
+}
+function readPad(dt) {
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter((p) => p && p.connected !== false) : []; if (!pads.length) return null;
+  // two pads plugged in: follow whichever one is being pressed
+  const gp = pads.find((p) => p.buttons.some((b) => b.pressed)) || pads.find((p) => p.index === padIdx) || pads.find((p) => p.mapping === 'standard') || pads[0]; if (gp.index !== padIdx) { padIdx = gp.index; padPrev = padState(gp).on.map(() => false); }
+  const S = padState(gp), on = S.on, hit = (n) => on[BTN[n]] && !padPrev[BTN[n]], any = on.some((v, i) => v && !padPrev[i]);
+  if (any || S.l[0] || S.l[1] || S.r[0] || S.r[1]) usePad(true); if (any) audioInit();
+  const nx = on[BTN.RIGHT] ? 1 : on[BTN.LEFT] ? -1 : 0, ny = on[BTN.DOWN] ? 1 : on[BTN.UP] ? -1 : 0, idle = { x: 0, y: 0, cx: 0, cy: 0, jump: false, sprint: false };
+  const nav = (root, stick) => { let dx = nx, dy = ny; if (stick && !dx && !dy) { if (Math.abs(S.l[0]) > 0.6) dx = Math.sign(S.l[0]); else if (Math.abs(S.l[1]) > 0.6) dy = Math.sign(S.l[1]); } if (!dx && !dy) { padNavT = 0; return; } const first = padNavT === 0; padNavT -= dt; if (first || padNavT < 0) { padNavT = first ? 0.36 : 0.11; navPad(root, dx, dx ? 0 : dy); } };
+  let out = idle;
+  if (tcRoll.isOpen) {
+    const W = document.getElementById('tcmW'), viewing = W.classList.contains('on'), root = viewing ? W : document.getElementById('tcmR');
+    if (padFocus && (!root.contains(padFocus) || !padFocus.isConnected || (!viewing && W.contains(padFocus)))) focusPad(null);
+    if (hit('VIEW')) { focusPad(null); tcRoll.close(); } else if (hit('B')) { focusPad(null); document.getElementById(viewing ? 'tcmC' : 'tcmX').click(); }
+    else if (viewing && (hit('LB') || hit('RB'))) document.getElementById(hit('LB') ? 'tcmP' : 'tcmN').click();
+    else if (hit('A')) { if (padFocus) padFocus.click(); else navPad(root, 0, 1); } else nav(root, true);
+  } else if (!started || paused) { if (hit('A') || hit('MENU') || (paused && hit('B'))) hideTitle(); }
+  else {
+    const tuning = tuneEl.classList.contains('open');
+    if (hit('MENU')) setPaused(true);
+    else if (hit('VIEW')) tcRoll.open();
+    else {
+      if (hit('A')) input.jumpPressed = true;
+      if (hit('X') || (hit('B') && !tuning)) input.attackPressed = true;
+      if (hit('Y')) input.henshinPressed = true;
+      if (hit('LB')) tcQ.push({ at: tcNow() + 0.05, ev: 'snap', hype: 2 });
+      if (hit('R3')) padBehind = 0.45; if (on[BTN.LT]) padBehind = Math.max(padBehind, 0.12);
+      if (tuning) { if (hit('B')) { focusPad(null); toggleTune(); } else nav(tuneEl, false); }
+      else { if (hit('UP')) cycleMood(); if (hit('LEFT')) document.getElementById('bMusic').click(); if (hit('DOWN')) { toggleTune(); navPad(tuneEl, 0, 1); } }
+      const q = Math.hypot(S.r[0], S.r[1]); out = { x: S.l[0], y: -S.l[1], cx: S.r[0] * (0.35 + 0.65 * q), cy: S.r[1] * (0.35 + 0.65 * q), jump: on[BTN.A], sprint: on[BTN.RB] || on[BTN.RT] };
+    }
+  }
+  padPrev = on; return out;
 }
 let padJump = false;
 function gatherInput(dt) {
@@ -499,11 +550,12 @@ function gatherInput(dt) {
   if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
   if (x || y) { const l = Math.hypot(x, y); x /= l; y /= l; if (!(keys.has('ShiftLeft') || keys.has('ShiftRight'))) { x *= 1; y *= 1; } }
   if (stick.id !== null) { x = stick.x; y = stick.y; }
-  const gp = readPad();
+  const gp = readPad(dt);
   input.sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
   if (gp) {
     if (gp.x || gp.y) { x = gp.x; y = gp.y; }
-    if (gp.cx || gp.cy) { input.camX += gp.cx * 2.6 * dt; input.camY += gp.cy * 1.8 * dt; input.manual = 1.2; }
+    if (gp.cx || gp.cy) { input.camX += gp.cx * 3.2 * dt; input.camY += gp.cy * 2.1 * dt; input.manual = 1.2; padBehind = 0; }
+    if (padBehind > 0) { padBehind -= dt; input.camX += angDiff(cam.yaw, P.face) * (1 - Math.exp(-11 * dt)); input.manual = 0; }
     if (gp.jump !== padJump) { padJump = gp.jump; input.jump = gp.jump || keys.has('Space'); }
     if (gp.sprint) input.sprint = true;
   }
@@ -514,7 +566,7 @@ function gatherInput(dt) {
 
 // ---------- camera ----------
 const cam = { yaw: Math.PI, pitch: 0.26, dist: TUNE.camDist, target: P.pos.clone().add(V(0, 1.4, 0)), shake: 0, roll: 0, fov: 62, drama: 0 };
-function addShake(a) { cam.shake = Math.min(1.2, cam.shake + a); }
+function addShake(a) { rumble(a); cam.shake = Math.min(1.2, cam.shake + a); }
 const _cp = V(), _dir = V();
 function updateCamera(dt, rdt) {
   cam.yaw += input.camX; cam.pitch = clamp(cam.pitch + input.camY, -0.5, 1.25); input.camX = input.camY = 0;
@@ -1654,9 +1706,9 @@ function tcClipStop(keep) {
     (C.thumb ? cmBlob(C.thumb, 'image/jpeg', 0.8) : Promise.resolve(null)).then((thumb) => tcRoll.put({ kind: 'clip', ev: C.ev, v: C.mode, hype: C.hype, tag: TCM_TAG[C.ev] || C.ev, cap: C.cap, blob, thumb, dur: Math.round(tcNow() - C.t0) })); };
   try { C.rec.stop(); } catch (e) {}
 }
-function tcBefore(dt) { if (tcClip) { if (!started || tcRoll.isOpen) tcClipStop(false); else try { tcClipFrame(dt); } catch (e) { console.warn('clip', e.message); tcClipStop(false); } } }
+function tcBefore(dt) { if (tcClip) { if (!started || paused || tcRoll.isOpen) tcClipStop(false); else try { tcClipFrame(dt); } catch (e) { console.warn('clip', e.message); tcClipStop(false); } } }
 function tcAfter() {
-  if (!started || tcRoll.isOpen) return;
+  if (!started || paused || tcRoll.isOpen) return;
   const now = tcNow();
   if (tcRoll.CFG.auto && now > tcWhim && P.mode === 'ground' && !P.attack) { tcWhim = now + 55 + Math.random() * 30; cmEvent('vista', 3); }
   if (tcRoll.CFG.auto && P.quadK > 0.9 && P.speed > 21 && now > tcGallopT) { tcGallopT = now + 40; cmEvent('gallop', 4, { clipAt: 4 }); }
@@ -1665,8 +1717,12 @@ function tcAfter() {
 
 // ---------- UI ----------
 const titleEl = document.getElementById('title');
-let started = params.has('play');
-function hideTitle() { if (!started) { started = true; titleEl.classList.add('gone'); } }
+let started = params.has('play'), paused = false;
+function setPaused(v) { // the cover comes back as the pause screen
+  paused = v; titleEl.classList.toggle('gone', !v); titleEl.classList.toggle('paused', v); music.volume = v ? 0.18 : 0.5;
+  input.jumpPressed = input.attackPressed = input.henshinPressed = false; last = performance.now();
+}
+function hideTitle() { if (!started) { started = true; titleEl.classList.add('gone'); } else if (paused) setPaused(false); }
 if (started) titleEl.classList.add('gone');
 titleEl.addEventListener('pointerdown', (e) => { e.preventDefault(); audioInit(); hideTitle(); });
 document.getElementById('bRoll').addEventListener('click', (e) => { e.stopPropagation(); tcRoll.open(); });
@@ -1717,7 +1773,7 @@ function frame(now) {
   slow = slow * 0.97 + rdt * 0.03; if ((frames = frames + 1) > 90 && slow > 0.024 && resK > 0.6) { resK -= 0.13; frames = 0; slow = 0.017; renderer.setPixelRatio(baseRatio * resK); renderer.setSize(innerWidth, innerHeight); }
   gatherInput(rdt);
   U.uTime.value += rdt;
-  if (tcRoll.isOpen) { }
+  if (tcRoll.isOpen || paused) { }
   else if (P.henshin) { updateFX(rdt); }
   else if (hitstop > 0) { hitstop -= rdt; }
   else {
@@ -1725,7 +1781,7 @@ function frame(now) {
     while (acc >= STEP && n < 5) { step(STEP); acc -= STEP; n++; updateFX(STEP); }
     if (n === 5) acc = 0;
   }
-  render(rdt);
+  render(paused ? 0 : rdt);
   requestAnimationFrame(frame);
 }
 const footAt = (x, z) => { const c = Math.cos(P.face), s = Math.sin(P.face), wx = P.pos.x + x * c + z * s, wz = P.pos.z - x * s + z * c; return groundAt(wx, wz, P.pos.y + 0.1, 0.05) - P.pos.y; };
@@ -1780,7 +1836,7 @@ window.TERRAE = {
     else { step(fdt / 2); updateFX(fdt / 2); step(fdt / 2); updateFX(fdt / 2); }
     render(fdt);
   },
-  get H() { return H; }, get started() { return started; },
+  get H() { return H; }, get started() { return started; }, get isPaused() { return paused; }, pad(dt = 1 / 60) { gatherInput(dt); },
   set spawnT(v) { spawnT = v; }, height,
   setForm(f) { H.root.visible = false; H = f === 'devil' ? HD : HW; H.root.visible = true; P.form = f; setTone(H, 1); }, spawnAt(x, z, fromY = null, vi = null) { return spawnEnemy(V(x, height(x, z), z), fromY, vi); },
   bolt(a, b, w, l) { bolt(a, b, w, l); }, shake(a) { addShake(a); }, impactFrame(n) { impactFrame(n); }, V,

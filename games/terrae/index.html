@@ -68,6 +68,14 @@
   .cover .num { position: absolute; right: 12px; bottom: 10px; font-size: 13px; }
   @keyframes blink { 50% { opacity: .55 } }
   .k-desk { display: contents } .k-touch { display: none } body.touch .k-touch { display: contents } body.touch .k-desk { display: none }
+  /* controller */
+  .k-pad { display: none } body.pad .k-pad { display: contents } body.pad .k-desk, body.pad .k-touch, body.pad .more { display: none !important } body.pad .tbtn, body.pad #hint { display: none }
+  i[class^=p], .k-pad i, #padhint i { font: 900 10px/1 "Arial Black", sans-serif; display: inline-block; min-width: 9px; text-align: center; padding: 3px 4px; border: 2px solid var(--ink); border-radius: 9px; background: #fff; color: var(--ink); letter-spacing: 0; }
+  i.pA { background: #6cc24a !important } i.pB { background: #f0483e !important; color: #fff !important } i.pX { background: #4aa8f0 !important } i.pY { background: #ffd21a !important }
+  #padhint { display: none; position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 94vw; text-align: center; color: #fff; font: 900 11px/2 "Arial Black", sans-serif; letter-spacing: .5px; text-shadow: 1px 1px 0 var(--ink); opacity: .9; pointer-events: none; } #padhint i { text-shadow: none; margin-left: 8px; } body.pad #padhint { display: block; }
+  @media (max-height: 420px) { .cover { padding: 12px 22px 10px } .cover h1 { font-size: 60px } .cover .jp { font-size: 15px; top: 12px; letter-spacing: 1px } .cover .go { margin-top: 8px } }
+  .padfocus { outline: 4px solid var(--yel) !important; outline-offset: 2px; }
+  .g2, .g3, .g4 { display: none } body.pad .g1, .paused .g1 { display: none } body.pad .g2 { display: inline } .paused .g3 { display: inline } body:not(.pad) .paused .g4 { display: inline }
   .cover h1, .chip, .pop, #brand, .tbtn, .go, .sub, .grid b, #cuts, #tune h3, #tune b, #hint { font-weight: 900; }
 
   /* tuning panel */
@@ -119,6 +127,7 @@
 <div id="hp"><div id="hpfill"></div></div>
 <div id="cuts">斬 0</div>
 <div id="hint">WASD move · SPACE jump (hold = higher) · CLICK / J attack · R transform · drag = camera · SHIFT sprint · C camera roll · P snap · M mood · T tune</div>
+<div id="padhint"><i class="pA">A</i> jump <i class="pX">X</i> slash <i class="pY">Y</i> 変身 <i>RT</i> sprint <i>LT</i> camera behind <i>LB</i> photo <i>MENU</i> pause</div>
 
 <div id="stick"><div id="knob"></div></div>
 <div class="tbtn" id="bSlash">SLASH</div>
@@ -140,15 +149,21 @@
       <span class="k-desk"><b>MOVE</b><span>WASD / arrows. Run long enough and he drops to all fours.</span>
       <b>JUMP</b><span>Space. Hold to soar ~10× his height; hold while falling to float.</span>
       <b>SLASH</b><span>Click or J. Combo ×3. In the air: spin, or plunge from high up.</span>
-      <b>CAMERA</b><span>Drag the mouse, or Q / E. Gamepad works too.</span></span>
+      <b>CAMERA</b><span>Drag the mouse, or Q / E. Xbox controllers work too: press any button on it.</span></span>
       <span class="k-touch"><b>MOVE</b><span>Thumb anywhere on the left. Push all the way to sprint on all fours.</span>
       <b>JUMP</b><span>Hold for a big leap; hold while falling to float.</span>
       <b>SLASH</b><span>Tap for combos. In the air: spin, or plunge from high up.</span>
       <b>CAMERA</b><span>Drag on the right side.</span></span>
-      <b>変身</b><span>R / the red button / gamepad Y: become the red demon. No sword: punches and kicks send things flying until they hit something and explode.</span>
-      <b>MORE</b><span>Jump into vines to swing. Run at walls to wall-run. Land on treetops and branches. The UFO crew beams down from the saucer: cut them down. ♪ toggles the music.</span>
+      <span class="k-pad"><b>MOVE</b><span>Left stick. Full tilt, or hold <i>RT</i>, and he drops to all fours.</span>
+      <b>JUMP</b><span><i class="pA">A</i> Hold to soar ~10× his height; hold while falling to float.</span>
+      <b>SLASH</b><span><i class="pX">X</i> or <i class="pB">B</i> Combo ×3. In the air: spin, or plunge from high up.</span>
+      <b>CAMERA</b><span>Right stick. <i>LT</i> swings it behind him.</span>
+      <b>PHOTO</b><span><i>LB</i> takes one. <i>VIEW</i> opens the camera roll.</span>
+      <b>MENU</b><span>Pause. D-pad: ↑ mood, ← music, ↓ feel tuning.</span></span>
+      <b>変身</b><span>R / the red button / <i class="pY">Y</i>: become the red demon. No sword: punches and kicks send things flying until they hit something and explode.</span>
+      <b class="more">MORE</b><span class="more">Jump into vines to swing. Run at walls to wall-run. Land on treetops and branches. The UFO crew beams down from the saucer: cut them down. ♪ toggles the music.</span>
     </div>
-    <div id="load" style="--k:0"><i></i></div><div class="go">TAP TO ENTER</div>
+    <div id="load" style="--k:0"><i></i></div><div class="go"><span class="g3">PAUSED · </span><span class="g1">TAP TO ENTER</span><span class="g2">PRESS <i class="pA">A</i></span><span class="g4">RESUME</span></div>
     <div class="num">01</div>
   </div>
 </div>
