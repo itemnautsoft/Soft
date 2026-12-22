@@ -772,7 +772,7 @@ const fetchT = tok => async (method, path, body, etag) => {
   const h = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   if (etag) h['If-None-Match'] = etag;
   if (body) h['Content-Type'] = 'application/json';
-  const r = await fetch('https://api.github.com' + path, { method, headers: h, body, cache: 'no-store' });
+  const r = await fetch('https://api.github.com' + path, { method, headers: h, body, cache: 'no-store', signal: AbortSignal.timeout?.(12000) });
   let json = null; if (r.status !== 304 && r.status !== 204) json = await r.json().catch(() => null);
   return { status: r.status, etag: r.headers.get('ETag'), json };
 };
@@ -797,12 +797,49 @@ function gistNet(T) {
   let gid = store.get('sprout.gist'), etag = null, stateFn = () => {}, peersFn = () => {}, whFn = () => {};
   let meExtra = { whistle: null }, stopped = false, pollT = 0, beatT = 0, lastBeat = 0, failures = 0, lastPrune = 0;
   const devFile = id => 'dev-' + id + '.json';
+  // No signal: his record is kept on this device too. `synced` is the last one GitHub confirmed; `unsent` is
+  // a change GitHub hasn't got yet {base: the synced record it was made from, s: the new record}.
+  let inflight = 0, off = false;
+  const synced = () => store.json('sprout.synced', null), unsent = () => store.json('sprout.unsent', null);
+  const put = (k, v) => store.set(k, v ? JSON.stringify(v) : null);
+  function setOff(v) {
+    if (v && peers.size) { peers.clear(); peersFn(); }   // nobody can be reached, so no doors
+    if (off !== v) { off = v; peersFn(); }
+    setStatus(v ? 'err' : 'live', v ? 'No signal. Saved here' : 'Synced');
+  }
+  function fromGist(r) {
+    const u = unsent();
+    if (!u) { if (r?.holder) put('sprout.synced', r); stateFn(r); return; }
+    if (r?.holder && r.seq === u.s.seq && r.holder === u.s.holder && r.since === u.s.since) { put('sprout.unsent', null); put('sprout.synced', r); stateFn(r); return; }
+    if (inflight) return;                                    // our own save is on its way; its answer settles it
+    if (!r?.holder || (u.base && r.seq === u.base.seq && r.holder === u.base.holder)) { push(); return; }   // nobody touched him: send it now
+    // another device took him while we had no signal. That record wins (there is only ever one Sprout);
+    // what he found out here is kept, and he brings it along the next time he's on this device.
+    const b = u.base || {}, had = new Set((b.bag || []).map(x => x.id)), t0 = b.diary?.[0]?.t || 0, st = {};
+    for (const k in u.s.stats || {}) { const d = u.s.stats[k] - (b.stats?.[k] || 0); if (d > 0) st[k] = d; }
+    const old = store.json('sprout.bring', null) || { bag: [], stats: {}, diary: [] };
+    for (const k in old.stats) st[k] = (st[k] || 0) + old.stats[k];
+    put('sprout.bring', { bag: [...old.bag, ...(u.s.bag || []).filter(x => !had.has(x.id))], stats: st, diary: [...(u.s.diary || []).filter(x => x.t > t0), ...old.diary] });
+    put('sprout.unsent', null); put('sprout.synced', r); stateFn(r, true);
+  }
+  function push() {
+    inflight++;
+    return queue(async () => {
+      try {
+        const u = unsent(); if (!u) return;
+        const r = await T('PATCH', '/gists/' + gid, JSON.stringify({ files: { 'sprout.json': { content: JSON.stringify(u.s) } } }));
+        if (r.status !== 200) throw new Error('save failed (' + r.status + ')');
+        etag = null; const now = unsent(); if (now) put('sprout.unsent', { base: u.s, s: now.s });
+        inflight--; try { ingest(r.json); } finally { inflight++; }
+      } finally { inflight--; }
+    });
+  }
   function ingest(j) {
     if (!j?.files) return;
     const now = Date.now(); let changed = false;
     const seenIds = new Set();
     for (const [name, f] of Object.entries(j.files)) {
-      if (name === 'sprout.json') { try { stateFn(f.content ? JSON.parse(f.content) : null); } catch { } continue; }
+      if (name === 'sprout.json') { let rec; try { rec = f.content ? JSON.parse(f.content) : null; } catch { continue; } fromGist(rec); continue; }
       const m = name.match(/^dev-([a-z0-9]{2,24})\.json$/); if (!m || m[1] === myId) continue;
       let d; try { d = JSON.parse(f.content || '{}'); } catch { continue; }
       if (now - (+d.seen || 0) > OPEN_MS) { if (peers.delete(m[1])) changed = true; continue; }
@@ -816,8 +853,11 @@ function gistNet(T) {
     for (const id of [...peers.keys()]) if (!seenIds.has(id)) { peers.delete(id); changed = true; }
     if (changed) peersFn();
   }
+  // records kept on this device belong to one gist; a different token starts clean
+  function mine() { if (store.get('sprout.for') !== gid) { for (const k of ['sprout.synced', 'sprout.unsent', 'sprout.bring']) store.set(k, null); store.set('sprout.for', gid); } }
   async function ensure() {
-    if (gid) { const r = await T('GET', '/gists/' + gid); if (r.status === 200) { etag = r.etag; ingest(r.json); return; } if (r.status === 401) throw new Error('GitHub didn’t accept that token.'); gid = null; }
+    if (gid) mine();
+    if (gid) { const r = await T('GET', '/gists/' + gid); if (r.status === 200) { etag = r.etag; ingest(r.json); return; } if (r.status === 401) throw new Error('GitHub didn’t accept that token.'); if (r.status !== 404) throw new Error('Couldn’t reach GitHub (' + r.status + ').'); gid = null; }
     for (let page = 1; page <= 5 && !gid; page++) {
       const r = await T('GET', `/gists?per_page=100&page=${page}`);
       if (r.status === 401) throw new Error('GitHub didn’t accept that token.');
@@ -830,19 +870,19 @@ function gistNet(T) {
       if (r.status !== 201) throw new Error(r.status === 404 || r.status === 403 ? 'That token can’t make gists. Tick the gist box.' : 'Couldn’t make the gist (' + r.status + ').');
       gid = r.json.id;
     }
-    store.set('sprout.gist', gid);
+    store.set('sprout.gist', gid); mine();
     const r = await T('GET', '/gists/' + gid); etag = r.etag; ingest(r.json);
   }
   async function poll() {
     if (stopped) return;
     try {
       const r = await T('GET', '/gists/' + gid, null, etag);
-      if (r.status === 200) { etag = r.etag; ingest(r.json); failures = 0; setStatus('live', 'Synced'); }
-      else if (r.status === 304) { failures = 0; }
+      if (r.status === 200) { etag = r.etag; ingest(r.json); failures = 0; setOff(false); }
+      else if (r.status === 304) { failures = 0; setOff(false); if (unsent() && !inflight) push(); }
       else if (r.status === 404) { gid = null; store.set('sprout.gist', null); await ensure(); }
       else throw new Error('status ' + r.status);
-    } catch (e) { failures++; if (failures > 2) setStatus('err', 'Can’t reach GitHub'); }
-    if (Date.now() - lastBeat > 30000) beat();
+    } catch (e) { failures++; if (failures > 2 || navigator.onLine === false) setOff(true); }
+    if (!off && Date.now() - lastBeat > 30000) beat();
     const hidden = document.visibilityState === 'hidden';
     pollT = setTimeout(poll, (hidden ? 15000 : MODE === 'overlay' ? 3000 : 2500) * Math.min(4, 1 + failures * .5));
   }
@@ -852,7 +892,7 @@ function gistNet(T) {
     else throw new Error('save failed (' + r.status + ')');
   }
   let writing = Promise.resolve();
-  const queue = fn => (writing = writing.then(fn).catch(e => { console.warn(e); setStatus('err', 'Didn’t save. Retrying…'); }));
+  const queue = fn => (writing = writing.then(fn).catch(e => { console.warn('sync', e.message); if (unsent()) setStatus('err', 'Saved here. Retrying…'); }));
   function beat() {
     lastBeat = Date.now();
     const d = { id: myId, name: myName, kind: KIND, startedAt, seen: Date.now(), whistle: meExtra.whistle };
@@ -863,9 +903,21 @@ function gistNet(T) {
   }
   const net = {
     mode: 'live', label: 'Synced', peers, filesSeen: null,
-    async start() { await ensure(); setStatus('live', 'Synced'); beat(); pollT = setTimeout(poll, 1500); },
+    async start() {
+      try { await ensure(); setStatus('live', 'Synced'); beat(); }
+      catch (e) {
+        // opened with no signal: carry on from the record kept here, and catch up when there is one
+        const rec = (unsent() || {}).s || synced();
+        if (!gid || !rec || /token/.test(e.message)) throw e;
+        failures = 3; setOff(true); stateFn(rec);
+      }
+      const wake = () => { if (stopped) return removeEventListener('online', wake); clearTimeout(pollT); poll(); };
+      addEventListener('online', wake);
+      pollT = setTimeout(poll, 1500);
+    },
+    get offline() { return off || navigator.onLine === false; },
     onState(fn) { stateFn = fn; },
-    write(s) { return queue(() => patch({ 'sprout.json': { content: JSON.stringify(s) } })); },
+    write(s) { const u = unsent(); put('sprout.unsent', { base: u ? u.base : synced(), s }); return push(); },
     async fresh() { const r = await T('GET', '/gists/' + gid); if (r.status === 200) { etag = r.etag; ingest(r.json); } },
     async claim(s) { await net.write(s); },
     setMe() { beat(); }, onPeers(fn) { peersFn = fn; },
@@ -894,11 +946,11 @@ function commit(patch, line) {
   S = next; seq = next.seq; net.write(next); afterState(); return true;
 }
 
-function onState(s) {
+function onState(s, force) {
   if (!s || !s.holder) {
     net.claim(fresh0()); return;
   }
-  if (typeof s.seq !== 'number' || s.seq < seq) return;
+  if (typeof s.seq !== 'number' || (s.seq < seq && !force)) return;
   const prevOutfit = JSON.stringify(S?.outfit || {});
   S = s; seq = s.seq;
   if (JSON.stringify(S.outfit || {}) !== prevOutfit) applyOutfit(rig, S.outfit);
@@ -918,7 +970,17 @@ function onState(s) {
   }
   afterState();
 }
-function afterState() { renderDiary(); updateUI(); hooks.forEach(f => f()); }
+// things he found on a walk with no signal, while another device had already called him away
+function unpack() {
+  const b = store.json('sprout.bring', null); if (!b || !here() || !dog.here) return;
+  store.set('sprout.bring', null);
+  const had = new Set((S.bag || []).map(x => x.id)), st = { ...(S.stats || {}) };
+  for (const k in b.stats) st[k] = (st[k] || 0) + b.stats[k];
+  const add = b.bag.filter(x => !had.has(x.id)), diary = [...(S.diary || []), ...b.diary].sort((x, y) => y.t - x.t).slice(0, 40);
+  commit({ bag: [...(S.bag || []), ...add], stats: st, diary }, null);
+  if (add.length) toast(`Sprout still had ${add.length === 1 ? 'something' : add.length + ' things'} from your walk with no signal.`, 3.5);
+}
+function afterState() { setTimeout(unpack, 0); renderDiary(); updateUI(); hooks.forEach(f => f()); }
 const hooks = [];
 
 function startJump(targetId, side, why) {
@@ -935,6 +997,7 @@ function startJump(targetId, side, why) {
 }
 function takeHim(reason) {
   if (!S || here()) return;
+  if (net.offline) { toast('No signal, so he can’t hear you from here.', 3); return updateUI(); }   // never two of him
   const from = S.holder, fromName = devName(from);
   const next = { ...S, holder: myId, seq: S.seq + 1, jumps: (S.jumps || 0) + 1, since: Date.now(), names: namesWith(),
     jump: { from, to: myId, side: 0, vx: 8, vy: 4, y: 1.5, at: Date.now() },
@@ -1322,6 +1385,7 @@ let whistleTimer = 0;
 function whistle() {
   if (!S || here()) return;
   bark(0);
+  if (net.offline) return toast('No signal, so he can’t hear you from here.', 3);
   if (!net.peers.has(S.holder)) return takeHim('closed');
   net.whistle(S.holder);
   $('#whistle').disabled = true; $('#whistle').textContent = 'Whistling…';
@@ -1467,19 +1531,36 @@ const RW = 5, RL = 14, RH = 4.2, HX = RW / 2, HZ = RL / 2;
 
 
 /* ---------- sky ---------- */
+// The sky follows the real clock. SKY's colours are shared by the sky, the sea and the lights; setSky()
+// (below the lights) moves them. At full day they are exactly the Sea Room's own colours.
 const sunDir = new V3(-.55, .36, -.75).normalize();
+const SKY = { uSun: { value: sunDir }, uSunOn: { value: 1 }, uMoon: { value: new V3(-.012, .355, -.935).normalize() }, uNight: { value: 0 }, uDusk: { value: 0 },
+  uZen: { value: new V3(.26, .58, .9) }, uHor: { value: new V3(.82, .93, .98) }, uSky: { value: new V3(.78, .91, .98) },
+  uDeep: { value: new V3(.04, .33, .47) }, uShal: { value: new V3(.13, .6, .7) }, uGlint: { value: new V3(1, .95, .8) }, uLow: { value: new V3(.1, .45, .6) } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, uniforms: { uSun: { value: sunDir } },
+  side: THREE.BackSide, depthWrite: false, uniforms: SKY,
   vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-  fragmentShader: `uniform vec3 uSun; varying vec3 vD;
+  fragmentShader: `uniform vec3 uSun, uMoon, uZen, uHor, uLow; uniform float uSunOn, uNight, uDusk; varying vec3 vD;
+    float h1(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
     void main(){
       vec3 d = normalize(vD); float h = d.y;
-      vec3 zen = vec3(.26,.58,.9), hor = vec3(.82,.93,.98);
-      vec3 c = mix(hor, zen, pow(clamp(h,0.,1.), .5));
+      vec3 c = mix(uHor, uZen, pow(clamp(h,0.,1.), .5));
       float s = max(dot(d, uSun), 0.);
-      c += vec3(1.,.85,.6) * pow(s, 10.) * .35;
-      c = mix(c, vec3(1.,.98,.9), smoothstep(.9986,.9994,s));
-      if (h < 0.) c = mix(hor, vec3(.1,.45,.6), clamp(-h*6.,0.,1.));
+      // sunset: a warm band hugging the horizon on the sun's side
+      float side = .5 + .5 * dot(normalize(d.xz), normalize(uSun.xz));
+      c = mix(c, vec3(1.,.56,.3), uDusk * side * side * exp(-max(h,0.) * 7.) * .8);
+      c += vec3(1.,.85,.6) * pow(s, 10.) * .35 * uSunOn;
+      c = mix(c, mix(vec3(1.,.98,.9), vec3(1.,.8,.5), uDusk), smoothstep(.9986,.9994,s) * uSunOn);
+      if (uNight > .01) {
+        vec3 q = d * 90., id = floor(q); float r = h1(id);
+        float st = step(.985, r) * smoothstep(.42, .08, length(fract(q) - .5)) * smoothstep(.02, .2, h);
+        c += vec3(.9,.95,1.) * st * uNight * (.5 + .5 * fract(r * 971.));
+        float mo = dot(d, uMoon);
+        c += vec3(.5,.6,.9) * pow(max(mo,0.), 60.) * .22 * uNight;
+        float disc = smoothstep(.99895,.99925, mo), bite = smoothstep(.99885,.99925, dot(d, normalize(uMoon + vec3(.019,.012,0.))));
+        c = mix(c, vec3(1.,.97,.86), disc * (1. - bite) * uNight);
+      }
+      if (h < 0.) c = mix(uHor, uLow, clamp(-h*6.,0.,1.));
       gl_FragColor = vec4(c,1.);
     }`
 }));
@@ -1489,7 +1570,7 @@ sky.frustumCulled = false; sky.renderOrder = -10; HW.add(sky);
 const SEA_Y = -2.2;
 const oceanGeo = new THREE.PlaneGeometry(340, 340, 220, 220); oceanGeo.rotateX(-Math.PI / 2);
 const oceanMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSun: { value: sunDir } },
+  uniforms: { uTime: { value: 0 }, ...SKY },
   vertexShader: `uniform float uTime; varying vec3 vW; varying vec3 vN;
     void main(){
       vec3 p = position; float h = 0.; vec2 g = vec2(0.);
@@ -1505,22 +1586,24 @@ const oceanMat = new THREE.ShaderMaterial({
       vec4 w = modelMatrix * vec4(p,1.); vW = w.xyz;
       gl_Position = projectionMatrix * viewMatrix * w;
     }`,
-  fragmentShader: `uniform float uTime; uniform vec3 uSun; varying vec3 vW; varying vec3 vN;
+  fragmentShader: `uniform float uTime, uNight, uDusk, uSunOn; uniform vec3 uSun, uMoon, uHor, uSky, uDeep, uShal, uGlint; varying vec3 vW; varying vec3 vN;
     void main(){
       vec3 N = normalize(vN + vec3(sin(vW.x*3.1+uTime*2.3)*.05 + sin(vW.z*4.7-uTime*1.7)*.04, 0., cos(vW.z*3.3+uTime*1.9)*.05));
       N = normalize(N);
       vec3 V = normalize(cameraPosition - vW);
       float fr = pow(1. - max(dot(N,V),0.), 4.);
-      vec3 deep = vec3(.04,.33,.47), shallow = vec3(.13,.6,.7), skyc = vec3(.78,.91,.98);
+      vec3 deep = uDeep, shallow = uShal, skyc = uSky;
       vec3 col = mix(deep, shallow, clamp(.45 + (N.y-.97)*8., 0., 1.));
       col = mix(col, skyc, clamp(fr*.9, 0., .85));
       vec3 R = reflect(-V, N);
       float s = pow(max(dot(R, uSun), 0.), 220.);
-      col += vec3(1.,.95,.8) * s * 2.2;
+      col += uGlint * s * 2.2 * uSunOn;
+      col += uGlint * pow(max(dot(R, uSun), 0.), 24.) * .5 * uDusk * uSunOn;          // the long sunset path
+      col += vec3(.75,.85,1.) * pow(max(dot(R, uMoon), 0.), 90.) * .7 * uNight;       // moonlight on the water
       float crest = smoothstep(.25, .45, vW.y + 2.2);
-      col = mix(col, vec3(.92,.97,1.), crest*.35);
+      col = mix(col, vec3(.92,.97,1.), crest*.35*(1.-uNight*.8));
       float dist = length(vW.xz - cameraPosition.xz);
-      col = mix(col, vec3(.82,.93,.98), smoothstep(40., 165., dist));
+      col = mix(col, uHor, smoothstep(40., 165., dist));
       gl_FragColor = vec4(col, 1.);
     }`
 });
@@ -1530,6 +1613,10 @@ ocean.position.y = SEA_Y; HW.add(ocean);
 /* distant scenery */
 function hazy(col) { return new THREE.MeshLambertMaterial({ color: col }); }
 const island = new THREE.Group();
+// lights that come on after dark: the lighthouse and a lantern on each boat
+const lamps = [];
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.9)'); g.addColorStop(.35, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+function glowDot(x, y, z, s, col, parent) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, opacity: 0, depthWrite: false, fog: false })); sp.position.set(x, y, z); sp.scale.setScalar(s); sp.visible = false; parent.add(sp); return sp; }
 {
   const a = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hazy(0x6f9fa0));
   a.scale.set(1.6, .32, 1); a.position.set(-95, SEA_Y, -150); island.add(a);
@@ -1539,6 +1626,7 @@ const island = new THREE.Group();
   lh.position.set(-88, SEA_Y + 13, -148); island.add(lh);
   const lt = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.2, 12), hazy(0xd9534a));
   lt.position.set(-88, SEA_Y + 18.6, -148); island.add(lt);
+  lamps.push({ m: glowDot(-88, SEA_Y + 17.4, -146, 9, 0xffe9a8, island), beacon: true });
   const c = new THREE.Mesh(new THREE.SphereGeometry(18, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hazy(0x7aa8a8));
   c.scale.set(1.8, .3, 1); c.position.set(-170, SEA_Y, 40); island.add(c);
 }
@@ -1554,6 +1642,7 @@ function makeBoat(x, z, s) {
   sailGeo.computeVertexNormals();
   const sail = new THREE.Mesh(sailGeo, new THREE.MeshLambertMaterial({ color: 0xfff6e8, side: THREE.DoubleSide })); g.add(sail);
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(4.05, .2, 1.35), hazy(0xe2463c)); stripe.position.y = .55; g.add(stripe);
+  lamps.push({ m: glowDot(1.2, 1.5, .8, 2.2, 0xffc46b, g) });
   g.scale.setScalar(s); g.position.set(x, SEA_Y, z); HW.add(g);
   boats.push({ g, sp: rnd(1.2, 2.2) * (Math.random() < .5 ? 1 : -1), z, x0: x });
 }
@@ -1600,8 +1689,9 @@ for (let i = 0; i < 5; i++) {
 }
 
 /* ---------- lights ---------- */
-HW.add(new THREE.HemisphereLight(0xd6ecff, 0xd8bf9c, 1.45));
-HW.add(new THREE.AmbientLight(0xffffff, .25));
+const hemi = new THREE.HemisphereLight(0xd6ecff, 0xd8bf9c, 1.45); HW.add(hemi);
+const amb = new THREE.AmbientLight(0xffffff, .25); HW.add(amb);
+const roomLamps = [];
 const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
 sun.position.copy(sunDir).multiplyScalar(30); sun.castShadow = true;
 sun.shadow.mapSize.set(1536, 1536);
@@ -1609,8 +1699,65 @@ Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, n
 sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
 HW.add(sun); HW.add(sun.target);
 for (const z of [-3.2, 3.2]) {
-  const pl = new THREE.PointLight(0xffd9a8, 5, 0, 2); pl.position.set(0, 3.55, z); HW.add(pl);
+  const pl = new THREE.PointLight(0xffd9a8, 5, 0, 2); pl.position.set(0, 3.55, z); HW.add(pl); roomLamps.push(pl);
 }
+
+/* ---------- the real sky: sun height from your clock (and your map's home, if there is one) ---------- */
+// Colours by sun height in degrees: zenith, horizon, sky in the water, deep, shallow, low; sun light colour and
+// strength; hemisphere strength; pendant lamps. The last row is the Sea Room's own daylight.
+const DAYS = [
+  [-14, [.035, .06, .17], [.10, .15, .30], [.10, .15, .29], [.012, .05, .12], [.03, .11, .20], [.03, .07, .15], 0x9db8ff, .55, .42, 11],
+  [-6, [.10, .17, .40], [.42, .40, .58], [.36, .36, .55], [.02, .11, .23], [.07, .22, .36], [.06, .15, .28], 0xa9b4ff, .45, .62, 10],
+  [0, [.27, .40, .68], [.97, .70, .54], [.90, .66, .56], [.05, .20, .33], [.20, .42, .52], [.16, .28, .40], 0xff9a5c, 1.5, .95, 8],
+  [8, [.28, .53, .84], [.97, .88, .78], [.88, .84, .82], [.05, .29, .43], [.16, .54, .64], [.12, .40, .54], 0xffd2a0, 2.4, 1.3, 6],
+  [20, [.26, .58, .9], [.82, .93, .98], [.78, .91, .98], [.04, .33, .47], [.13, .6, .7], [.1, .45, .6], 0xfff1dc, 2.6, 1.45, 5]
+];
+const KEYS = ['uZen', 'uHor', 'uSky', 'uDeep', 'uShal', 'uLow'];
+// where the sun is now. Uses the home flag of the walk map when there is one (it never leaves the phone);
+// otherwise 40° north in the middle of your time zone.
+function sunNow() {
+  const d = new Date(), o = store.json('nextquest.v1', null)?.flag || store.json('sprout.walk.v1', null)?.origin;
+  const jan = new Date(d.getFullYear(), 0, 1).getTimezoneOffset(), jul = new Date(d.getFullYear(), 6, 1).getTimezoneOffset();
+  const lat = Number.isFinite(o?.lat) ? o.lat : 40, lon = Number.isFinite(o?.lon) ? o.lon : -Math.max(jan, jul) / 4;
+  const day = (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5;
+  const B = (day - 81) * 2 * Math.PI / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  let solar = d.getUTCHours() + d.getUTCMinutes() / 60 + lon / 15 + eot / 60;
+  if (qs.has('hour')) solar = +qs.get('hour') || 0;      // ?hour=18.5 to look at any time of day
+  const H = (solar - 12) * 15 * DEG, dec = -23.44 * DEG * Math.cos(2 * Math.PI * (day + 10) / 365), la = lat * DEG;
+  const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H));
+  // the big window faces the midday sun, so it rises on the left and sets on the right
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la) - Math.tan(dec) * Math.cos(la));
+  return { el: el / DEG, az: lat < 0 ? Math.PI - az : az };
+}
+// the moon hangs where you can see it above the roof; its light comes in from the side
+const MOONLIGHT = new V3(.42, .4, -.84).normalize(), shades = [];
+const NOW = { el: 20, night: 0 }, _c1 = new THREE.Color(), _c2 = new THREE.Color();
+function setSky() {
+  const { el, az } = sunNow(); let i = 0; while (i < DAYS.length - 2 && el > DAYS[i + 1][0]) i++;
+  const A = DAYS[i], B = DAYS[i + 1], k = clamp((el - A[0]) / (B[0] - A[0]), 0, 1);
+  KEYS.forEach((n, j) => SKY[n].value.set(lerp(A[j + 1][0], B[j + 1][0], k), lerp(A[j + 1][1], B[j + 1][1], k), lerp(A[j + 1][2], B[j + 1][2], k)));
+  // the sun is drawn lower than it really is at midday, so its light still reaches in through the windows
+  const e = (el > 0 ? 34 * Math.tanh(el / 34) : el) * DEG;
+  sunDir.set(Math.sin(az) * Math.cos(e), Math.sin(e), -Math.cos(az) * Math.cos(e));
+  const night = clamp((-el - 3) / 8, 0, 1), dusk = clamp(1 - Math.abs(el - 1) / 9, 0, 1);
+  SKY.uNight.value = night; SKY.uDusk.value = dusk; SKY.uSunOn.value = clamp((el + 2.5) / 2.5, 0, 1);
+  SKY.uGlint.value.set(1, lerp(.95, .62, dusk), lerp(.8, .34, dusk));
+  // one shadow light: the sun by day, the moon after dark, dimmed to nothing at the handover
+  const moon = el < -4, hand = clamp(Math.abs(el + 4) / 3, 0, 1);
+  const dir = moon ? MOONLIGHT : _v.copy(sunDir).setY(Math.max(sunDir.y, .12)).normalize();
+  sun.position.copy(dir).multiplyScalar(30);
+  sun.color.copy(_c1.setHex(A[7]).lerp(_c2.setHex(B[7]), k)); sun.intensity = lerp(A[8], B[8], k) * hand;
+  hemi.intensity = lerp(A[9], B[9], k); amb.intensity = lerp(.16, .25, 1 - night);
+  hemi.color.setHex(0xd6ecff).lerp(_c1.setHex(0x8fa4e8), night);
+  for (const l of roomLamps) l.intensity = lerp(A[10], B[10], k);
+  for (const m of shades) m.emissiveIntensity = .55 * clamp((6 - el) / 10, 0, 1);
+  const cc = SKY.uHor.value; for (const c of clouds) { c.sp.material.color.setRGB(lerp(1, cc.x, dusk * .6), lerp(1, cc.y, dusk * .6), lerp(1, cc.z, dusk * .6)).lerp(_c1.setRGB(.12, .15, .27), night); c.sp.material.opacity = 1 - night * .45; }
+  for (const g of gulls) g.g.visible = el > -3;          // the gulls go home at dusk
+  for (const L of lamps) L.m.visible = el < 3;
+  NOW.el = el; NOW.night = night; NOW.at = performance.now();
+}
+const _v = new V3();
+setSky();
 
 /* ---------- room ---------- */
 const room = new THREE.Group(); HW.add(room);
@@ -1783,12 +1930,13 @@ curWall = null;
 for (const z of [-3.2, 3.2]) {
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, .55), navyMat); cord.position.set(0, RH - .28, z); addR(cord);
   const shade = new THREE.Mesh(new THREE.ConeGeometry(.32, .34, 6, 1, true), new THREE.MeshStandardMaterial({ color: 0xffd60a, roughness: .6, side: THREE.DoubleSide, flatShading: true }));
-  shade.position.set(0, RH - .62, z); addR(shade);
+  shade.position.set(0, RH - .62, z); addR(shade); shade.material.emissive.setHex(0xffb52e); shade.material.emissiveIntensity = 0; shades.push(shade.material);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff1cc })); bulb.position.set(0, RH - .65, z); addR(bulb);
 }
 // rug: one calm sea-green circle
 const rug = new THREE.Mesh(new THREE.CircleGeometry(1.45, 12), new THREE.MeshStandardMaterial({ color: 0x9fd8cb, roughness: 1, flatShading: true }));
 rug.rotation.x = -Math.PI / 2; rug.position.set(-.4, .004, -3.4); rug.receiveShadow = true; addR(rug);
+setSky();   // now that the lamps exist
 
 // feeding corner: dog bowl, water, cat bowl on a mat
 const BOWL = { x: -1.85, z: .35 }, WATER = { x: -1.85, z: 1.1 }, CAT_BOWL = { x: -1.1, z: 1.55 };
@@ -1863,8 +2011,8 @@ function sageThink() {
   const r = Math.random(), near = dogHome() && dog.state !== 'sleep';
   if (near && r < .14 && !sage.perched) return sGo(dog.x + (dog.x > 0 ? -.85 : .85), LANE - .45, .9, () => { sSet('rub', 2.4); sageSay(pick(['…hi.', 'mrrp.', '*rub*']), 1.4); if (dog.state === 'idle' || dog.state === 'sit') { P.happy = 1; say('♡', 1); } });
   if (r < .3 && sage.perched) { sage.yaw = Math.PI; return sSet(Math.random() < .5 ? 'perchWatch' : 'loaf', rnd(7, 14)); }
-  if (r < .3) { const x = rnd(-1.3, 1.3); return sGo(x, -HZ + 1.35, .8, () => jump(true, () => { sage.yaw = Math.PI; sSet(Math.random() < .5 ? 'perchWatch' : 'loaf', rnd(7, 14)); if (Math.random() < .4) sageSay(pick(['…gulls.', 'ek-ek-ek', 'the sea is mine.']), 1.6); })); }
-  if (r < .42) return sGo(-1.55, rnd(-4.2, -2.6), .7, () => { sSet('flop', rnd(9, 16)); sageSay('my sunbeam.', 1.4); });
+  if (r < .3) { const x = rnd(-1.3, 1.3); return sGo(x, -HZ + 1.35, .8, () => jump(true, () => { sage.yaw = Math.PI; sSet(Math.random() < .5 ? 'perchWatch' : 'loaf', rnd(7, 14)); if (Math.random() < .4) sageSay(pick(NOW.night > .5 ? ['…stars.', 'the dark is mine.', 'who’s out there.'] : ['…gulls.', 'ek-ek-ek', 'the sea is mine.']), 1.6); })); }
+  if (r < .42) return sGo(-1.55, rnd(-4.2, -2.6), .7, () => { sSet('flop', rnd(9, 16)); sageSay(NOW.night > .5 ? 'my moonbeam.' : 'my sunbeam.', 1.4); });
   if (r < .5) return sGo(SCRATCH.x - .42, SCRATCH.z, .9, () => { sage.yaw = Math.PI / 2; sSet('scratch', rnd(2.5, 4)); });
   if (r < .58) return sGo(CAT_BOWL.x + .45, CAT_BOWL.z + .05, .9, () => { sSet('eat', rnd(3, 5)); });
   if (r < .68) return sSet('groom', rnd(3, 5));
@@ -1999,6 +2147,9 @@ function cam(W, H) {
 function tick(dt, t) {
   if (!HW.visible) return;
   oceanMat.uniforms.uTime.value = t;
+  if (performance.now() - NOW.at > 10000) setSky();
+  const lampOn = clamp((3 - NOW.el) / 5, 0, 1);
+  for (const L of lamps) if (L.m.visible) L.m.material.opacity = lampOn * (L.beacon ? .15 + .85 * Math.pow(Math.max(0, Math.sin(t * .9)), 12) : .85);
   for (const b of boats) { b.g.position.x += b.sp * dt; if (Math.abs(b.g.position.x) > 160) b.g.position.x = -Math.sign(b.g.position.x) * 159; b.g.position.y = SEA_Y + Math.sin(t * .8 + b.z) * .2; b.g.rotation.y = b.sp > 0 ? 0 : Math.PI; }
   for (const c of clouds) { c.a += c.w * dt; c.sp.position.x = Math.cos(c.a) * c.r; c.sp.position.z = Math.sin(c.a) * c.r; }
   for (const g of gulls) {
@@ -2010,7 +2161,14 @@ function tick(dt, t) {
   }
   sageWatchDog(); sageStep(dt, t);
 }
-return { HW, show, cam, tick, sage, sageSay, sSet, LANE };
+// lighter mode (main.js): a coarser sea and smaller or no sun shadows
+let seaLite = false;
+function lite(l) {
+  if (seaLite !== l > 0) { seaLite = l > 0; const g = new THREE.PlaneGeometry(340, 340, seaLite ? 110 : 220, seaLite ? 110 : 220); g.rotateX(-Math.PI / 2); ocean.geometry.dispose(); ocean.geometry = g; }
+  sun.castShadow = l < 2; const n = l ? 768 : 1536;
+  if (sun.shadow.mapSize.x !== n) { sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+}
+return { HW, show, cam, tick, lite, setSky, NOW, sage, sageSay, sSet, LANE };
 })();
 const homeShow = on => HOME.show(on), homeCam = (W, H) => HOME.cam(W, H);
 /* =====================================================================
@@ -2198,7 +2356,8 @@ function tick(dt, t) {
   }
   rim.material.emissiveIntensity = .9 + Math.sin(t * 2) * .25;
 }
-return { NW, lights, show, cam, tick, R0 };
+const lite = l => { key.castShadow = l < 2; };
+return { NW, lights, show, cam, tick, lite, R0 };
 })();
 const netShow = on => NET.show(on), netCam = (W, H) => NET.cam(W, H);
 
@@ -2940,7 +3099,7 @@ async function startWalk() {
   closeSheet('#nudge'); $('#nudge').hidden = true;
   await loadWorld();
   Object.assign(W, { on: true, t0: Date.now(), dist: 0, newCells: 0, track: [], finds: [], target: null, path: null, race: null, mode: 'explore', lastFix: null, pos: null, D: { x: 0, y: 0, ok: false }, follow: true, mine: new Set(), sim: false, guideAt: 0, spotNear: null, acc: null, lastMove: 0 });
-  W.view.m = 1.1;
+  W.view.m = 1.1; W.peek = null; W.peekAt = 0; W.wantPeek = false;
   $('#gExplore').classList.add('on'); $('#gRace').classList.remove('on');
   document.body.classList.add('walking'); viewMode = 'walk'; layout(); resizeMap();
   leash.visible = true; dog.x = 0; dog.y = floorY; dog.face = 1; setState('sit', 1e9); rig.root.visible = true;
@@ -3073,7 +3232,7 @@ function guide() {
   }
   const changed = !W.target || !tgt || Math.hypot(tgt.x - W.target.x, tgt.y - W.target.y) > 40;
   W.target = tgt; W.dirty = true;
-  if (changed && tgt) W.snakeT = performance.now();   // he stretches out along the new way
+  if (changed && tgt) { W.snakeT = performance.now(); W.wantPeek = true; }   // he stretches out along the new way
   if (changed && tgt && why === 'new' && now - W.sayT > 20000) { W.sayT = now; say(pick(['Smells new this way!', 'Never been down there. Let’s go!', 'This way! New smells!']), 2.4); }
   if (!tgt && now - W.sayT > 30000) { W.sayT = now; say('We know all of this. Let’s go farther!', 2.4); }
 }
@@ -3143,8 +3302,8 @@ document.querySelectorAll('#pad button').forEach(b => {
 });
 $('#wPocket').onclick = () => { $('#pocket').hidden = false; };
 $('#pocket').onclick = () => { $('#pocket').hidden = true; };
-$('#zIn').onclick = () => { W.view.m = clamp(W.view.m / 1.5, .35, 6); W.follow = true; W.dirty = true; };
-$('#zOut').onclick = () => { W.view.m = clamp(W.view.m * 1.5, .35, 6); W.follow = true; W.dirty = true; };
+$('#zIn').onclick = () => { endPeek(); W.view.m = clamp(W.view.m / 1.5, .35, 6); W.follow = true; W.dirty = true; };
+$('#zOut').onclick = () => { endPeek(); W.view.m = clamp(W.view.m * 1.5, .35, 6); W.follow = true; W.dirty = true; };
 function hud() {
   $('#wTime').textContent = fmtT((Date.now() - W.t0) / 1000);
   $('#wDist').textContent = fmtM(W.dist);
@@ -3158,7 +3317,7 @@ addEventListener('resize', () => { if (W.on) { resizeMap(); layout(); } });
 // the map centre sits a little above the screen's middle, clear of Sprout's strip at the bottom
 const msx = x => (x - W.view.x) / W.view.m + MW / 2, msy = y => MH * .38 - (y - W.view.y) / W.view.m;
 let panFrom = null;
-mapCv.addEventListener('pointerdown', e => { panFrom = { x: e.clientX, y: e.clientY, vx: W.view.x, vy: W.view.y }; mapCv.setPointerCapture(e.pointerId); });
+mapCv.addEventListener('pointerdown', e => { if (W.peek) { W.peek = null; W.follow = true; } panFrom = { x: e.clientX, y: e.clientY, vx: W.view.x, vy: W.view.y }; mapCv.setPointerCapture(e.pointerId); });
 mapCv.addEventListener('pointermove', e => { if (!panFrom) return; const dx = (e.clientX - panFrom.x) / PXW * W.view.m, dy = (e.clientY - panFrom.y) / PXW * W.view.m; if (Math.hypot(dx, dy) > 3) { W.follow = false; W.view.x = panFrom.vx - dx; W.view.y = panFrom.vy + dy; W.dirty = true; } });
 mapCv.addEventListener('pointerup', () => panFrom = null);
 function drawMap(t) {
@@ -3278,6 +3437,38 @@ function drawSnake(c, t) {
   }
   return true;
 }
+// When he picks a new way and his head would be off the screen, the map eases out until all of him fits,
+// waits a moment, then eases back to you. Touching the map or the zoom buttons ends it.
+function pathBox() {
+  const p = W.path || [W.D.x, W.D.y, W.target.x, W.target.y]; let x0 = W.D.x, x1 = x0, y0 = W.D.y, y1 = y0;
+  for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
+  return [x0, y0, x1, y1];
+}
+// the part of the map not under the buttons or Sprout's strip, in map pixels
+const clearBox = () => [10, 200 / PXW, MW - 70 / PXW, MH * .7 - 12];
+function fitPath(m0) {
+  const [bx0, by0, bx1, by1] = clearBox(), [x0, y0, x1, y1] = pathBox();
+  const m1 = clamp(Math.max((x1 - x0) / (bx1 - bx0 - 16), (y1 - y0) / (by1 - by0 - 16)), m0, 14);
+  return { m1, x: (x0 + x1) / 2 - ((bx0 + bx1) / 2 - MW / 2) * m1, y: (y0 + y1) / 2 - (MH * .38 - (by0 + by1) / 2) * m1 };
+}
+function startPeek(t) {
+  if (W.peek || W.race || !W.target || !W.D.ok || !W.follow || panFrom) { if (W.race) W.wantPeek = false; return; }
+  W.wantPeek = false;
+  if (W.peekAt && t - W.peekAt < 12000) return;
+  const [bx0, by0, bx1, by1] = clearBox(), ex = msx(W.target.x), ey = msy(W.target.y);
+  if (ex > bx0 && ex < bx1 && ey > by0 && ey < by1) return;           // his head already shows
+  W.peek = { t0: t, m0: W.view.m, ...fitPath(W.view.m) };
+  W.snakeT = t + 250; W.peekAt = t;
+}
+function peekStep(t) {
+  const p = W.peek, f = W.target ? fitPath(p.m0) : p;       // you may be walking while it looks
+  for (const q of ['m1', 'x', 'y']) p[q] = lerp(p[q], f[q], .12);
+  const s = t - p.t0, e = x => x * x * (3 - 2 * x);
+  const k = s < 800 ? e(s / 800) : s < 2900 ? 1 : s < 3800 ? 1 - e((s - 2900) / 900) : 0;
+  W.view.m = p.m0 * Math.pow(p.m1 / p.m0, k); W.view.x = lerp(W.D.x, p.x, k); W.view.y = lerp(W.D.y, p.y, k); W.dirty = true;
+  if (s >= 3800) { W.view.m = p.m0; W.peek = null; }
+}
+function endPeek() { if (W.peek) { W.view.m = W.peek.m0; W.peek = null; } }
 function mapLoop(t) {
   if (!W.on) return;
   requestAnimationFrame(mapLoop);
@@ -3285,7 +3476,9 @@ function mapLoop(t) {
     if (!W.D.ok) { W.D.x = W.pos.x; W.D.y = W.pos.y; W.D.ok = true; }
     const dx = W.pos.x - W.D.x, dy = W.pos.y - W.D.y, L = Math.hypot(dx, dy);
     if (L > 300) { W.D.x = W.pos.x; W.D.y = W.pos.y; } else if (L > .02) { W.D.x += dx * .15; W.D.y += dy * .15; if (L > .5) { W.D.hx = dx / L; W.D.hy = dy / L; } W.dirty = true; }
-    if (W.follow && (W.view.x !== W.D.x || W.view.y !== W.D.y)) { W.view.x = W.D.x; W.view.y = W.D.y; W.dirty = true; }
+    if (W.wantPeek && t - W.snakeT < 4000) startPeek(t); else W.wantPeek = false;
+    if (W.peek) peekStep(t);
+    else if (W.follow && (W.view.x !== W.D.x || W.view.y !== W.D.y)) { W.view.x = W.D.x; W.view.y = W.D.y; W.dirty = true; }
   }
   if (W.dirty || t - (W.lastDraw || 0) > 300) { drawMap(t); W.lastDraw = t; W.dirty = false; }
   if (t - (W.hudT || 0) > 1000) { W.hudT = t; hud(); }
@@ -3517,6 +3710,10 @@ function bootApp(localOnly) {
   $('#roomIc').textContent = R.icon; $('#roomName').textContent = R.room; $('#meName').textContent = myName;
   $('#bAR').hidden = KIND === 'desktop' && !qs.has('ar');
   viewMode = 'room'; layout();
+  const kept = store.json('sprout.lite', null), l0 = LITE.fixed ? +qs.get('lite') : kept && Date.now() - kept.at < 7 * 864e5 ? kept.l : 0;
+  if (l0 === 1 || l0 === 2) setLite(l0, false);
+  // on GitHub Pages, keep a copy so he opens with no signal
+  if (!localOnly && !window.claude && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   if (SPACE === 'net' && navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { $('#bStep').hidden = !ok; }).catch(() => { });
   const tok = !localOnly && store.get('sprout.tok');
   startNet(tok ? fetchT(tok) : null);
@@ -3524,9 +3721,26 @@ function bootApp(localOnly) {
   addEventListener('resize', () => { if (!AR.on && !W.on) layout(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') net?.fresh?.(); });
 }
+/* --- lighter mode: if this device can't keep up in his 3D rooms, step the picture down a level, and remember it ---
+   1: fewer pixels, a coarser sea, softer shadows. 2: fewer still, no sun shadows (he keeps his round one).
+   It tries full quality again after a week. ?lite=0, 1 or 2 fixes it for testing. */
+const LITE = { l: 0, n: 0, sum: 0, warm: 0, fixed: qs.has('lite') };
+function setLite(l, save) {
+  LITE.l = l; LITE.n = LITE.sum = 0; LITE.warm = 0;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [2, 1.5, 1][l])); HOME.lite(l); NET.lite(l); layout();
+  if (save) store.set('sprout.lite', JSON.stringify({ l, at: Date.now() }));
+}
+function watchSpeed(ms) {
+  if (LITE.fixed || LITE.l > 1 || !spaceOn() || document.hidden || ms > 1500) return;   // a long gap is a pause, not slowness
+  if ((LITE.warm += ms) < 4000) return;                                                // let it settle after loading
+  LITE.sum += ms; if (++LITE.n < 90) return;
+  const avg = LITE.sum / LITE.n; LITE.n = LITE.sum = 0;
+  if (avg > 38) setLite(LITE.l + 1, true);                                             // under about 26 frames a second
+}
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  watchSpeed(now - last);
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (AR.on) return;
   if (viewMode === 'walk') walkPose(dt);
@@ -3556,7 +3770,7 @@ function frame(now) {
   }
   bootApp(false);
 })();
-window.__sprout = { HOME, NET, _ar: { arEnter: k => arEnter(k), arExit: () => arExit(), startVR }, get S() { return S; }, get dog() { return dog; }, get net() { return net; }, get W() { return W; }, get myId() { return myId; }, sendVia, startWalk, endWalk, onMove, openWardrobe, get platforms() { return platforms; }, OV, ITEMS, rig, startAR, arExit, get viewMode() { return viewMode; }, doors: () => doors,
+window.__sprout = { commit, HOME, NET, LITE, setLite, watchSpeed, _ar: { arEnter: k => arEnter(k), arExit: () => arExit(), startVR }, get S() { return S; }, get dog() { return dog; }, get net() { return net; }, get W() { return W; }, get myId() { return myId; }, sendVia, startWalk, endWalk, onMove, openWardrobe, get platforms() { return platforms; }, OV, ITEMS, rig, startAR, arExit, get viewMode() { return viewMode; }, doors: () => doors,
   life: { hs: () => [HANDLES.map(h => [h.name, +h.s.toFixed(3), +h.q.angleTo(QI).toFixed(4), +h.off.length().toFixed(3), !!h.grab]), [BODY.sx, BODY.sy, !!BODY.grab], snap && snap.t], snap: () => snap && snap.t, bubble: () => document.querySelector('#bubble').textContent, pt: () => [...PT.values()].map(p => p.role), boop, setState, stretched, marks, act: n => { const old = Math.random; Math.random = () => 0; try { ACTS.splice(0, ACTS.length, ...ACTS.sort((a, b) => (a[0] === n ? -1 : b[0] === n ? 1 : 0))); idleAct(); } finally { Math.random = old; } },
     handles: () => HANDLES.map(h => ({ name: h.name, ...projV(worldOf(h.obj, h.tip)) })), nose: () => projV(rig.nose.getWorldPosition(new V3())), body: () => worldToScreen(dog.x, dog.y + H0 * .5) } };
 </script>
