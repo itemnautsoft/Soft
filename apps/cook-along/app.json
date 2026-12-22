@@ -2,7 +2,7 @@
   "title": "Cook-along",
   "blurb": "A cookbook that cooks with you. Paste a recipe or a link, or open a PDF, and each step plays out with an animation of its own ingredients, a timer and a checkpoint. Steps overlap, so you can chop while the water boils. Recipes are read on your device, with no AI.",
   "date": "2026-12-19",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "tags": ["mobile", "cooking", "timer"],
   "controls": "Paste a recipe or link and tap Prepare it, or tap Open a PDF. Tap Start cooking, then confirm each checkpoint. Tap the speaker to hear steps read aloud. Recipes are saved on this device.",
   "artifact": "https://claude.ai/artifact/STTyKatgTH6GVaNtA2yWAG"

@@ -278,11 +278,12 @@ input[type=text],input[type=number],input[type=search],select,textarea{font:16px
 const K='#2b2a28';
 // [pattern, shape, colour, second colour, can it be chopped]
 const FOODS=[
-[/(garlic|onion|chill?i) powder|(chill?i|chile|pepper) flakes|paprika|cumin|turmeric|cinnamon|oregano|nutmeg|curry powder|spice|seasoning|black pepper|white pepper|ground pepper|peppercorn|^pepper$|salt and pepper/i,'shaker','#b5541c'],
+[/(garlic|onion|chill?i) powder|(chill?i|chile|pepper) flakes|crushed (red|chill?i) pepper|cayenne|masala|tumeric|allspice|clove powder|ground cloves|coriander seed|paprika|cumin|turmeric|cinnamon|oregano|nutmeg|curry powder|spice|seasoning|black pepper|white pepper|ground pepper|peppercorn|^pepper$|salt and pepper/i,'shaker','#b5541c'],
 [/\bsalt/i,'shaker','#e9eef2'],
 [/baking (powder|soda)|yeast|corn ?starch|cornflour|cocoa/i,'bag','#e6d3b1'],
 [/flour|sugar|oats?\b|breadcrumb|panko|semolina/i,'bag','#f3ead7'],
-[/oil|vinegar|soy sauce|fish sauce|\bwine|syrup|honey|vanilla|hot sauce|worcestershire|mirin|sauce$/i,'bottle','#c9a227'],
+[/oil|vinegar|soy sauce|fish sauce|\bwine|syrup|honey|vanilla|hot sauce|sriracha|tabasco|worcestershire|mirin|sauce$/i,'bottle','#c9a227'],
+[/green beans?|celery|runner beans?|string beans?/i,'stalk','#7cc05a','#f2f7e4',1],
 [/coconut milk|canned|\btin\b|tins? of|cans? of|beans?\b|chickpea|lentil/i,'can','#a8552f'],
 [/butternut|pumpkin|squash/i,'round','#f0932b','#7a5a2a',1],
 [/peanut butter|\bjam\b|mustard|tahini|miso|pesto/i,'can','#c47f2c'],
@@ -297,7 +298,7 @@ const FOODS=[
 [/stock|broth|water|juice/i,'jug','#a9dcf5'],
 [/chicken|turkey|duck/i,'drum','#e9a86c','#fbf4e4',1],
 [/bacon|sausage|chorizo|ham\b|prosciutto|pancetta|hot dog/i,'saus','#b8412f','#e58a76',1],
-[/beef|steak|pork|lamb|\bmeat|mince|veal|brisket|ribs?\b/i,'steak','#c2453a','#fbe3d6',1],
+[/beef|steak|pork|lamb|\bmeat|mince|veal|brisket|(short|spare|pork|beef|baby back) ribs?\b|^ribs\b/i,'steak','#c2453a','#fbe3d6',1],
 [/shrimp|prawn/i,'shrimp','#ff9a76','#e5432a'],
 [/salmon|fish|tuna|cod\b|trout|tilapia|anchov/i,'fish','#f28c6a','#d9694a',1],
 [/garlic/i,'garlic','#fffaf0','#d8c9a8',1],
@@ -484,12 +485,12 @@ const BUL=/^(?:[•▢□☐◦▪‣●○∙·✓✔–—-]|\*)\s*/;
 const lineOf=raw=>{let t=raw.trim(),h=0;const m=t.match(/^(#{1,6})\s+/);if(m){h=m[1].length;t=t.slice(m[0].length)}
   const all=/^(\*\*|__)[^*_]+(\*\*|__):?$/.test(t);let b=false;t=t.replace(/^\* +/,()=>{b=true;return''});t=strip(t);while(BUL.test(t)){t=t.replace(BUL,'');b=true}
   t=t.replace(/^\[[ x]?\]\s*/i,'');return{t,h:h||(all&&!b?5:0),b}};
-const splitIng=l=>{l=strip(l).replace(BUL,'').replace(/\s*\((?:see )?notes?\s*\d*\)/ig,'').replace(/\(\s*\$[\d.]+\s*\)/g,'').replace(/(\d)\s*⁄\s*(\d)/g,'$1/$2').trim();const m=l.match(QTY);
+const splitIng=l=>{l=strip(l).replace(BUL,'').replace(/\s*\((?:see )?notes?\s*\d*\)/ig,'').replace(/,?\s*\$\d+(\.\d+)?/g,'').replace(/\(\s*[,;]\s*/g,'(').replace(/\(\s+/g,'(').replace(/\(\s*\)/g,'').replace(/(\d)\s*⁄\s*(\d)/g,'$1/$2').trim();const m=l.match(QTY);
   if(m&&m[2]&&!/^[.):]/.test(m[2]))return{qty:m[1].trim(),item:m[2].replace(/^[,\s]+/,'').trim()};return{qty:'',item:l}};
 const isIng=o=>o.t.length<130&&!/^\d+\s*[.):]\s/.test(o.t)&&!/[.!?]\s+[A-Z]/.test(o.t)&&(QTY.test(o.t)&&!!splitIng(o.t).item&&!/^\d+\s*(minutes?|mins?|hours?|hrs?|servings?|people|calories|kcal|steps?|from|comments?|stars?|votes?)\b/i.test(o.t)||o.t.length<60&&/^(a|an|one|two|three|half)\s+(pinch|dash|handful|knob|drizzle|splash|sprig|bunch|few|cup|can|large|small)\b/i.test(o.t));
 
 /* ---------- verbs and actions ---------- */
-const NOUNS=/\b(baking (sheet|tray|dish|pan|paper|powder|soda|parchment)|roasting (tin|tray|pan)|mixing bowl|cutting board|chopping board|frying pan|fry pan|boiling (salted )?water|simmering water|chopping|grill pan|cooking (oil|spray|time|water|liquid|juices)|rolling pin|whipping cream|heavy cream|sour cream|double cream|cream cheese|ice cream|cream of|bread ?crumbs|serving (dish|bowl|plate|platter|bowls|plates)|(golden|deep|light) brown|brown (sugar|rice|butter)|stir.fry sauce|(the )?rest of|toast(s|ed)?(?= with)|cut side|cheese grater|slow cooker|pressure cooker|food processor|pot roast|cool water|cold water|room temperature|cooling rack|wire rack)\b/ig;
+const NOUNS=/\b(baking (sheet|tray|dish|pan|paper|powder|soda|parchment)|roasting (tin|tray|pan)|mixing bowl|cutting board|chopping board|frying pan|fry pan|boiling (salted )?water|simmering water|chopping|grill pan|cooking (oil|spray|time|water|liquid|juices)|rolling pin|whipping cream|heavy cream|sour cream|double cream|cream cheese|ice cream|cream of|bread ?crumbs|serving (dish|bowl|plate|platter|bowls|plates)|(golden|deep|light) brown|brown (sugar|rice|butter)|stir.fry sauce|no.fry|no.bake|no.cook|(the )?rest of|toast(s|ed)?(?= with)|cut side|cheese grater|slow cooker|pressure cooker|food processor|pot roast|cool water|cold water|room temperature|cooling rack|wire rack)\b/ig;
 const VERBS=[
 ['bake',5,/\b(bake|roast|preheat|pre-heat|air.?fry)\b/ig],['simmer',5,/\b(simmer|reduce|braise|stew|poach|slow.?cook|pressure cook|steam|thicken)\b/ig],['boil',5,/\b(boil|blanch|parboil)\b/ig],
 ['grill',5,/\b(grill|broil|barbecue|bbq|char)\b/ig],['fry',5,/\b(fry|stir.?fry|saut[eé]e?|sear|brown|toast|sizzle|sweat|melt|caramelize|caramelise|flip)\b/ig],
@@ -517,6 +518,7 @@ function minutesIn(t){
   if(hit.length)return hit[0].v;
   if(/\b(a )?couple( of)? (more )?minutes\b/i.test(t))return 2;if(/\ba few (more )?minutes\b/i.test(t))return 3;if(/\ba minute\b/i.test(t))return 1;return null}
 function actionOf(text,prev){
+  text=text.replace(/^(while|once|when|after|as soon as|as)\b[^,.]{4,80},\s*/i,''); // the job is after the comma
   const t=text.replace(NOUNS,m=>'_'.repeat(m.length)).replace(/\b(before|after|until|to|when|for|while) (serving|baking|frying|cooking|cooled|cool|serve)\b/ig,m=>'_'.repeat(m.length)),best={s:0,a:null,i:0};
   const put=(a,s,i,len)=>{const after=t.slice(i+len),clause=after.split(/[.;]|, then|\band (?=[a-z]+ (for|until|the))/i)[0].slice(0,90);if(new RegExp(TIME().source,'i').test(clause)||/\bovernight\b/i.test(clause))s+=3;
     const b=t.slice(0,i);if(!b.trim()||/([,.;:]|\b(and|then|to|gently|carefully|finely|thinly|roughly|lightly|quickly|let|it|well))\s*$/i.test(b))s+=1.5;if(i<3)s+=.8;if(s>best.s)Object.assign(best,{s,a,i})};
@@ -577,7 +579,10 @@ function build(d){
     comp=(p.section||'').replace(/^for (the )?|:$/ig,'').trim().slice(0,40);const aside=/^(meanwhile|while|in the meantime|at the same time)\b/i.test(t);let first=true;
     for(const s of sentences(t).flatMap(clauses)){
       const a=actionOf(s,prev),m=minutesIn(s),last=steps[steps.length-1],same=last&&last.para===para;
-      const join=same&&last.text.length+s.length<330&&(!a.a||FOLLOW.test(s)&&m==null||m==null&&a.a==='prep'&&s.length<60&&!COOKY.includes(last.action)||m==null&&last.said==null&&a.a===last.action&&!['bake','rest'].includes(a.a));
+      const join=same&&last.text.length+s.length<330&&(!a.a||FOLLOW.test(s)&&m==null||m==null&&a.a==='prep'&&s.length<60&&!COOKY.includes(last.action)||m==null&&last.said==null&&a.a===last.action&&!/^bring\b.*\bboil/i.test(last.text)&&!['bake','rest'].includes(a.a));
+      const lead=same&&last.said==null&&last.action==='prep'&&last.text.length<50&&/^(prepare|make|start|begin|first)\b/i.test(last.text)&&a.a;
+      if(lead){last.text+=' '+s;last.action=a.a;last.said=m;prev=a.a;continue}
+      if(!a.a&&m==null&&last){if(!/\bpictured\b/i.test(s)&&last.text.length+s.length<500)last.text+=' '+s;continue}
       if(join){last.text+=' '+s;if(!last.action&&a.a)last.action=a.a;continue}
       if(!a.a&&!steps.length&&s.length<25)continue;
       let act=a.a||'prep';if(['prep','pour','mix'].includes(act)&&m>=4&&COOKY.includes(prev||last?.action)&&!/\b(bowl|mixer)\b/i.test(s))act='simmer';if(act==='prep'&&/\bserve\b/i.test(s))act='serve';steps.push({text:s,action:act,said:m,para,component:comp||(label&&label.split(' ').length<3&&first?label:''),aside});if(COOKY.includes(act)||act==='serve')prev=act;first=false}}
@@ -598,7 +603,9 @@ function build(d){
     if(/preheat|pre-heat/i.test(p.text)&&p.action==='bake')free=s.action!=='bake'&&!/\boven\b/i.test(s.text);
     else if(p.action==='boil'&&/bring/i.test(p.text)&&/\bwater\b/i.test(p.text)&&!p.uses.some(u=>!/water|salt/.test(u)))free=!pot(s)&&s.action!=='serve'&&s.action!=='drain'&&!steps.slice(j+1,k).some(x=>x.needs.includes(j+1));
     else if(p.handsOff){const mine=s.uses,busy=new Set(steps.slice(0,j+1).filter(x=>x.para===p.para||x===p).flatMap(x=>x.uses));
-      free=s.aside&&s.para!==p.para&&p.para===Math.max(...steps.slice(0,k).filter(x=>x.para<s.para).map(x=>x.para))||s.action==='chop'&&mine.length>0&&!mine.some(u=>busy.has(u))||/\bin (a|another) (separate|small|second|different|medium) (bowl|pan|saucepan|jug|skillet)\b/i.test(s.text)&&!mine.some(u=>busy.has(u))&&mine.length>0}
+      free=s.action==='chop'&&mine.length>0&&!mine.some(u=>busy.has(u))||/\bin (a|another) (separate|small|second|different|medium) (bowl|pan|saucepan|jug|skillet)\b/i.test(s.text)&&!mine.some(u=>busy.has(u))&&mine.length>0}
+    // "Meanwhile…" runs alongside the paragraph before it, from its first hands-off step on
+    if(s.aside&&p.para<s.para&&p.para===Math.max(...steps.slice(0,k).filter(x=>x.para<s.para).map(x=>x.para))&&steps.slice(0,j+1).some(x=>x.para===p.para&&x.handsOff))free=true;
     if(!free&&p.action==='boil'&&p.handsOff&&/^(heat|melt|warm)\b.{0,60}\bin (a|another|your) .{0,24}(pan|skillet|wok)\b/i.test(s.text)&&s.uses.length&&!s.uses.some(u=>p.uses.includes(u)))free=true;
     if(!free)s.needs.push(j+1)}});
   return{title:d.title||'My recipe',servings:d.servings||'',ingredients:ings.map(({qty,item})=>({qty,item})),
