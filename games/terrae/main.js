@@ -1,9 +1,9 @@
 // TERRÆ — jungle test room. Movement, sword cutting, camera, effects, input.
-import { THREE, U, toon, outlineMat, addOutlineNormals, clamp, lerp, smooth, damp, angDiff } from './lib.js';
+import { THREE, U, toon, merge, outlineMat, addOutlineNormals, clamp, lerp, smooth, damp, angDiff } from './lib.js';
 import { buildWorld, height, KINDS, ROOM_R } from './world.js';
-import { buildHero, buildDevil, poseHero } from './hero.js';
+import { loadCast, buildHero, buildDevil, buildDemon, freeDemon, copyPose, VARIANTS } from './cast.js';
+import { poseHero, poseDemon, stride } from './anim.js';
 import { splitSolid, centerSolid, geometryFromSolid, transformSolid, hullSamples, solidFromGeometry, joinSolids } from './cut.js';
-import { buildDemon, poseDemon, VARIANTS } from './enemy.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -22,9 +22,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.getElementById('app').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2500);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeLines(); });
 
-const world = buildWorld(scene, quality);
+const loadEl = document.getElementById('load');
+const cast = await loadCast((k) => { if (loadEl) loadEl.style.setProperty('--k', k); });
+const world = buildWorld(scene, quality, cast);
 const colliders = world.colliders;
 
 // ---------- tuning ----------
@@ -32,7 +33,7 @@ const DEF = { walk: 9, sprint: 25, accel: 30, jump: 12, thrust: 15, holdG: 8, ri
 const TUNE = Object.assign({}, DEF, (() => { try { return JSON.parse(localStorage.getItem('terrae-tune') || '{}'); } catch (e) { return {}; } })());
 
 // ---------- hero ----------
-const HW = buildHero(), HD = buildDevil();
+const HW = buildHero(cast), HD = buildDevil(cast);
 let H = HW;
 scene.add(HW.root); scene.add(HD.root); HD.root.visible = false;
 const LUNGE = new Set(['run', 'pRun']), DIVE = new Set(['plunge', 'pDive']), PUNCH = new Set(['p1', 'p2', 'p3', 'pRun', 'pAir', 'pDiveEnd']);
@@ -49,9 +50,13 @@ const P = {
 const fwd = (yaw) => V(Math.sin(yaw), 0, Math.cos(yaw));
 
 // ---------- collision ----------
+// colliders filed by 8 m squares, so every query only looks at its own neighbourhood
+const CELL = new Map(), cellKey = (i, j) => i * 4096 + j, NONE = [];
+for (const c of colliders) { const b = c.br + 2.5; for (let i = Math.floor((c.x - b) / 8); i <= Math.floor((c.x + b) / 8); i++) for (let j = Math.floor((c.z - b) / 8); j <= Math.floor((c.z + b) / 8); j++) { const k = cellKey(i, j); (CELL.get(k) || CELL.set(k, []).get(k)).push(c); } }
+const near = (x, z) => CELL.get(cellKey(Math.floor(x / 8), Math.floor(z / 8))) || NONE;
 function groundAt(x, z, y, r = 0.3) {
   let g = height(x, z);
-  for (const c of colliders) {
+  for (const c of near(x, z)) {
     if (c.dead || c.y1 > y + 0.65 || c.y1 <= g) continue;
     const ddx = x - c.x, ddz = z - c.z, bb = c.br + 1; if (ddx * ddx + ddz * ddz > bb * bb) continue;
     if (c.type === 'cyl') { if (Math.hypot(x - c.x, z - c.z) < c.r + r * 0.5) g = c.y1; }
@@ -65,7 +70,7 @@ function groundAt(x, z, y, r = 0.3) {
 }
 function resolve(pos, r = 0.42, h = 1.8) {
   let hit = null;
-  for (const c of colliders) {
+  for (const c of near(pos.x, pos.z)) {
     if (c.dead || c.oneway || pos.y + h < c.y0 || pos.y >= c.y1 - 0.08) continue;
     { const ddx = pos.x - c.x, ddz = pos.z - c.z, bb = c.br + r + 0.5; if (ddx * ddx + ddz * ddz > bb * bb) continue; }
     if (c.type === 'cyl') {
@@ -94,7 +99,7 @@ function resolve(pos, r = 0.42, h = 1.8) {
 }
 function inside(p, pad = 0) {
   if (p.y < height(p.x, p.z) + 0.35) return true;
-  for (const c of colliders) {
+  for (const c of near(p.x, p.z)) {
     if (c.dead || c.oneway || p.y < c.y0 || p.y > c.y1 + pad) continue;
     { const ddx = p.x - c.x, ddz = p.z - c.z, bb = c.br + pad + 0.5; if (ddx * ddx + ddz * ddz > bb * bb) continue; }
     if (c.type === 'cyl') { if (Math.hypot(p.x - c.x, p.z - c.z) < c.r + pad) return true; }
@@ -237,6 +242,9 @@ function wake(pc) { pc.sleep = 0; }
 // ---------- effects ----------
 const FX = new THREE.Group(); scene.add(FX);
 const puffGeo = new THREE.IcosahedronGeometry(1, 0); addOutlineNormals(puffGeo);
+const cloudGeo = merge([[0, 0, 0, 0.72], [0.55, 0.05, 0.2, 0.5], [-0.5, 0.1, 0.25, 0.52], [0.05, 0.5, -0.1, 0.5], [0.1, 0, -0.6, 0.48], [-0.15, -0.35, 0.45, 0.45]].map(([x, y, z, r]) => new THREE.SphereGeometry(r, 9, 7).translate(x, y, z))); addOutlineNormals(cloudGeo);
+const leafGeo = new THREE.OctahedronGeometry(1, 0).scale(0.55, 0.12, 1.25); addOutlineNormals(leafGeo);
+const puffShape = { dust: cloudGeo, smoke: cloudGeo, fire: cloudGeo, fire2: cloudGeo, leaf: leafGeo };
 const puffMats = { dust: toon(0xf3e6c4, { grain: 0.1, hatch: false }), leaf: toon(0x6fb83e, { grain: 0.1 }), stone: toon(0xb8b29c, { grain: 0.2 }), juice: toon(0xffb43a, { emissive: 0x402000 }), wood: toon(0xf1d9a0), ichor: toon(0x5a1a6a, { emissive: 0x2a0040 }),
   fire: toon(0xff8a1a, { emissive: 0xc04000, hatch: false }), fire2: toon(0xffe45a, { emissive: 0xa08000, hatch: false }), smoke: toon(0x4a3c44, { grain: 0.3 }) };
 const puffs = [];
@@ -244,7 +252,7 @@ for (let i = 0; i < 130; i++) { const m = new THREE.Mesh(puffGeo, puffMats.dust)
 let puffI = 0;
 function puff(p, vel, s, life = 0.6, mat = 'dust') {
   const o = puffs[puffI++ % puffs.length];
-  o.m.visible = true; o.m.material = puffMats[mat]; o.m.position.copy(p); o.vel.copy(vel); o.s = s; o.life = life; o.max = life;
+  o.m.visible = true; o.m.material = puffMats[mat]; o.m.geometry = o.m.children[0].geometry = puffShape[mat] || puffGeo; o.m.position.copy(p); o.vel.copy(vel); o.s = s; o.life = life; o.max = life;
   o.m.rotation.set(Math.random() * 6, Math.random() * 6, 0);
 }
 function dustRing(p, n, r, spd, s = 0.35) {
@@ -275,7 +283,7 @@ function cutFlash(p, n, s, along) {
   o.m.quaternion.setFromUnitVectors(V(0, 0, 1), n); o.life = o.max = 0.16; o.s = s;
 }
 // sword trail ribbon
-const TRAIL_N = 16;
+const TRAIL_N = 34;
 const trailGeo = new THREE.BufferGeometry();
 trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3));
 trailGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_N * 2 * 3), 3));
@@ -283,19 +291,20 @@ trailGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL_
 const trail = new THREE.Mesh(trailGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
 trail.frustumCulled = false; scene.add(trail);
 const trailPts = []; let trailOn = 0;
-const _tb = V(), _tt = V();
+const _tb = V(), _tt = V(), _c1 = V();
 function updateTrail(dt) {
   H.swordBase.getWorldPosition(_tb); H.swordTip.getWorldPosition(_tt);
-  if (H.devil) _tt.lerp(_tb, -1.6);
-  if (trailOn > 0) { trailPts.unshift([_tb.clone(), _tt.clone()]); trailOn -= dt; }
-  else if (trailPts.length) trailPts.pop();
+  if (H.devil) { const f = P.attack === 'p2' ? H.fistL : P.attack === 'p3' || P.attack === 'pRun' || P.attack === 'pAir' ? H.B.toR : H.fistR; f.getWorldPosition(_tb); _tt.set(P.pos.x, _tb.y, P.pos.z).sub(_tb).setLength(0.34).add(_tb); _tb.y += 0.13; _tt.y -= 0.13; }
+  if (P.attack && ATK[P.attack] && !PUNCH.has(P.attack) && !DIVE.has(P.attack)) { const h = ATK[P.attack].hit; trailOn = P.attackT > (P.attack === 'air' ? 0.1 : h - 0.17) && P.attackT < (P.attack === 'air' ? 0.9 : h + 0.14) ? 0.02 : 0; _tb.lerp(_tt, 0.3); }   // the arc only draws while the blade is really cutting
+  if (trailOn > 0 && dt > 0) { const q = trailPts[0]; if (q) for (let k = 2; k >= 1; k--) { const f = k === 2 ? 1 / 3 : 2 / 3, b = q[0].clone().lerp(_tb, f), d = q[1].clone().sub(q[0]).lerp(_c1.copy(_tt).sub(_tb), f).setLength(_tt.distanceTo(_tb)); const m = b.clone().add(d); trailPts.unshift([b, m]); } trailPts.unshift([_tb.clone(), _tt.clone()]); trailOn -= dt; }
+  else for (let k = 0; k < 4 && dt > 0; k++) trailPts.pop();
   while (trailPts.length > TRAIL_N) trailPts.pop();
   const pa = trailGeo.attributes.position.array, ca = trailGeo.attributes.color.array;
   for (let i = 0; i < TRAIL_N; i++) {
     const s = trailPts[Math.min(i, trailPts.length - 1)] || [_tb, _tt];
     const a = trailPts.length ? 1 - i / Math.max(1, trailPts.length) : 0;
     pa.set([s[0].x, s[0].y, s[0].z, s[1].x, s[1].y, s[1].z], i * 6);
-    ca.set([0.2 * a, 0.5 * a, 0.9 * a, a, a, a], i * 6);
+    const hot = a * a; if (H.devil) ca.set([0.5 * hot, 0.05 * hot, 0.05 * hot, a, 0.55 * a, 0.2 * a], i * 6); else ca.set([0.02 * hot, 0.12 * hot, 0.25 * hot, 0.75 * a, 0.95 * a, a], i * 6);
   }
   trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true;
 }
@@ -568,7 +577,7 @@ function nearestTarget(range, cone) {
 }
 function startAttack(type) {
   P.attack = type; P.attackT = 0; P.attackDur = ATK[type].dur; P.hitDone = false; P.buffer = 0;
-  trailOn = DIVE.has(type) ? 0 : PUNCH.has(type) ? 0.14 : P.attackDur * 0.75;
+  trailOn = PUNCH.has(type) ? 0.14 : 0;
   if (type !== 'plunge' && type !== 'plungeEnd') (type === 'g3' || type === 'run' ? SFX.bigSwoosh : SFX.swoosh)();
   // aim: face the stick direction, or snap toward a nearby target
   const mv = moveDir();
@@ -664,7 +673,7 @@ function doCut(type) {
       let pn = n, d;
       if (vertical) { if (type === 'plungeEnd' && dh > 0.1) pn = V(-dz, 0, dx).normalize(); d = pn.dot(c); }
       else d = pn.dot(V(c.x, clamp(planeY, e.pos.y + 0.6, e.pos.y + 1.9), c.z));
-      sliceEnemy(e, pn, d, kickDir, power + 2);
+      e.cutQ = true; cutQueue.push([e, pn.clone(), d, kickDir.clone(), power + 2]);
       cutFlash(c, pn, 2.6);
     } else { e.state = 'stun'; e.st = 0; e.vel.copy(kickDir).multiplyScalar(6); SFX.juice(); }
   }
@@ -806,7 +815,7 @@ function step(dt) {
     const f = fwd(P.face);
     P.vel.set(f.x * P.speed, 0, f.z * P.speed);
     P.quadK = damp(P.quadK, (P.speed > 13 && !(P.attack && !LUNGE.has(P.attack))) ? 1 : 0, P.speed > 13 ? 7 : 10, dt);
-    P.phase += dt * (P.quadK > 0.5 ? 3.2 + P.speed * 0.42 : 2 + P.speed * 1.05);
+    P.phase += dt * Math.PI * 2 * P.speed / stride(P.speed, P.quadK);   // one stride's ground per cycle, so feet don't slide
     P.pos.x += P.vel.x * dt; P.pos.z += P.vel.z * dt;
     const hit = resolve(P.pos);
     // sprinting into a wall: run up it
@@ -1026,7 +1035,7 @@ function doPunch(type) {
     if (!dir) continue;
     launchEnemy(e, dir, power, up + 0.05, 0); hits++;
   }
-  const fist = V(); H.swordBase.getWorldPosition(fist);
+  const fist = V(); (P.attack === 'p2' ? H.fistL : P.attack === 'p3' || P.attack === 'pRun' || P.attack === 'pAir' ? H.B.toR : H.fistR || H.swordBase).getWorldPosition(fist);
   if (hits) {
     hitstop = Math.max(hitstop, Math.min(0.14, 0.07 + hits * 0.015)); addShake(0.25 + hits * 0.07);
     spark(fist, 1.6); wireBurst(fist, 1.2, 0.25); ring(fist.clone().setY(P.pos.y), 2.2, 0.25); SFX.punch();
@@ -1135,19 +1144,23 @@ function boom(at, r, gen) {
 // ---------- the saucer: hovers over the jungle and beams the crew down ----------
 const ufo = (() => {
   const g = new THREE.Group();
-  const metal = toon(0xa9b6d6, { grain: 0.12 }), dark = toon(0x55607e, { grain: 0.15 }), glass = toon(0x8fe8ff, { emissive: 0x1a5a70, grain: 0.02 });
+  const metal = toon(0xb9c4dc, { kind: 'char' }), red = toon(0xc8262c, { kind: 'char' }), dark = toon(0x55607e, { grain: 0.15 }), glass = toon(0x8fe8ff, { emissive: 0x1a5a70, grain: 0.02 });
   const lightM = toon(0xffe45a, { emissive: 0xd0a000, hatch: false }), ol = outlineMat(0.12);
   const prof = [[0.2, -1.2], [7, -0.9], [11.5, -0.2], [12, 0.25], [9, 1.0], [4.5, 1.6], [0.2, 1.8]].map(([x, y]) => new THREE.Vector2(x, y));
   const add = (geo, m, y = 0) => { addOutlineNormals(geo); const me = new THREE.Mesh(geo, m); me.position.y = y; me.castShadow = true; me.add(new THREE.Mesh(geo, ol)); g.add(me); return me; };
   add(new THREE.LatheGeometry(prof, 24), metal);
   add(new THREE.CylinderGeometry(11.6, 11.6, 0.35, 32), dark, 0.05);
+  add(new THREE.LatheGeometry([[4.2, 1.72], [4.6, 1.9], [4.6, 1.5], [4.2, 1.5]].map(([x, y]) => new THREE.Vector2(x, y)), 24), red);
+  { const L = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; L.push(new THREE.BoxGeometry(6.2, 0.1, 0.14).rotateZ(-0.16).translate(7.7, 1.17, 0).rotateY(a), new THREE.BoxGeometry(5.4, 0.1, 0.14).rotateZ(0.12).translate(7.6, -0.78, 0).rotateY(a + 0.17)); if (i % 3 === 0) L.push(new THREE.CylinderGeometry(0.7, 0.8, 0.3, 10).translate(8.6, 1.05, 0).rotateY(a + 0.17)); } const m = new THREE.Mesh(merge(L), dark); g.add(m); }
+  for (const [r, y] of [[4.3, -1.12], [8.4, -0.85]]) add(new THREE.TorusGeometry(r, 0.28, 6, 28).rotateX(Math.PI / 2), dark, y);
+  { const b = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.1, 5, 26).rotateX(Math.PI / 2), dark); b.position.y = 2.1; g.add(b); }
   add(new THREE.SphereGeometry(3.4, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass, 1.6);
   const lights = [];
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; const l = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), lightM); l.position.set(Math.cos(a) * 11.7, 0.05, Math.sin(a) * 11.7); g.add(l); lights.push(l); }
   const hatch = new THREE.Mesh(new THREE.CircleGeometry(3, 24), new THREE.MeshBasicMaterial({ color: 0xff7ae0, fog: false })); hatch.rotation.x = Math.PI / 2; hatch.position.y = -1.22; g.add(hatch);
   const beamMat = new THREE.MeshBasicMaterial({ color: 0xc23aa8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 5.5, 1, 20, 1, true), beamMat); beam.visible = false; scene.add(beam);
-  scene.add(g);
+  scene.add(g); g.position.set(40, 40, -30);
   return { g, beam, beamMat, lights, mode: 'idle', target: V(), t: 0, a: 0, queue: 0 };
 })();
 function ufoY(x, z) { return Math.max(34, height(x, z) + 34); }
@@ -1195,27 +1208,29 @@ function spawnPoint() {
   return null;
 }
 function spawnEnemy(p, fromY = null, vi = null) {
-  const D = buildDemon(vi ?? (spawnCount++ % VARIANTS.length));
+  const D = buildDemon(cast, vi ?? (spawnCount++ % VARIANTS.length));
   D.root.position.copy(p); scene.add(D.root);
   const e = { D, pos: D.root.position, vel: V(), face: Math.atan2(P.pos.x - p.x, P.pos.z - p.z), state: 'spawn', st: 0, hp: 3, phase: Math.random() * 6, speed: 0, t: 0, inv: 0, cd: 1 + Math.random(), launched: null, y0: fromY ?? p.y, spawnT: fromY == null ? 0.6 : 1.6 };
   enemies.push(e);
   if (fromY == null) { ring(p, 3, 0.5); dustRing(p, 8, 0.6, 3, 0.35); }
   return e;
 }
-function removeEnemy(e) { scene.remove(e.D.root); e.D.meshes.forEach((m) => m.geometry.dispose()); const i = enemies.indexOf(e); if (i >= 0) enemies.splice(i, 1); }
+function removeEnemy(e) { scene.remove(e.D.root); const i = enemies.indexOf(e); if (i >= 0) { enemies.splice(i, 1); freeDemon(e.D); } }
 function demonSolid(e) {
-  e.D.root.updateMatrixWorld(true);
-  return joinSolids(e.D.meshes.map((m) => transformSolid(solidFromGeometry(m.geometry, 0), m.matrixWorld)));
+  return joinSolids(e.D.baked().map((g) => solidFromGeometry(g, 0)));
 }
+// a body about to be cut: triangles only, never drawn whole again, so nothing is uploaded for it
 function demonPiece(e) {
-  const pc = makePiece(centerSolid(demonSolid(e)), 'demon', false, null);
+  const part = centerSolid(demonSolid(e)), mesh = new THREE.Object3D(); mesh.position.copy(part.center); mesh.geometry = { dispose() {} };
   removeEnemy(e); kills++;
-  return pc;
+  return { mesh, part, solid: part.solid, kind: 'demon', anchored: false, radius: part.radius, minY: part.minY, maxY: part.maxY, size: part.size, vel: V(), ang: V(), samples: null, age: 0, sleep: 0, slideT: 0, slideDir: V(), collider: null, dead: false, shrink: 0, cutCD: 0 };
 }
+const cutQueue = [];   // one body per frame: a crowd falls in a quick ripple instead of one long hitch
+function runCuts() { const q = cutQueue.shift(); if (q && enemies.includes(q[0])) sliceEnemy(...q); }
 function sliceEnemy(e, n, d, kick, power) {
   const pc = demonPiece(e);
   const out = splitPiece(pc, n, d, kick, power);
-  if (out) out.forEach((o) => { o.frag = true; o.vel.add(V(0, 3, 0)); });
+  if (out) out.forEach((o) => { o.frag = true; o.vel.add(V(0, 3, 0)); }); else makePiece(pc.part, 'demon', false, null);
   letter('斬', e.pos.clone().add(V(0, 2.4, 0)), 'big');
   cmEvent('slice', 5);
 }
@@ -1247,6 +1262,7 @@ function updateEnemies(dt) {
   updateUfo(dt);
   if (started && spawnT <= 0 && enemies.length < ENEMY_MAX && ufo.mode === 'idle') { const p = spawnPoint(); if (p) { ufo.mode = 'move'; ufo.target.copy(p); } spawnT = 4 + Math.random() * 3; }
   for (const e of enemies.slice()) {
+    if (e.cutQ) continue;
     e.t += dt; e.st += dt; e.inv -= dt; e.cd -= dt;
     if (e.state === 'launched') {
       const L = e.launched; L.t += dt;
@@ -1304,10 +1320,10 @@ function updateEnemies(dt) {
       resolve(e.pos, 0.45, 2.0);
       const rr = Math.hypot(e.pos.x, e.pos.z); if (rr > ROOM_R) { e.pos.x *= ROOM_R / rr; e.pos.z *= ROOM_R / rr; }
       e.pos.y = damp(e.pos.y, groundAt(e.pos.x, e.pos.z, e.pos.y + 0.3), 14, dt);
-      e.phase += dt * (1.5 + e.speed * 1.1);
+      e.phase += dt * Math.PI * 2 * e.speed / (stride(e.speed, 0) * 1.14);
     }
     e.D.root.rotation.set(0, e.face, 0);
-    poseDemon(e.D, { state: e.state, t: e.t, phase: e.phase, speed: e.speed, k: clamp(e.st / (e.state === 'spawn' ? e.spawnT : 0.5), 0, 1) }, dt);
+    poseDemon(e.D, { state: e.state, t: e.t, phase: e.phase, speed: e.speed, st: e.st, k: clamp(e.st / (e.state === 'spawn' ? e.spawnT : 0.5), 0, 1) }, dt);
   }
 }
 
@@ -1337,10 +1353,7 @@ function bolt(a, b, width = 0.12, life = 0.12) {
 function updateBolts(dt) { for (const o of bolts) if (o.life > 0) { o.life -= dt; o.m.material.opacity = Math.max(0, o.life / o.max); if (o.life <= 0) o.m.visible = false; } if (boomLight) boomLight.intensity *= Math.exp(-9 * dt); }
 
 // ---------- transformation (変身) ----------
-for (const HH of [HW, HD]) HH.mats.forEach((x) => { x.e = x.m.emissive ? x.m.emissive.clone() : null; });
-function setTone(HH, k) {
-  for (const x of HH.mats) { x.m.color.copy(x.c).multiplyScalar(k); if (x.e) x.m.emissive.copy(x.e).multiplyScalar(k); }
-}
+const setTone = (HH, k) => HH.tone(k);
 const flashEl = document.getElementById('flash');
 function whiteFlash() { flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); }
 function startHenshin() {
@@ -1373,7 +1386,7 @@ function updateHenshin(rdt) {
   if (!Hs.swapped && T >= swapAt) {
     Hs.swapped = true; setTone(H, 1); H.root.visible = false;
     const next = Hs.to === 'devil' ? HD : HW;
-    for (const k in next.cur) next.cur[k] = H.cur[k].slice();
+    copyPose(H, next);
     H = next; H.root.visible = true; P.form = Hs.to; setTone(H, 0);
     letter(Hs.to === 'devil' ? '変身!' : '解除', P.pos.clone().add(V(0, 2.8, 0)), 'big');
     if (Hs.to === 'devil') { shockwave(P.pos, 10, 14); }
@@ -1493,7 +1506,7 @@ function cmEvent(ev, hype, o = {}) {
   if (tcRoll.CFG.clips && !tcClip && hype >= (o.clipAt ?? 5) && now - tcClipT > 18) tcClipStart(ev, hype, o.mode);
 }
 const tcHero = () => P.pos.clone().add(V(0, P.form === 'devil' ? 1.15 : 1.0, 0));
-const tcHead = () => H.J.head.getWorldPosition(V());
+const tcHead = () => H.B.head.getWorldPosition(V());
 const _ty = V(0, 1, 0);
 function tcRot(v, a) { return v.clone().applyAxisAngle(_ty, a); }
 function tcGround(p, lift) { const g = groundAt(p.x, p.z, p.y + 0.5) + lift; if (p.y < g) p.y = g; return p; }
@@ -1559,12 +1572,12 @@ function tcGrade(c, theme) {
 function tcRenderTo(cam, W, Hh) {
   // the photo world: hide helpers, turn the hero's head toward the lens (feet stay planted)
   const hv = hint.visible, rv = rope.visible, tv = trail.visible; hint.visible = false; trail.visible = false;
-  const head = H.J.head, hy = head.rotation.y, local = Math.atan2(cam.position.x - P.pos.x, cam.position.z - P.pos.z) - P.face;
-  head.rotation.y = hy + clamp(Math.atan2(Math.sin(local), Math.cos(local)), -0.8, 0.8) * 0.8;
+  const head = H.B.head, hq = head.quaternion.clone(), local = Math.atan2(cam.position.x - P.pos.x, cam.position.z - P.pos.z) - P.face;
+  if (P.quadK < 0.3 && !P.flip) head.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(UP, clamp(Math.atan2(Math.sin(local), Math.cos(local)), -0.8, 0.8) * 0.8));
   const pr = renderer.getPixelRatio(), sz = renderer.getSize(V2());
   const c = document.createElement('canvas'); c.width = W; c.height = Hh;
   try { renderer.setPixelRatio(1); renderer.setSize(W, Hh, false); renderer.render(scene, cam); c.getContext('2d').drawImage(renderer.domElement, 0, 0, W, Hh); }
-  finally { head.rotation.y = hy; hint.visible = hv; rope.visible = rv; trail.visible = tv; renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); }
+  finally { head.quaternion.copy(hq); hint.visible = hv; rope.visible = rv; trail.visible = tv; renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); }
   return c;
 }
 const V2 = () => new THREE.Vector2();
@@ -1693,9 +1706,15 @@ document.body.classList.toggle('touch', isTouch);
 let last = performance.now(), acc = 0;
 const STEP = 1 / 60;
 const tmpV = V();
+// run the cutter a few times before play so the first real cut doesn't stutter
+{ const D = buildDemon(cast, 3); for (let i = 0; i < 3; i++) { const w = transformSolid(centerSolid(solidFromGeometry(D.baked()[0], 0)).solid, new THREE.Matrix4()); for (const h of splitSolid(w, UP, 0.05 * i, [1, 1], 1) || []) { const c = centerSolid(h); geometryFromSolid(c.solid).dispose(); hullSamples(c.solid); } } freeDemon(D); }
+let slow = 0.017, frames = 0, resK = 1; const baseRatio = Math.min(devicePixelRatio, low ? 1.5 : 2);
 function frame(now) {
+  if (params.has('still')) return;   // tests step the game by hand
   if (window.TERRAE && TERRAE.paused) { last = now; if (!window.__cam) render(0); requestAnimationFrame(frame); return; }
   const rdt = Math.min(0.1, (now - last) / 1000); last = now;
+  // keep it fluid: if frames run long, draw fewer pixels
+  slow = slow * 0.97 + rdt * 0.03; if ((frames = frames + 1) > 90 && slow > 0.024 && resK > 0.6) { resK -= 0.13; frames = 0; slow = 0.017; renderer.setPixelRatio(baseRatio * resK); renderer.setSize(innerWidth, innerHeight); }
   gatherInput(rdt);
   U.uTime.value += rdt;
   if (tcRoll.isOpen) { }
@@ -1709,13 +1728,15 @@ function frame(now) {
   render(rdt);
   requestAnimationFrame(frame);
 }
+const footAt = (x, z) => { const c = Math.cos(P.face), s = Math.sin(P.face), wx = P.pos.x + x * c + z * s, wz = P.pos.z - x * s + z * c; return groundAt(wx, wz, P.pos.y + 0.1, 0.05) - P.pos.y; };
 function render(rdt) {
+  runCuts();
   // hero pose + placement
   if (P.henshin) updateHenshin(rdt);
   H.root.position.copy(P.pos); H.root.rotation.y = P.face;
   H.root.visible = !(P.inv > 0 && P.hurt && Math.floor(P.t * 24) % 2) && P.down <= 0.0;
   for (const e of enemies) e.D.root.position.copy(e.pos);
-  poseHero(H, { mode: P.mode, speed: P.mode === 'ground' ? P.speed : 0, phase: P.phase, vy: P.vel.y, glide: P.glide, t: P.t, attack: P.attack, attackT: clamp(P.attackT, 0, 1), crouchK: P.crouchK, skid: P.skid, swingPhase: P.swingPhase || 0, wallSide: P.wallSide || 0, quadK: P.quadK, flip: P.flip, spin: P.spin, lean: P.lean }, hitstop > 0 ? 0 : rdt);
+  poseHero(H, { mode: P.mode, speed: P.mode === 'ground' ? P.speed : 0, phase: P.phase, vy: P.vel.y, glide: P.glide, t: P.t, attack: P.attack, attackT: clamp(P.attackT, 0, 1), crouchK: P.crouchK, skid: P.skid, swingPhase: P.swingPhase || 0, wallSide: P.wallSide || 0, quadK: P.quadK, flip: P.flip, spin: P.spin, lean: P.lean, wallV: P.mode === 'wall' && P.wall && P.wall.vertical, foot: footAt }, hitstop > 0 ? 0 : rdt);
   U.uPlayer.value.copy(P.pos);
   updateTrail(hitstop > 0 ? 0 : rdt);
   if (window.TERRAE && TERRAE.camHook) TERRAE.camHook(camera, rdt, hitstop > 0); else updateCamera(hitstop > 0 ? 0 : rdt, rdt);
@@ -1730,6 +1751,7 @@ function render(rdt) {
   speedFX = damp(speedFX, sp, 8, rdt); drawLines(speedFX);
   cutEl.textContent = '斬 ' + cutCount + '   鬼 ' + kills;
   hpEl.style.width = (P.hp * 10) + '%'; hpEl.parentNode.classList.toggle('devil', P.form === 'devil');
+  if (window.TERRAE && TERRAE.quiet) { impactFrames = 0; return; }   // tests: move without drawing
   if (impactFrames > 0) {
     impactFrames--;
     const bg = scene.background; world.sky.visible = false;
@@ -1743,12 +1765,16 @@ function render(rdt) {
   renderer.render(scene, camera);
   tcAfter();
 }
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); sizeLines(); });
+dispatchEvent(new Event('resize'));
+loadEl?.classList.add('ok');
 requestAnimationFrame(frame);
 
 // ---------- debug / test hooks ----------
 window.TERRAE = {
   P, cam, input, pieces, TUNE, world, camera, renderer,
   tick(fdt = 1 / 30) {
+    U.uTime.value += fdt;
     if (P.henshin) updateFX(fdt);
     else if (hitstop > 0) hitstop -= fdt;
     else { step(fdt / 2); updateFX(fdt / 2); step(fdt / 2); updateFX(fdt / 2); }
@@ -1764,7 +1790,7 @@ window.TERRAE = {
   get hitstop() { return hitstop; }, set hitstop(v) { hitstop = v; }, get impactFrames() { return impactFrames; },
   clip(ev = 'snap', mode) { tcClipStart(ev, 6, mode); return !!tcClip; },
   henshin() { startHenshin(); }, spawn(n = 1) { for (let i = 0; i < n; i++) { const p = spawnPoint(); if (p) spawnEnemy(p); } return enemies.length; },
-  attack() { attackPressed(); },
+  attack() { attackPressed(); }, start(a) { startAttack(a); },
   mood(m) { const M = world.setMood(m); moodBtn.textContent = M.label; document.body.dataset.mood = m; },
   impact() { impactFrame(3); },
   info() { return { enemies: enemies.length, kills, form: P.form, hp: +P.hp.toFixed(1), pieces: pieces.length, dyn: pieces.filter((p) => !p.anchored).length, cuts: cutCount, mode: P.mode, pos: P.pos.toArray().map((v) => +v.toFixed(2)), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; },

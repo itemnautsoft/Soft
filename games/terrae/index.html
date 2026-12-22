@@ -61,6 +61,9 @@
   .cover .sub { font-size: 13px; letter-spacing: 2px; margin: 8px 0 14px; border-top: 3px solid var(--ink); padding-top: 8px; }
   .cover .grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font: 13px/1.35 Georgia, serif; }
   .cover .grid b { font: 11px "Arial Black", sans-serif; letter-spacing: 1px; padding-top: 2px; }
+  #load { height: 6px; margin: 14px auto 0; max-width: 240px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+  #load i { display: block; height: 100%; background: #4f9a34; width: calc(var(--k) * 100%); transition: width .2s; }
+  #load + .go { display: none; margin-top: 8px; } #load.ok { display: none; } #load.ok + .go { display: inline-block; }
   .cover .go { margin-top: 14px; font-size: 14px; letter-spacing: 3px; background: var(--ink); color: var(--paper); display: inline-block; padding: 8px 14px; animation: blink 1.2s infinite; }
   .cover .num { position: absolute; right: 12px; bottom: 10px; font-size: 13px; }
   @keyframes blink { 50% { opacity: .55 } }
@@ -145,7 +148,7 @@
       <b>変身</b><span>R / the red button / gamepad Y: become the red demon. No sword: punches and kicks send things flying until they hit something and explode.</span>
       <b>MORE</b><span>Jump into vines to swing. Run at walls to wall-run. Land on treetops and branches. The UFO crew beams down from the saucer: cut them down. ♪ toggles the music.</span>
     </div>
-    <div class="go">TAP TO ENTER</div>
+    <div id="load" style="--k:0"><i></i></div><div class="go">TAP TO ENTER</div>
     <div class="num">01</div>
   </div>
 </div>
