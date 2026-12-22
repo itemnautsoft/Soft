@@ -1,8 +1,8 @@
 {
   "title": "Vending Machine",
-  "blurb": "A 3D vending machine with googly eyes in a white void. Walk up to the glass, tap it to rattle the goods, hold a sticker, zine, CD or toy to spin it in 3D, flip through books, and pay the creator through their own link.",
+  "blurb": "A 3D vending machine with googly eyes in a white void. Walk up to the glass, tap it to rattle the goods, hold a sticker, zine, CD or toy to spin it in 3D, flip through books, watch it drop into the tray, keep your haul, and pay the creator through their own link.",
   "date": "2026-12-14",
-  "updated": "2026-12-15",
+  "updated": "2026-12-21",
   "tags": ["mobile", "shop", "3d"],
   "controls": "Tap the machine to walk up. Tap the glass to bounce the items, hold one to inspect it. Tilt your phone to look around",
   "artifact": "https://claude.ai/artifact/FAVo1CH3fWeVag2NUGedRq"

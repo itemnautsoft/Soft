@@ -1,5 +1,5 @@
 // Vending Machine offline cache: the app, its stock and the fonts, so it opens with no connection.
-const V='vending-v1';
+const V='vending-v2';
 const CORE=['./','index.html','stock.json','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const FONTS='https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=VT323&display=swap';
 async function put(c,url){try{const r=await fetch(url,{mode:'cors'});if(r.ok){await c.put(url,r.clone());return r}}catch(e){}return null}

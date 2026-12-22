@@ -19,7 +19,7 @@
    "name": "Holo Sticker",
    "price": 4,
    "stock": 12,
-   "shape": "sticker",
+   "shape": "holo",
    "color": "#7b61ff",
    "desc": "Holographic die-cut sticker that shifts colour in the light.",
    "slot": "A2",
