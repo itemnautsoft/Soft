@@ -345,7 +345,7 @@ export function buildWorld(scene, quality, models) {
   const hemi = new THREE.HemisphereLight(0xa8ccff, 0x3d5a2c, 1.7); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1cf, 3.4);
   sun.castShadow = true;
-  const sm = quality.low ? 1024 : 2048;
+  const sm = quality.low && !quality.film ? 1024 : 2048;
   sun.shadow.mapSize.set(sm, sm);
   const sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 220;
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.05;

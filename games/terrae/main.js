@@ -10,10 +10,10 @@ const UP = V(0, 1, 0);
 const params = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const low = isTouch || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || params.has('low');
-const quality = { low };
+const film = params.has('film'), quality = { low, film };   // film: smooth edges and sharp shadows for trailer capture
 
 // ---------- renderer ----------
-const renderer = new THREE.WebGLRenderer({ antialias: !low, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: !low || film, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, low ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -26,6 +26,7 @@ const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 25
 const loadEl = document.getElementById('load');
 const cast = await loadCast((k) => { if (loadEl) loadEl.style.setProperty('--k', k); });
 const world = buildWorld(scene, quality, cast);
+const scenery = scene.children.filter((o) => !o.isLight);   // everything that isn't an actor: stripped away in impact frames
 const colliders = world.colliders;
 
 // ---------- tuning ----------
@@ -1649,7 +1650,7 @@ function tcShoot(q) {
   const key = q.ev + ':' + v, score = q.hype + (tcHist.slice(-12).includes(key) ? 0 : 2);
   if (q.ev !== 'snap' && score < 4) return null;
   tcHist.push(key); if (tcHist.length > 40) tcHist.shift(); tcShotT = now;
-  const big = tcRoll.CFG.big, W = big ? 2160 : 1080, Hh = big ? 3840 : 1920;
+  const big = tcRoll.CFG.big, wide = window.TERRAE && TERRAE.wide, S0 = big ? 2160 : 1080, L0 = big ? 3840 : 1920, W = wide ? L0 : S0, Hh = wide ? S0 : L0;
   tcAim(tcCam, fr, W / Hh);
   const c = tcRenderTo(tcCam, W, Hh);
   renderer.render(scene, camera);
@@ -1677,8 +1678,9 @@ function tcClipStart(ev, hype, mode) {
       cap: 'TERRÆ — ' + (TCM_TAG[ev] || ev) + ' · ' + world.MOODS[world.mood].label.toLowerCase() };
   } catch (e) { tcClip = null; }
 }
-function tcClipFrame(dt) {
-  const C = tcClip, t = tcNow() - C.t0, f = fwd(P.face), r = V(-f.z, 0, f.x), c = tcHero();
+// where the clip camera wants to be this frame (also used to film the trailer)
+function tcClipCam(C, dt) {
+  const f = fwd(P.face), r = V(-f.z, 0, f.x), c = tcHero();
   let want;
   if (C.mode === 'chase') want = P.pos.clone().addScaledVector(f, -4.6).add(V(0, 1.7, 0));
   else if (C.mode === 'side') want = P.pos.clone().addScaledVector(r, C.side * 5.2).add(V(0, 1.1, 0));
@@ -1691,7 +1693,11 @@ function tcClipFrame(dt) {
   for (let i = 0; i < 6 && inside(want, 0.2); i++) want.y += 1.2;
   const kk = 1 - Math.exp(-(C.mode === 'roadside' ? 99 : 4) * dt);
   C.pos.lerp(want, kk); C.look.lerp(c, 1 - Math.exp(-8 * dt));
-  tcAim(tcCam, { pos: C.pos, look: C.look, fov: C.mode === 'roadside' ? 40 : 52, roll: C.mode === 'side' ? C.side * 0.04 : 0 }, C.k.width / C.k.height);
+  return { pos: C.pos, look: C.look, fov: C.mode === 'roadside' ? 40 : 52, roll: C.mode === 'side' ? C.side * 0.04 : 0 };
+}
+function tcClipFrame(dt) {
+  const C = tcClip, t = tcNow() - C.t0;
+  tcAim(tcCam, tcClipCam(C, dt), C.k.width / C.k.height);
   const pr = renderer.getPixelRatio(), bs = renderer.getDrawingBufferSize(V2()), vp = renderer.getViewport(new THREE.Vector4()), w = C.k.width, h = C.k.height;
   const hv = hint.visible, tv = trail.visible; hint.visible = false; trail.visible = false;
   renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.setScissorTest(true);
@@ -1810,11 +1816,11 @@ function render(rdt) {
   if (window.TERRAE && TERRAE.quiet) { impactFrames = 0; return; }   // tests: move without drawing
   if (impactFrames > 0) {
     impactFrames--;
-    const bg = scene.background; world.sky.visible = false;
+    const bg = scene.background, hid = scenery.filter((o) => o.visible); hid.forEach((o) => { o.visible = false; });
     scene.background = new THREE.Color(impactFrames % 2 ? 0xf4ecd8 : (world.mood === 'primordial' ? 0xffd040 : 0xe0202c));
     scene.overrideMaterial = inkOverride; const fog = scene.fog; scene.fog = null;
     renderer.render(scene, camera);
-    scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; world.sky.visible = true;
+    scene.overrideMaterial = null; scene.background = bg; scene.fog = fog; hid.forEach((o) => { o.visible = true; });
     return;
   }
   tcBefore(rdt);
@@ -1844,6 +1850,8 @@ window.TERRAE = {
   cut(type) { return doCut(type); },
   enemies, ufo, tcRoll, tcQ, shoot(ev = 'snap', hype = 6, subj = null) { return tcShoot({ ev, hype, subj }); }, set cmOn(v) { tcEnabled = v; },
   get hitstop() { return hitstop; }, set hitstop(v) { hitstop = v; }, get impactFrames() { return impactFrames; },
+  lens(v, ev = 'snap', subj = null) { const q = { ev, subj }; for (let i = 0; i < 8; i++) { const f = tcFrame(v, q); if (tcClear(f, q)) return f; } return tcFrame(v, q); },   // one of the cameraman's angles, checked for a clear view
+  clipCam(mode, side = 1, a = null) { const f = fwd(P.face); return { mode, side, a: a ?? P.face + Math.PI * 0.7, road: null, pos: P.pos.clone().addScaledVector(f, -4).add(V(0, 1.6, 0)), look: tcHero(), step(dt) { return tcClipCam(this, dt); } }; },
   clip(ev = 'snap', mode) { tcClipStart(ev, 6, mode); return !!tcClip; },
   henshin() { startHenshin(); }, spawn(n = 1) { for (let i = 0; i < n; i++) { const p = spawnPoint(); if (p) spawnEnemy(p); } return enemies.length; },
   attack() { attackPressed(); }, start(a) { startAttack(a); },
