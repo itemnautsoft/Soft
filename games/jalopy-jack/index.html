@@ -81,6 +81,10 @@ button:active,button.hit{transform:scale(.93)}button:focus-visible{outline:4px s
 <div id="end" class="sheet" style="display:none"><div class="card"><h2 id="endT"></h2><p id="endS"></p><div id="endP"></div><button id="bAgain" class="go1" style="font-size:30px">Race again</button></div></div>
 <script src="three.min.js"></script>
 <script>
+// no 3D in this browser? say so instead of showing a dead button
+if (!document.createElement('canvas').getContext('webgl2')) { document.querySelector('#title p').textContent = 'This browser has 3D graphics turned off, so the race can\u2019t run here. Try opening the link in Safari or Chrome.'; document.querySelector('#title .row').style.display = document.getElementById('keys').style.display = 'none'; throw new Error('no3d'); }
+</script>
+<script>
 'use strict';
 // ---------- 1. CORE: maths, clean-line renderer, shape builder ----------
 THREE.ColorManagement.enabled = false;           // colours are picked by hand and shown exactly as written
