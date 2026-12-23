@@ -564,6 +564,38 @@ const armGeo = (k, t, col) => cached(k + t + col, () => {
   return b;
 });
 
+// Squash and stretch. Each value is a mass on a spring, pushed by what the machine really does (change of speed, landing, being hit).
+//   tall: height against width, volume kept   long: nose to tail   side / fore: the top lags behind the wheels   tyre: rubber flattening   nod: the head, always a beat late
+const JELLY = { amount: REDUCED ? .35 : 1, tall: [17, .2, .4], long: [13, .3, .25], side: [13, .2, .34], fore: [12, .22, .3], tyre: [24, .24, .34], nod: [15, .13, .4] };      // [speed, damping, limit]
+class Soft {
+  constructor() { this.x = {}; this.u = {}; for (const k in JELLY) if (k !== 'amount') this.x[k] = this.u[k] = 0; this.was = null; }
+  step(r, dt) {
+    const w = this.was, u = this.u, x = this.x, want = { tall: 0, long: 0, side: 0, fore: 0, tyre: 0, nod: 0 };
+    if (w && dt > 0) {
+      const lim = v => clamp(v, -14, 14), dv = lim(r.v - w.v), dd = lim(r.vd - w.vd), air = r.y > .02;
+      u.fore -= dv * .45; u.long += dv * .16; u.side -= dd * .5;                           // the body keeps going when the wheels don't
+      if (air && !w.air) { u.tall += 5.2; u.tyre += 2.5; }                                // take-off: pulled up tall
+      if (!air && w.air) { const hit = clamp(-w.vy, 3, 13); u.tall -= hit * .95; u.tyre -= hit * 1.25; u.long += hit * .1; }      // landing: splat, then ring
+      else if (r.squash > w.squash + .1) { u.tall -= r.squash * 6; u.tyre -= r.squash * 5; }                                  // stomped on, or boarded
+      if (r.flinch > w.flinch + .05) { u.tall -= 2.6; u.side += (r.id % 2 ? 1 : -1) * 1.3; }                                // clobbered
+      u.tall += clamp(r.m - w.m, -.2, .2) * 4.6;                                           // springing up, or flopping down
+      if (air) { want.tall = clamp(Math.abs(r.vy) * .016, 0, .15); want.tyre = .07; }       // long while it flies, round at the top of the arc
+      if (r.boost > 0) { want.long += .12; want.tall -= .05; }
+      if (r.wreckT > 0) want.tall -= .16;
+      want.tall += Math.sin(r.time * 23 + r.id * 2) * .012 * (1 - clamp(r.v / 14, 0, 1)); u.tall += (Math.random() - .5) * r.v * dt * (air ? 0 : .22);      // engine chug at rest, road rumble at speed
+      if (r.punch > 0) want.side += r.punchSide * .1;
+      want.nod = x.tall;
+      const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n;
+      for (let i = 0; i < n; i++) for (const k in want) { const [f, z, L] = JELLY[k]; u[k] += ((want[k] - x[k]) * f * f - 2 * z * f * u[k]) * h; x[k] += u[k] * h; if (Math.abs(x[k]) > L) { x[k] = Math.sign(x[k]) * L; u[k] *= -.2; } }
+    }
+    this.was = { v: r.v, vd: r.vd, vy: r.vy, air: r.y > .02, squash: r.squash, flinch: r.flinch, m: r.m };
+    const a = JELLY.amount, o = this.o = this.o || {}; for (const k in want) o[k] = x[k] * a; o.nod = (x.nod - x.tall) * a; return o;
+  }
+}
+const SHEAR = new THREE.Matrix4(), _p = new V3(), _s = new V3();
+// a wheel squashes against the road, not around its axle
+function rollWheel(g, x, y, z, turn, spin, q, tilt = 0, k = 1) { g.matrixAutoUpdate = false; const sy = Math.exp(q), sx = Math.exp(-q * .55); g.matrix.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, turn, tilt, 'YXZ')), _s.set(k * sx, k * sy, k * sx)).multiply(_m.makeRotationX(spin)); }
+
 class Jalopy {
   constructor(col, parts, rig) {
     this.col = col; this.rig = rig; const a = pairOf(col); this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); scene.add(this.root);
@@ -592,7 +624,7 @@ class Jalopy {
     rig.put(this.eye, cached('eye', () => { const b = new Builder(SMALL); b.add(G.disc(.255, .14, 22), 'white'); b.add(G.disc(.14, .03, 18), 'ink', M4(0, -.01, .08)); b.add(G.disc(.045, .02, 10), WHITE, M4(-.05, .05, .1)); return b; }));
     // legs + arms
     this.legs = [1, -1].map(s => {
-      const o = { s }; for (const k of ['thigh', 'shin', 'w1', 'w2']) { o[k] = new THREE.Group(); this.root.add(o[k]); } o.w2.scale.setScalar(.76);
+      const o = { s }; for (const k of ['thigh', 'shin', 'w1', 'w2']) { o[k] = new THREE.Group(); this.root.add(o[k]); } 
       rig.put(o.thigh, cached('thigh' + col, () => { const b = new Builder(SMALL); limb(b, [0, 0, 0], [0, -1.3, 0], .32, .36, a[1]); return b; }));
       rig.put(o.shin, cached('shin' + col + s, () => { const b = new Builder(SMALL), z = 1.75; b.add(G.axle(.27, .42, 16), 'gray'); b.add(G.axle(.1, .7, 8), 'gray', M4(s * .35)); limb(b, [0, 0, 0], [0, -z * .72, 0], .3, .34, a[1]); limb(b, [0, -z * .56, 0], [0, -z * .8, 0], .44, .46, a[0]); limb(b, [0, -z * .78, 0], [0, -z, 0], .18, .34, a[0]); b.add(G.axle(.27, .24, 16), a[0], M4(-s * .03, -z, 0)); b.add(G.axle(.2, .06, 12), 'gray', M4(-s * .18, -z, 0)); return b; }));
       return o;
@@ -601,7 +633,7 @@ class Jalopy {
       const o = { s, up: new THREE.Group(), lo: new THREE.Group(), hand: new THREE.Group() };
       o.up.position.set(s * 1.14 * VS, .44 * VS, .43 * VS); o.up.rotation.order = 'ZYX'; o.lo.position.y = -LA; o.hand.position.y = -LA; o.up.add(o.lo); o.lo.add(o.hand); this.body.add(o.up); return o;
     });
-    this.slots = {}; SLOTS.forEach(k => this.setPart(k, parts[k])); this.spin = 0; this.eyeX = 0; this.pun = [0, 0];
+    this.slots = {}; SLOTS.forEach(k => this.setPart(k, parts[k])); this.spin = 0; this.soft = new Soft(); this.size = V(1, 1, 1); this.body.matrixAutoUpdate = false; this.eyeX = 0; this.pun = [0, 0];
   }
   setPart(slot, p) {
     (this.slots[slot] || []).forEach(i => this.rig.drop(i)); const list = this.slots[slot] = [], put = (g, n) => list.push(this.rig.put(n, g));
@@ -611,7 +643,7 @@ class Jalopy {
   }
   // r: racer state. Everything (folding, leaning, punching) is posed here from a few numbers.
   pose(r, dt) {
-    const m = smooth(clamp(r.m, 0, 1)), t = r.time;
+    const m = smooth(clamp(r.m, 0, 1)), t = r.time, j = this.soft.step(r, dt);
     track(r.s, r.d, r.y);
     const X = frame.r.clone().negate(), Y = new V3().crossVectors(frame.t, X).normalize();
     this.root.quaternion.setFromRotationMatrix(_m.makeBasis(X, Y, frame.t));
@@ -619,22 +651,24 @@ class Jalopy {
     this.root.position.copy(frame.p);
     const wob = r.trouble === 'wheel' ? Math.sin(t * 24) * .05 : 0, rough = Math.sin(t * 31 + r.id) * .012 * clamp(r.v / 20, 0, 1);
     const sit = r.wreckT > 0 ? .55 : 1;
-    const by = lerp(1.29, 2.31, m) * sit - r.squash * lerp(.2, .75, m) + rough + (m * .05 * Math.sin(t * 5 + r.id)), bz = lerp(0, .06, m);
+    const by = lerp(1.29, 2.31, m) * sit + j.tall * lerp(.8, 1.75, m) + rough + (m * .05 * Math.sin(t * 5 + r.id)), bz = lerp(0, .06, m);
     this.body.position.set(0, by, bz);
     this.body.rotation.set(clamp(-r.acc * .012, -.2, .2) + m * .06 + r.flinch * .25, 0, clamp(r.lean, -.45, .45) * lerp(.55, 1, m) + wob + r.flinch * Math.sin(t * 40) * .06);
+    this.size.set(Math.exp(-j.tall * .55 - j.long * .4), Math.exp(j.tall * .9 - j.long * .5), Math.exp(-j.tall * .45 + j.long));
+    this.body.scale.copy(this.size); this.body.updateMatrix(); SHEAR.set(1, -j.side, 0, 0, 0, 1, 0, 0, 0, j.fore, 1, 0, 0, 0, 0, 1); this.body.matrix.multiply(SHEAR);
+    const stretch = Math.exp(Math.max(j.tall, -.1) * .7), T1 = L1 * stretch, T2 = L2 * stretch, thin = 1 / Math.sqrt(stretch), tq = j.tyre, tr = Math.exp(tq);
     this.spin += r.v * dt / WR * .6;      // slower than true, so the hub still reads as turning
     for (const l of this.legs) {
       const x = l.s * .47, hy = by - .15, hz = bz - .09;
       const lift = r.y > .1 ? Math.min(r.y * .28, .45) * m : 0, stride = m * Math.sin(t * 7 + l.s) * .03;
-      const fy = WR + lift + stride, fz = lerp(.85, .1 + l.s * .17 + r.steer * l.s * .12, m) + lift * .5;
-      const dy = fy - hy, dz = fz - hz, D = clamp(Math.hypot(dy, dz), L2 - L1 + .02, L1 + L2 - .02);
-      const a = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1)), base = Math.atan2(-dz, -dy), th = base + a;
-      const ky = hy - Math.cos(th) * L1, kz = hz - Math.sin(th) * L1;
+      const fy = WR * tr + lift + stride, fz = lerp(.85, .1 + l.s * .17 + r.steer * l.s * .12, m) + lift * .5;
+      const dy = fy - hy, dz = fz - hz, D = clamp(Math.hypot(dy, dz), T2 - T1 + .02, T1 + T2 - .02);
+      const a = Math.acos(clamp((T1 * T1 + D * D - T2 * T2) / (2 * T1 * D), -1, 1)), base = Math.atan2(-dz, -dy), th = base + a;
+      const ky = hy - Math.cos(th) * T1, kz = hz - Math.sin(th) * T1; l.thigh.scale.set(thin, stretch, thin); l.shin.scale.set(thin, stretch, thin);
       l.thigh.position.set(x, hy, hz); l.thigh.rotation.x = th;
       l.shin.position.set(x + l.s * .06, ky, kz); l.shin.rotation.x = Math.atan2(-(fz - kz), -(fy - ky));
-            l.w1.position.set(l.s * .81, fy, fz); l.w1.rotation.set(this.spin, 0, 0); l.w1.rotation.order = 'YXZ'; l.w1.rotation.y = -r.steer * .35;
-      l.w2.position.set(l.s * .965, Math.max(ky, WR * .76), kz); l.w2.rotation.x = this.spin * (1 - m * .8);
-      if (wob && l.s > 0) l.w1.rotation.z = Math.sin(t * 24) * .3;
+      rollWheel(l.w1, l.s * .81, fy, fz, -r.steer * .35, this.spin, tq, (wob && l.s > 0 ? Math.sin(t * 24) * .3 : 0) - j.side * .5);
+      rollWheel(l.w2, l.s * .965, Math.max(ky, WR * .76 * tr), kz, 0, this.spin * (1 - m * .8), tq * (1 - m * .6), 0, .76);
     }
     this.arms.forEach((a, i) => {
       const p = this.pun[i] = damp(this.pun[i], r.punch > 0 && r.punchSide === a.s ? 1 : 0, r.punch > 0 ? 30 : 9, dt);
@@ -642,10 +676,12 @@ class Jalopy {
       a.up.rotation.x = lerp(1.62, lerp(.45 + Math.sin(t * 5 + i * 3) * .08, -.35, p), m) + wave * m;
       a.up.rotation.z = a.s * lerp(.04, lerp(.16 + Math.abs(r.lean) * .8, 1.62, p), Math.max(m, p));
       a.lo.rotation.x = lerp(-3.0, lerp(-1.15, -.08, p), Math.max(m, p));
+      const reach = 1 + .28 * p * JELLY.amount, slim = 1 / Math.sqrt(reach), fist = 1 + .3 * p * JELLY.amount; a.up.scale.set(slim, reach, slim); a.hand.scale.set(fist / slim, fist / reach, fist / slim);      // a punch pulls the arm long and the fist big
     });
     // the eye follows whatever matters most
     this.eyeX = damp(this.eyeX, clamp(r.lookSide, -1, 1), 9, dt); this.eye.position.x = this.eyeX * .1; this.head.rotation.y = this.eyeX * .9;
-    this.head.position.y = 2.75 + (r.boarder ? Math.abs(Math.sin(t * 16)) * .12 : 0);
+    this.head.position.y = 2.75 + clamp(j.nod * .8, -.08, .15) + (r.boarder ? Math.abs(Math.sin(t * 16)) * .12 : 0);
+    this.head.rotation.x = clamp(-j.fore * .7 + j.nod * .5, -.35, .35); this.head.rotation.z = clamp(j.side * .8, -.35, .35); { const n = Math.exp(clamp(j.nod, -.25, .25) * .8); this.head.scale.set(1 / Math.sqrt(n), n, 1 / Math.sqrt(n)); }
     const flash = r.trouble || r.boarder ? Math.sin(t * 18) > 0 : false; this.beacons.forEach((b, i) => b.scale.setScalar(flash === !!i && (r.trouble || r.boarder) ? 1.5 : 1));
     this.root.updateMatrixWorld(true);
   }
@@ -916,9 +952,9 @@ function take(host, slot) { const part = host.parts[slot]; host.parts[slot] = { 
 function fit(r, c) { r.parts[c.slot] = { tier: c.tier, col: c.col }; r.jal.setPart(c.slot, r.parts[c.slot]); burst(anchor(r, c.slot, 1), [WHITE, '#ffe25a', c.col], 12, 4, .16); }
 
 function stepPilot(r, dt) {
-  const p = r.ps, M = r.man.root; p.t += dt; let pose = 'sit', k = 0; const host = p.host || r;
+  const p = r.ps, M = r.man.root; p.t += dt; let pose = 'sit', k = 0; const host = p.host || r; M.scale.set(1, 1, 1);
   if (p.st === 'seat') {
-    r.jal.at(0, .62, -.2, M.position); M.quaternion.copy(r.jal.body.getWorldQuaternion(_q)); if (r.dizzy > 0) pose = 'dizzy'; if (r.swat > 0) { pose = 'swing'; k = r.swat < .2 ? 1 : 0; M.rotateY(-(r.boarder ? r.boarder.ps.side : 1) * 1.2); M.translateY(.18); } if (race.over && r.done && r.place <= 3) pose = 'cheer';
+    r.jal.at(0, .62, -.2, M.position); M.scale.copy(r.jal.size); M.quaternion.copy(r.jal.body.getWorldQuaternion(_q)); if (r.dizzy > 0) pose = 'dizzy'; if (r.swat > 0) { pose = 'swing'; k = r.swat < .2 ? 1 : 0; M.rotateY(-(r.boarder ? r.boarder.ps.side : 1) * 1.2); M.translateY(.18); } if (race.over && r.done && r.place <= 3) pose = 'cheer';
   } else if (p.st === 'leap' || p.st === 'tumble') {
     p.from.copy(p.fromL).applyMatrix4(p.off.matrixWorld);       // the take-off point travels with the machine he left
     const u = clamp(p.t / p.T, 0, 1), D = p.dest, to = D === r ? r.jal.at(0, .7, -.2) : anchor(D, null, p.side); M.position.lerpVectors(p.from, to, u); M.position.y += Math.sin(u * Math.PI) * 2.1; pose = p.st;
