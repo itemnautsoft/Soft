@@ -43,7 +43,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #ctx button{min-height:44px;padding:0 16px;border-radius:22px;border:none;background:var(--bg);color:var(--fg);font:600 14px system-ui,-apple-system,sans-serif;cursor:pointer}
 #ctx #cDel{background:var(--accent);color:#fff}
 #ctx span{color:var(--muted)}
-#hint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(560px,calc(100% - 110px));text-align:center;background:var(--fg);color:var(--bg);font-size:14px;line-height:1.35;padding:9px 14px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
+#hint{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 40px));text-align:center;text-wrap:balance;background:var(--fg);color:var(--bg);font-size:14px;line-height:1.35;padding:9px 14px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
 #hint.show{opacity:.94}
 #bMenu{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--accent2);background:var(--panel);color:var(--fg);font:700 15px system-ui,-apple-system,sans-serif;letter-spacing:.02em;box-shadow:0 2px 8px var(--shadow);cursor:pointer;z-index:5}
 #menu{position:fixed;inset:0;background:rgba(10,16,34,.35);z-index:20;display:flex;justify-content:flex-end}
@@ -98,18 +98,18 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 #partsAct #pDel{background:var(--accent);color:#fff}#partsAct button:disabled{opacity:.4;cursor:default}#partsAct button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #prim{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--panel);color:var(--fg);border-radius:20px;padding:10px 16px 12px;box-shadow:0 6px 26px var(--shadow);z-index:6}
 #prim[hidden]{display:none}
-.pHead{display:flex;align-items:center;gap:10px;margin-bottom:2px}.pHead b{font-size:16px}.pHead span{flex:1;color:var(--muted);font-size:12px}
+.pHead{display:flex;align-items:center;gap:10px;margin-bottom:2px}.pHead b{font-size:16px;white-space:nowrap}.pHead span{flex:1;color:var(--muted);font-size:12px}
 #pOk{min-height:40px;padding:0 18px;border:none;border-radius:20px;background:var(--accent);color:#fff;font:700 14px system-ui,-apple-system,sans-serif;cursor:pointer}
 .pRow{display:grid;grid-template-columns:76px 1fr 40px;align-items:center;gap:10px;min-height:40px;font-size:13px;font-weight:600}
 .pRow input{width:100%;height:32px;accent-color:var(--accent);margin:0}.pRow output{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 #sdfP{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--panel);color:var(--fg);border-radius:20px;padding:10px 16px 10px;box-shadow:0 6px 26px var(--shadow);z-index:6}
 #sdfP[hidden],#sdfP .pRow[hidden]{display:none}
 #sOp{grid-template-columns:repeat(3,1fr);margin:6px 0 4px}
-.pSec{min-height:38px;padding:0 14px;border:none;border-radius:19px;background:var(--bg);color:var(--fg);font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer}.pSec.pDel{background:var(--accent);color:#fff}
+.pSec{min-height:38px;padding:0 12px;white-space:nowrap;border:none;border-radius:19px;background:var(--bg);color:var(--fg);font:600 13px system-ui,-apple-system,sans-serif;cursor:pointer}.pSec.pDel{background:var(--accent);color:#fff}
 .pSec:focus-visible,#sOp button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #mMode{grid-template-columns:1fr 1fr}#mDetail{grid-template-columns:repeat(3,1fr)}.mSub{margin:10px 0 6px;font-size:12px;color:var(--muted);font-weight:600}
 body.sdf [data-mode]{display:none}
-body.sdfOpen #bCam{bottom:calc(330px + env(safe-area-inset-bottom,0px))}body.sdfOpen #hint{bottom:calc(340px + env(safe-area-inset-bottom,0px))}
+body.sdfOpen #bCam{bottom:calc(330px + env(safe-area-inset-bottom,0px))}body.sdfOpen #hint{bottom:calc(402px + env(safe-area-inset-bottom,0px))}
 #ctx #cConv{background:var(--accent);color:#fff}
 #viewBar{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(340px,calc(100% - 28px));z-index:4;pointer-events:none}
 #viewS{width:100%;height:26px;margin:0;accent-color:var(--accent);pointer-events:auto;touch-action:none}
@@ -121,18 +121,21 @@ body.sdfOpen #bCam{bottom:calc(330px + env(safe-area-inset-bottom,0px))}body.sdf
 #rigP[hidden],#rigP .pRow[hidden],#rigP button[hidden]{display:none}
 #rTip{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
 body.rigging [data-mode]{display:none}body.rigging #bParts{display:none}
-body.rigOpen #bCam{bottom:calc(168px + env(safe-area-inset-bottom,0px))}body.rigOpen #hint{bottom:calc(178px + env(safe-area-inset-bottom,0px))}
+body.rigOpen #bCam{bottom:calc(168px + env(safe-area-inset-bottom,0px))}body.rigOpen #hint{bottom:calc(240px + env(safe-area-inset-bottom,0px))}
 #mBoidW{background:var(--bg);border-radius:12px;padding:4px;margin-top:8px}
 #mBoidW button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:52px;padding:4px 10px;border:none;border-radius:10px;background:none;color:var(--fg);font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left}
 #mBoidW span{display:flex;flex-direction:column}#mBoidW small{font-weight:400;font-size:12px;color:var(--muted)}
 #mBoidW i{width:42px;height:26px;border-radius:13px;background:var(--muted);position:relative;flex:none}
 #mBoidW i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
 #mBoidW [aria-checked=true] i{background:var(--accent)}#mBoidW [aria-checked=true] i::after{transform:translateX(16px)}#mBoidW button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-body.primOpen #hint{bottom:calc(220px + env(safe-area-inset-bottom,0px))}
+body.primOpen #ver,body.primOpen #stats,body.sdfOpen #ver,body.sdfOpen #stats,body.rigOpen #ver,body.rigOpen #stats{display:none}
+#mExpName{height:48px;border:2px solid transparent;border-radius:12px;background:var(--bg);color:var(--fg);font:16px system-ui,-apple-system,sans-serif;padding:0 14px;margin-bottom:8px;width:100%;-webkit-user-select:text;user-select:text}#mExpName:focus{outline:none;border-color:var(--accent)}#mExpRig{grid-template-columns:1fr 1fr;margin-bottom:8px}#mExpRig[hidden]{display:none}
+#ctx #cExt{background:var(--accent2);color:#000}
+body.primOpen #hint{bottom:calc(312px + env(safe-area-inset-bottom,0px))}
 #ctx #cBack{background:var(--accent2);color:#000}
 #bCam{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:64px;height:64px;z-index:6;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #bCam:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
+body.primOpen #bCam{bottom:calc(238px + env(safe-area-inset-bottom,0px))}
 #bCam{border:none;background:none;box-shadow:none;padding:0;color:inherit}#bCam.on{background:none;border:none}
 #bCam svg{width:46px;height:46px;overflow:visible;transition:transform .1s}#bCam .lid{fill:#fff;stroke:#000;stroke-width:1.2;stroke-linejoin:round}#bCam .pupil{fill:#000}
 #bCam.on svg{transform:scale(1.15)}#bCam.on .pupil{fill:var(--accent)}
@@ -175,7 +178,7 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <label class="pRow" id="sDR"><span>Depth</span><input type="range" id="sD"><output id="sDO"></output></label>
 <label class="pRow" id="sRR"><span>Rounding</span><input type="range" id="sR"><output id="sRO"></output></label>
 <label class="pRow"><span>Blend</span><input type="range" id="sK"><output id="sKO"></output></label></div>
-<div id="ctx" hidden><button type="button" id="cConv" hidden>Convert to polygons</button><button type="button" id="cBack" hidden>‹ Back</button><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cDesel">Deselect</button><button type="button" id="cDel">Delete</button></div>
+<div id="ctx" hidden><button type="button" id="cConv" hidden>Convert to polygons</button><button type="button" id="cBack" hidden>‹ Back</button><span id="cChain"></span><button type="button" id="cDone">Done</button><span id="cSelN"></span><button type="button" id="cExt" title="Pull the selected faces out">Extrude</button><button type="button" id="cDesel" aria-label="Deselect" title="Deselect">✕</button><button type="button" id="cDel">Delete</button></div>
 <div id="hint" role="status" aria-live="polite"></div>
 <button type="button" id="bMenu" aria-haspopup="dialog">Menu</button>
 <div id="menu" hidden><div id="menuS" role="dialog" aria-modal="true" aria-labelledby="mTtl">
@@ -188,6 +191,9 @@ body.primOpen #bCam{bottom:calc(232px + env(safe-area-inset-bottom,0px))}
 <p class="mNote">Polygons: points, faces and the knife. SDF: smooth shapes that melt together.</p></section>
 <section><h3>Project</h3><div class="mRow"><button type="button" id="mNew">New</button><button type="button" id="mLoad">Load</button><button type="button" id="mSave">Save</button></div>
 <p class="mNote">New starts a blank project. Save makes a .polygo file of your work; Load opens one (earlier Polygo projects too). Your work is also kept on this device as you go.</p></section>
+<section><h3>Export for games</h3><input type="text" id="mExpName" placeholder="Name, e.g. knight" aria-label="File name" maxlength="60" autocomplete="off" spellcheck="false">
+<div id="mExpRig" class="seg" role="group" aria-label="What to export" hidden><button type="button" data-r="1">With skeleton</button><button type="button" data-r="0">As posed</button></div>
+<button type="button" class="mWide" id="mExport">Export GLB</button><p class="mNote">One file for game engines and 3D apps. Each part is its own object; hidden parts are left out; SDF shapes are turned into polygons.</p></section>
 <section><h3>Import</h3><button type="button" class="mWide" id="mImport">Import a model…</button><p class="mNote">OBJ, GLB, glTF, STL or PLY. It's added to your scene as points and faces you can edit.</p></section>
 <section><h3>Shading</h3><div id="mShade" class="seg" role="group" aria-label="Shading"><button type="button" data-s="flat">Flat</button><button type="button" data-s="smooth">Smooth</button></div></section>
 <section><h3>View</h3><div id="mView"><button type="button" role="switch" id="vWire"><span>Wireframe</span><i></i></button><button type="button" role="switch" id="vPts"><span>Points</span><i></i></button></div><p class="mNote">Selected points and lines always show, with a yellow outline.</p></section>
@@ -219,7 +225,12 @@ function centre(V, f) { const c = [0, 0, 0]; for (const i of f) { c[0] += V[i][0
 // split a face into triangles (ear clipping in the face's own plane), so bent and concave faces draw right
 function triangulate(V, f) {
   if (f.length === 3) return [f.slice()];
-  const n = normal(V, f), ax = Math.abs(n[0]) > Math.abs(n[1]) ? (Math.abs(n[0]) > Math.abs(n[2]) ? 0 : 2) : (Math.abs(n[1]) > Math.abs(n[2]) ? 1 : 2);
+  const n = normal(V, f);
+  if (f.length === 4) {                        // the usual case: a convex quad, cut along its shorter diagonal
+    const [a, b, c, d] = f, ok = (i, j, k) => dot(normal(V, [i, j, k]), n) > 1e-14, len = (i, j) => { const e = sub(V[i], V[j]); return dot(e, e); };
+    const ac = ok(a, b, c) && ok(a, c, d), bd = ok(a, b, d) && ok(b, c, d);
+    if (ac && (!bd || len(a, c) <= len(b, d) * 1.0001)) return [[a, b, c], [a, c, d]]; if (bd) return [[a, b, d], [b, c, d]]; }
+  const ax = Math.abs(n[0]) > Math.abs(n[1]) ? (Math.abs(n[0]) > Math.abs(n[2]) ? 0 : 2) : (Math.abs(n[1]) > Math.abs(n[2]) ? 1 : 2);
   const u = (ax + 1) % 3, w = (ax + 2) % 3, flip = n[ax] < 0;
   const P = f.map(i => flip ? [V[i][w], V[i][u]] : [V[i][u], V[i][w]]);
   const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -248,6 +259,30 @@ function edges(F) { const m = new Map();
 function twin(V, i, eps) { const p = V[i]; if (Math.abs(p[0]) <= eps) return i;
   let best = -1, bd = eps; V.forEach((q, j) => { if (j === i) return; const d = Math.hypot(q[0] + p[0], q[1] - p[1], q[2] - p[2]); if (d <= bd) { bd = d; best = j; } });
   return best; }
+// the same for the whole mesh at once: twins(V, eps)[i] is twin(V, i, eps), found through a grid of small cells
+function twins(V, eps) { const s = 1 / (eps * 4), key = (x, y, z) => x + ',' + y + ',' + z, m = new Map(), c = v => Math.floor(v * s);
+  V.forEach((p, i) => { const k = key(c(p[0]), c(p[1]), c(p[2])); m.has(k) ? m.get(k).push(i) : m.set(k, [i]); });
+  return V.map((p, i) => { if (Math.abs(p[0]) <= eps) return i; let best = -1, bd = eps; const r = v => { const lo = c(v - eps), hi = c(v + eps); return lo === hi ? [lo] : [lo, hi]; };
+    for (const x of r(-p[0])) for (const y of r(p[1])) for (const z of r(p[2])) for (const j of m.get(key(x, y, z)) || []) { if (j === i) continue; const q = V[j], d = Math.hypot(q[0] + p[0], q[1] - p[1], q[2] - p[2]); if (d <= bd) { bd = d; best = j; } }
+    return best; }); }
+// extrude: lift faces off the mesh and wall in the gap. Faces that touch move as one piece, along their average normal.
+// A piece that stands alone (nothing attached around it) keeps its old face as a back, so a flat shape becomes a solid.
+// Returns { V, F, from: old point for each new one, faces: the lifted faces, move: Map(point → unit direction) }.
+function extrude(V, F, set) {
+  const E = edges(F), V2 = V.slice(), F2 = F.map(f => f.slice()), from = V.map((_, i) => i), move = new Map(), left = new Set(set), faces = [...set];
+  while (left.size) { const start = left.values().next().value, piece = [], q = [start]; left.delete(start);
+    while (q.length) { const fi = q.pop(), f = F[fi]; piece.push(fi); f.forEach((v, i) => { for (const g of E.get(ekey(v, f[(i + 1) % f.length])).faces) if (left.has(g)) { left.delete(g); q.push(g); } }); }
+    const inP = new Set(piece), rim = [], d = [0, 0, 0]; let alone = true;
+    for (const fi of piece) { const f = F[fi], n = normal(V, f); d[0] += n[0]; d[1] += n[1]; d[2] += n[2];
+      f.forEach((v, i) => { const w = f[(i + 1) % f.length], on = E.get(ekey(v, w)).faces; if (on.filter(g => inP.has(g)).length === 1) { rim.push([v, w]); if (on.length > 1) alone = false; } }); }
+    const l = Math.hypot(...d) || 1, dir = d.map(v => v / l), up = new Map();
+    for (const [v, w] of rim) for (const p of [v, w]) if (!up.has(p)) { from.push(p); up.set(p, V2.push(V[p].slice()) - 1); }
+    if (alone && rim.length) for (const fi of piece) for (const v of F[fi]) if (!up.has(v)) { from.push(v); up.set(v, V2.push(V[v].slice()) - 1); }
+    for (const fi of piece) { F2[fi] = F[fi].map(v => up.has(v) ? up.get(v) : v); F2[fi].forEach(v => move.set(v, dir)); if (alone && rim.length) F2.push(F[fi].slice().reverse()); }
+    for (const [v, w] of rim) F2.push([v, w, up.get(w), up.get(v)]);
+  }
+  return { V: V2, F: F2, from, faces, move };
+}
 // knife: cut every edge the cutting surface crosses (side() changes sign and the crossing passes within()), and split
 // the faces that are cut exactly twice and are allowed (canSplit) into two. Faces that only share a cut edge get the
 // new point added to their outline, so the mesh stays joined. Returns { V, F, made: new points, split: faces split }.
@@ -282,7 +317,7 @@ function remove(V, F, pts, eds, fcs) {
   const map = new Int32Array(V.length).fill(-1), V2 = []; V.forEach((p, i) => { if (keep[i]) map[i] = V2.push(p) - 1; });
   return { V: V2, F: F1.map(f => f.map(i => map[i])), map };
 }
-return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub };
+return { normal, centre, triangulate, edges, ekey, twin, twins, extrude, knife, remove, dot, sub };
 })();
 
 // ---------- Polygo v24: an on-the-go 3D creation tool, started fresh ----------
@@ -295,14 +330,14 @@ return { normal, centre, triangulate, edges, ekey, twin, knife, remove, dot, sub
 // v0.28: in Select, draw a loop to lasso, drag a mesh to move the whole part, and twist/pinch/drag with two fingers
 //   to turn, size and move a selection. The pyramid button adds shapes (sliders set them), and Parts (top left)
 //   groups, hides or deletes parts. Every point belongs to a part (VP); a face joining two parts merges them.
-const VERSION = '0.33';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
+const VERSION = '0.34';   // 0.x until Polygo reaches 1.0; add 0.01 per published version
 const $ = id => document.getElementById(id);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 let V = [], F = [], chain = [], mode = 'draw', mirOn = false, cSnap = true;
 const sel = { p: new Set(), e: new Set(), f: new Set() };
 let hist = [], redoS = [], SMOOTH = false;
 let sdfMode = false, SDF = [], sdfSel = -1;
-let boidOn = false, boidTab = 'model', RIG = null, VB = [], selBone = -1;   // Boid mode (v0.33)   // SDF mode (v0.32)
+let boidOn = false, boidTab = 'model', RIG = null, VB = [], selBone = -1;   // SDF mode (v0.32) and Boid mode (v0.33)
 let camOn = false, startSdf = false, startBoid = null;   // the camera only moves while the Cam button (bottom left) is held
 let VP = [], PARTS = [], HID = new Set(), primEdit = null, lastPrim = null;
 const SHOW = { wire: true, pts: true };   // view: wireframe and points on or off (selected points, lines and the chain always show)
@@ -314,6 +349,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); document.body.prepend(ren
 const el = renderer.domElement; el.id = 'view';
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1, 0.01, 500);
 cam.position.set(2.6, 2.1, 4.2); scene.add(cam);
+let awake = 0; const wake = (ms = 700) => { awake = Math.max(awake, performance.now() + ms); };   // the scene is only redrawn while something is happening (saves battery)
+for (const t of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'input', 'click']) addEventListener(t, () => wake(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => wake()); addEventListener('pageshow', () => wake());
 const controls = new OrbitControls(cam, el); controls.enableDamping = true; controls.target.set(0, 0.4, 0);
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a90a0, 1.15));
@@ -332,7 +370,7 @@ selWires.renderOrder = 2; chainLine.renderOrder = 3; scene.add(wires, selWires, 
 // points: round dots with a dark rim, coloured and sized per point
 const ptsGeo = new THREE.BufferGeometry();
 const ptsMat = new THREE.ShaderMaterial({ uniforms: { dpr: { value: renderer.getPixelRatio() } },
-  vertexShader: 'attribute vec3 color; attribute float size; uniform float dpr; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_Position.z -= 0.0006 * gl_Position.w; gl_PointSize = size * dpr; }',
+  vertexShader: 'attribute vec3 color; attribute float size; uniform float dpr; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_Position.z -= 0.0006 * gl_Position.w; gl_PointSize = size * dpr; if (size < 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }',
   fragmentShader: 'varying vec3 vC; void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_FragColor = vec4(d > 0.36 ? vec3(0.08) : vC, 1.0); }' });
 const pts = new THREE.Points(ptsGeo, ptsMat); pts.renderOrder = 4; scene.add(pts);
 
@@ -368,8 +406,8 @@ function floorColour() {
 }
 // the floor sits at the grid (y = 0), or under the model if it goes lower; the grid moves down with it
 const _fb = new THREE.Box3(), _fc = new THREE.Vector3(), _fv = new THREE.Vector3();
-function placeFloor() {
-  _fb.makeEmpty(); for (const p of V) _fb.expandByPoint(_fv.set(p[0], p[1], p[2]));
+function placeFloor(D = shownV()) {
+  _fb.makeEmpty(); for (const p of D) _fb.expandByPoint(_fv.set(p[0], p[1], p[2]));
   if (sdfMode && SDF.length) { const [lo, hi] = sdfBounds(sdfPrep()); _fb.expandByPoint(_fv.set(...lo)); _fb.expandByPoint(_fv.set(...hi)); }
   if (_fb.isEmpty()) _fb.set(_fv.set(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5));
   const y = Math.min(0, _fb.min.y); _fb.getCenter(_fc);
@@ -388,7 +426,10 @@ function themeColours() {
 
 // ---- drawing the mesh ----
 const C_FACE = new THREE.Color('#f4f4f2'), C_SEL = new THREE.Color('#ffc20e');
+let rq = 0;   // while something is being dragged, redraw at most once per frame
+function rebuildSoon() { if (!rq) rq = requestAnimationFrame(() => { rq = 0; rebuild(); }); }
 function rebuild() {
+  if (rq) { cancelAnimationFrame(rq); rq = 0; } wake();
   const a = new THREE.Color(css('--accent') || '#e0182d'); C_SEL.set(css('--accent2') || '#ffc20e');
   fixParts(); HID = new Set(PARTS.filter(p => p.hidden).map(p => p.id));
   for (const i of sel.p) if (i >= V.length || isHid(i)) sel.p.delete(i);
@@ -411,15 +452,15 @@ function rebuild() {
   // the highlight outline: selected lines, the outer edge of selected faces, and lines between selected points
   const fc = new Map(); for (const fi of sel.f) { const f = F[fi]; for (let i = 0; i < f.length; i++) { const k = CORE.ekey(f[i], f[(i + 1) % f.length]); fc.set(k, (fc.get(k) || 0) + 1); } }
   for (const [k, e] of E) { if (isHid(e.a)) continue; (sel.e.has(k) || fc.get(k) === 1 || (sel.p.has(e.a) && sel.p.has(e.b)) ? sp : wp).push(...D[e.a], ...D[e.b]); }
-  setLines(wires, wp); setLines(selWires, sp); wires.visible = SHOW.wire && !sdfMode; selWires.visible = selWires.visible && !sdfMode;
+  setLines(wires, wp); setLines(selWires, sp); wires.visible = wires.visible && SHOW.wire && !sdfMode; selWires.visible = selWires.visible && !sdfMode;
   const cp = []; for (let i = 1; i < chain.length; i++) cp.push(...V[chain[i - 1]], ...V[chain[i]]); setLines(chainLine, cp);
-  const pc = [], ps = [], pp = [];
+  const pc = [], ps = [], pp = [], dot = V.length > 900 ? 5 : V.length > 300 ? 6.5 : V.length > 120 ? 8 : 10;   // smaller dots on denser meshes
   D.forEach((p, i) => { pp.push(...p); const s = sel.p.has(i), first = chain.length && chain[0] === i, inChain = chain.includes(i);
-    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) || sdfMode || (boidOn && boidTab !== 'model') ? 0 : first ? 17 : s ? 13 : inChain || SHOW.pts ? 10 : 0); });
+    const c = s || inChain ? C_SEL : a; pc.push(c.r, c.g, c.b); ps.push(isHid(i) || sdfMode || (boidOn && boidTab !== 'model') ? 0 : first ? 17 : s ? dot + 3 : inChain ? 10 : SHOW.pts ? dot : 0); });
   ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); ptsGeo.setAttribute('size', new THREE.Float32BufferAttribute(ps, 1));
   ptsGeo.computeBoundingSphere();
   statsText();
-  placeFloor(); ctxBar(); undoBtns(); saveSoon(); drawRig(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
+  placeFloor(D); ctxBar(); undoBtns(); saveSoon(); drawRig(); $('partsN').textContent = PARTS.length || ''; if (!$('partsPop').hidden) renderParts();
 }
 function setLines(obj, arr) { obj.visible = arr.length > 0; if (!arr.length) return; const g = new LineSegmentsGeometry(); g.setPositions(arr); obj.geometry.dispose(); obj.geometry = g; }
 
@@ -499,12 +540,12 @@ function tapDraw(x, y) {
   addPoint(x, y);
 }
 // ---- selection ----
-function clearSel(re = true) { sel.p.clear(); sel.e.clear(); sel.f.clear(); if (re) rebuild(); }
+function clearSel(re = true) { pulled = null; sel.p.clear(); sel.e.clear(); sel.f.clear(); if (re) rebuild(); }
 const selCount = () => sel.p.size + sel.e.size + sel.f.size;
 function tapSelect(x, y) {
   const hit = pickAny(x, y);
   if (!hit) { if (selCount()) { clearSel(); hint('Deselected', 1000); } return; }
-  const set = sel[hit.kind]; set.has(hit.id) ? set.delete(hit.id) : set.add(hit.id); rebuild();
+  pulled = null; const set = sel[hit.kind]; set.has(hit.id) ? set.delete(hit.id) : set.add(hit.id); rebuild();
 }
 function selVerts() { const s = new Set(sel.p); for (const k of sel.e) k.split(',').forEach(v => s.add(+v)); for (const fi of sel.f) F[fi].forEach(v => s.add(v)); return s; }
 function deleteSel() {
@@ -527,23 +568,44 @@ function startMovePart(hit, x, y) {     // Select: dragging a mesh moves the who
   if (drag) hint('Moving ' + (partOf(pid) || {}).name, 1200);
 }
 function beginDrag(verts, x, y, rigid) {
-  const twins = new Map(); if (mirOn && !rigid) for (const v of verts) { const t = CORE.twin(V, v, MIR_EPS); if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); }
+  const twins = new Map(), tw = mirOn && !rigid ? CORE.twins(V, MIR_EPS) : null; if (tw) for (const v of verts) { const t = tw[v]; if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); }
   const c = [...verts].reduce((a, v) => a.add(new THREE.Vector3(...V[v])), new THREE.Vector3()).multiplyScalar(1 / verts.size);
   const plane = viewPlaneAt(c), p0 = onPlane(x, y, plane); if (!p0) return;
   controls.enabled = false; if (navigator.vibrate) navigator.vibrate(12);
-  drag = { rigid, saved: false, verts: [...verts], twins: [...twins], start: new Map([...verts, ...twins.keys()].map(v => [v, V[v].slice()])), plane, p0, onCentre: new Set([...verts].filter(v => Math.abs(V[v][0]) <= MIR_EPS)) };
+  drag = { pull: !rigid && pulled && [...pulled.move.keys()].some(v => verts.has(v)) ? pullFrom(x, y, c) : null, rigid, saved: false, verts: [...verts], twins: [...twins], start: new Map([...verts, ...twins.keys()].map(v => [v, V[v].slice()])), plane, p0, onCentre: new Set([...verts].filter(v => Math.abs(V[v][0]) <= MIR_EPS)) };
   el.classList.add('moving');
 }
 function moveTo(x, y) {
+  if (drag.pull) {                    // just extruded: slide along the way it was pulled
+    const P = drag.pull, amt = (x - P.x) * P.s[0] + (P.y - y) * P.s[1]; if (!drag.saved) { save(); drag.saved = true; }
+    for (const [v, s] of drag.start) { const d = P.move.get(v); if (d) V[v] = [s[0] + d[0] * amt, s[1] + d[1] * amt, s[2] + d[2] * amt]; }
+    rebuildSoon(); return; }
   const p = onPlane(x, y, drag.plane); if (!p) return; const d = [p.x - drag.p0.x, p.y - drag.p0.y, p.z - drag.p0.z];
   if (!drag.saved) { save(); drag.saved = true; }     // only a real move makes an undo step
   for (const v of drag.verts) { const s = drag.start.get(v); let q = [s[0] + d[0], s[1] + d[1], s[2] + d[2]];
     if (drag.rigid) { V[v] = q; continue; }
     if (mirOn && cSnap && drag.onCentre.has(v)) q[0] = 0; else q = snapX(q); V[v] = q; }
   for (const [t, v] of drag.twins) V[t] = mp(V[v]);
-  rebuild();
+  rebuildSoon();
 }
-function endMove() { drag = null; el.classList.remove('moving'); setTimeout(() => controls.enabled = camOn, 0); }
+// Extrude (bottom bar, with faces selected): pulls the faces out and leaves them selected. Until the selection changes,
+// dragging them slides them straight in or out; two fingers size, turn or move them freely.
+let pulled = null;
+function pullFrom(x, y, c) {          // how far (in units) a finger moving one pixel right or up pulls
+  const v = [...pulled.move.keys()].find(i => sel.f.size && [...sel.f].some(fi => F[fi].includes(i))) ?? pulled.move.keys().next().value, d = pulled.move.get(v), a = scr([c.x, c.y, c.z]);
+  const u = perPx(c), b = scr([c.x + d[0] * u * 100, c.y + d[1] * u * 100, c.z + d[2] * u * 100]), dx = (b[0] - a[0]) / 100, dy = -(b[1] - a[1]) / 100, l = Math.hypot(dx, dy);
+  return { x, y, move: pulled.move, s: l < 0.25 ? [0, u] : [dx / l * u / Math.max(l, 0.4), dy / l * u / Math.max(l, 0.4)] }; }
+function doExtrude() {
+  if (!sel.f.size) return; const set = new Set(sel.f);
+  if (mirOn) { const tw = CORE.twins(V, MIR_EPS), byKey = new Map(F.map((f, i) => [f.slice().sort((a, b) => a - b).join(), i]));
+    for (const fi of sel.f) { const t = F[fi].map(i => tw[i]); if (t.every(j => j >= 0)) { const g = byKey.get(t.sort((a, b) => a - b).join()); if (g !== undefined) set.add(g); } } }
+  save(); if (RIG) fixWeights(); const r = CORE.extrude(V, F, set); let area = 0; for (const fi of sel.f) area += Math.hypot(...CORE.normal(V, F[fi])) / 2;
+  const by = Math.max(0.02, Math.sqrt(area) * 0.3); VP = r.from.map(i => VP[i]); VB = r.from.map(i => VB[i]).map(w => w && w.slice()); V = r.V; F = r.F;
+  for (const [v, d] of r.move) V[v] = [V[v][0] + d[0] * by, V[v][1] + d[1] * by, V[v][2] + d[2] * by];
+  const keep = [...sel.f]; clearSel(false); keep.forEach(fi => sel.f.add(fi)); pulled = { move: r.move }; if (mode !== 'select') setMode('select'); else rebuild();
+  hint('Extruded. Drag it to pull it in or out; pinch to taper it', 2800);
+}
+function endMove() { drag = null; if (rq) rebuild(); el.classList.remove('moving'); setTimeout(() => controls.enabled = camOn, 0); }
 // ---- knife ----
 let knifeLine = null;
 function facing(pts) { let x = 0, y = 0, z = 0, c = [0, 0, 0];
@@ -607,6 +669,8 @@ const up = e => {
   if (mode === 'draw') tapDraw(d.x, d.y); else if (mode === 'select') tapSelect(d.x, d.y);
 };
 el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch (err) {} });   // keep getting this finger or mouse even over the buttons
+addEventListener('blur', () => { touches = 0; cancelDown(); });
 function cancelDown() { if (down) { clearTimeout(down.timer); if (down.moving) endMove(); if (down.lasso) drawLasso(null); down = null; } }
 // two-finger tap undoes, three-finger tap redoes
 const MT = { pts: new Map(), max: 0, t0: 0, moved: false };
@@ -614,7 +678,7 @@ el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || camOn
 el.addEventListener('pointermove', e => { const p = MT.pts.get(e.pointerId); if (p && Math.hypot(e.clientX - p[0], e.clientY - p[1]) > 18) MT.moved = true; }, true);
 const mtUp = e => { if (!MT.pts.delete(e.pointerId) || MT.pts.size) return; if (MT.moved || MT.max < 2 || performance.now() - MT.t0 > 350) return; MT.max === 2 ? undo() : redo(); };
 el.addEventListener('pointerup', mtUp, true); el.addEventListener('pointercancel', mtUp, true);
-addEventListener('keydown', e => { const k = e.key.toLowerCase();
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (e.target.matches('input[type=text]') && k !== 'escape') return;
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); }
   else if ((k === 'delete' || k === 'backspace') && sdfMode && sdfSel >= 0 && !e.target.closest('input')) { e.preventDefault(); sdfDelete(); }
@@ -631,9 +695,20 @@ let camTipped = false;
 function setCam(on) {
   if (on === camOn) return; camOn = on; if (on) { cancelDown(); if (XF.on) endXF(); if (knifeLine) { knifeLine = null; drawKnife(); } }
   controls.enabled = on && !drag; const b = $('bCam'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-  if (on && !camTipped) { camTipped = true; hint('Drag to turn the view. Two fingers: pinch to zoom, drag to pan', 2200); }
+  if (on && !camTipped) { camTipped = true; hint('Drag to turn the view, pinch to zoom, two fingers to pan. Double-tap the eye to fit everything on screen', 3600); }
 }
-{ const b = $('bCam'); let latched = false;
+// fit everything in the space between the top bar and the bottom panels
+function fitView(front) {
+  const D = shownV(), P = D.filter((_, i) => !isHid(i));
+  if (sdfMode && SDF.length) { const b = sdfTight(sdfPrep()); if (b) P.push(...b); } if (boidOn && RIG) for (const j of rigJ(RIG, posing())) P.push(j.h, j.t);
+  if (!P.length) P.push([-1, 0, -1], [1, 1, 1]); const box = new THREE.Box3().setFromPoints(P.map(p => new THREE.Vector3(...p))), c = box.getCenter(new THREE.Vector3());
+  const dir = front ? new THREE.Vector3(0, 0.06, 1).normalize() : cam.position.clone().sub(controls.target).normalize(), z = dir.clone(), x = new THREE.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x);
+  const top = boidOn ? 165 : 115, bot = 130, t = Math.tan(cam.fov * Math.PI / 360), ty = t * Math.max(0.3, 1 - (top + bot) / innerHeight), tx = t * cam.aspect * 0.9; let d = 0.3;
+  for (const p of P) { const v = new THREE.Vector3(...p).sub(c), f = v.dot(z); d = Math.max(d, f + Math.abs(v.dot(x)) / tx, f + Math.abs(v.dot(y)) / ty); }
+  c.addScaledVector(y, (top - bot) / innerHeight * t * d); controls.target.copy(c); cam.position.copy(c).addScaledVector(dir, d * 1.04); controls.update(); wake(); $('viewS').value = Math.round(camAz());
+}
+{ const b = $('bCam'); let latched = false, last = 0;
+  b.addEventListener('pointerdown', () => { const n = performance.now(); if (n - last < 320) { last = 0; setTimeout(() => { fitView(); hint('Fitted to the screen', 1000); }, 0); } else last = n; });
   b.addEventListener('pointerdown', e => { e.preventDefault(); if (e.pointerType === 'mouse') { latched = !latched; setCam(latched); } else setCam(true); });
   const off = e => { if (e.pointerType !== 'mouse') setCam(false); };
   b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
@@ -650,7 +725,7 @@ $('bUndo').onclick = undo; $('bRedo').onclick = redo;
 $('cDone').onclick = () => { chain = []; rebuild(); };
 $('cDesel').onclick = () => clearSel();
 $('cBack').onclick = () => { if (backOK()) primOpen(lastPrim); };
-$('cDel').onclick = deleteSel;
+$('cDel').onclick = deleteSel; $('cExt').onclick = doExtrude;
 // mirror: tap to turn on or off; hold to turn centre snapping on or off
 function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.setAttribute('aria-pressed', String(mirOn)); b.classList.toggle('snap', cSnap);
   b.title = (mirOn ? 'Mirror on' : 'Mirror off') + ' · centre snapping ' + (cSnap ? 'on' : 'off') + ' (hold to change)'; mirPlane.visible = mirOn; }
@@ -663,20 +738,20 @@ function mirrorUI() { const b = $('bMir'); b.classList.toggle('on', mirOn); b.se
 function ctxBar() {
   const n = selCount(), c = $('ctx');
   $('cConv').hidden = true;
-  if (boidOn && RIG && boidTab !== 'model') { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cDesel', 'cDel']) $(id).hidden = true; c.hidden = true; return; }
-  if (sdfMode) { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cDesel', 'cDel']) $(id).hidden = true; $('cConv').hidden = !SDF.length || sdfSel >= 0; c.hidden = $('cConv').hidden; return; }
+  if (boidOn && RIG && boidTab !== 'model') { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cExt', 'cDesel', 'cDel']) $(id).hidden = true; c.hidden = true; return; }
+  if (sdfMode) { for (const id of ['cBack', 'cChain', 'cDone', 'cSelN', 'cExt', 'cDesel', 'cDel']) $(id).hidden = true; $('cConv').hidden = !SDF.length || sdfSel >= 0; c.hidden = $('cConv').hidden; return; }
   $('cChain').hidden = $('cDone').hidden = !chain.length;
-  $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; const bk = backOK() && !primEdit && !n && !chain.length; /* Back only shows when nothing else needs the bar */ $('cBack').hidden = !bk;
+  $('cSelN').hidden = $('cDesel').hidden = $('cDel').hidden = !n; $('cExt').hidden = !sel.f.size; const bk = backOK() && !primEdit && !n && !chain.length; /* Back only shows when nothing else needs the bar */ $('cBack').hidden = !bk;
   if (bk) { $('cBack').textContent = '‹ Back to ' + lastPrim.name; $('cBack').title = 'Back to ' + lastPrim.name + '\'s sliders'; }
   $('cChain').textContent = chain.length < 3 ? 'Tap ' + (3 - chain.length) + ' more point' + (chain.length === 2 ? '' : 's') : 'Tap the first point to close the face';
   const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
-  $('cSelN').textContent = [sel.f.size && pl(sel.f.size, 'face'), sel.e.size && pl(sel.e.size, 'line'), !sel.f.size && sel.p.size && pl(sel.p.size, 'point')].filter(Boolean).join(' · ') + ' selected'; c.hidden = !!primEdit || (!chain.length && !n && !bk);
+  $('cSelN').textContent = [sel.f.size && pl(sel.f.size, 'face'), sel.e.size && pl(sel.e.size, 'line'), !sel.f.size && sel.p.size && pl(sel.p.size, 'point')].filter(Boolean).join(' · '); c.hidden = !!primEdit || (!chain.length && !n && !bk);
 }
 let hintT = 0; function hint(m, ms = 2000) { const h = $('hint'); h.textContent = m; h.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('show'), ms); }
 
 
 // ---------- Menu (top right): New, Load, Save, Import, shading and colour themes ----------
-function menuOpen() { $('menu').hidden = false; syncThemeUI(); syncShadeUI(); setTimeout(() => $('mClose').focus(), 0); }
+function menuOpen() { $('menu').hidden = false; syncExport(); syncThemeUI(); syncShadeUI(); setTimeout(() => $('mClose').focus(), 0); }
 function menuClose() { $('menu').hidden = true; }
 $('bMenu').onclick = menuOpen; $('mClose').onclick = menuClose;
 $('menu').addEventListener('pointerdown', e => { if (e.target === $('menu')) menuClose(); });
@@ -691,10 +766,13 @@ function zip1(name, d) { const n = new TextEncoder().encode(name), crc = crc32(d
   const E = new DataView(new ArrayBuffer(22)); E.setUint32(0, 0x06054b50, true); E.setUint16(8, 1, true); E.setUint16(10, 1, true); E.setUint32(12, 46 + n.length, true); E.setUint32(16, 30 + n.length + d.length, true);
   return new Blob([L, n, d, C, n, E], { type: 'application/zip' }); }
 async function download(blob, name) {
-  if (!(window.claude && window.claude.use)) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return hint('Saved ' + name, 2200); }
-  const d = await window.claude.use('downloads'); if (!d) return hint('Saving files isn\'t available in this view', 3000);
-  try { await d.save({ filename: name + '.zip', data: zip1(name, new Uint8Array(await blob.arrayBuffer())) }); hint('Saved ' + name + '.zip. Unzip it to get your project', 3500); }
-  catch (e) { hint('Not saved', 1800); }
+  if (!(window.claude && window.claude.use)) {
+    // installed on the home screen, iPhones can't download from a link, so offer the share sheet (Save to Files) instead
+    if (matchMedia('(display-mode: standalone)').matches && navigator.canShare) { const fl = new File([blob], name, { type: blob.type }); if (navigator.canShare({ files: [fl] })) { try { await navigator.share({ files: [fl] }); return true; } catch (e) { if (e.name === 'AbortError') { hint('Not saved', 1600); return false; } } } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); hint('Saved ' + name, 2200); return true; }
+  const d = await window.claude.use('downloads'); if (!d) { hint('Saving files isn\'t available in this view', 3000); return false; }
+  try { await d.save({ filename: name + '.zip', data: zip1(name, new Uint8Array(await blob.arrayBuffer())) }); hint('Saved ' + name + '.zip. Unzip it to get ' + name, 3500); return !name.endsWith('.glb'); }
+  catch (e) { hint('Not saved', 1800); return false; }
 }
 async function unzip(file) {      // the first file inside a .zip (claude.ai saves arrive zipped)
   const u = new Uint8Array(await file.arrayBuffer()), dv = new DataView(u.buffer); let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
@@ -727,6 +805,58 @@ $('fLoad').onchange = async () => { const f = $('fLoad').files[0]; if (!f) retur
     if (meta.cam && meta.cam.length === 6) { cam.position.fromArray(meta.cam, 0); controls.target.fromArray(meta.cam, 3); controls.update(); }
     rebuild(); sdfSync(); hint('Opened ' + f.name + (new TextDecoder().decode(u.subarray(0, 8)) === 'POLYGO01' ? ' (from an earlier Polygo; its sculpt isn\'t loaded)' : ''), 3200);
   } catch (e) { console.error(e); hint('That file couldn\'t be opened as a Polygo project', 3200); } };
+// ---- Export: a .glb for games and other 3D apps ----
+/*GLB*/
+// Plain data in, bytes out. Y is up, the front faces +Z, one unit is one metre (what glTF expects).
+// parts: [{ name, P: points, F: faces, W: [[bone, weight, bone2]] or null }]; bones: [{ name, parent, at: [x, y, z] }] or null
+function makeGLB({ name, parts, smooth, bones, version }) {
+  const bufs = [], views = [], acc = []; let off = 0;
+  const add = (arr, type, comp, target, mm) => { const u = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); bufs.push([off, u]); views.push({ buffer: 0, byteOffset: off, byteLength: u.length, ...(target ? { target } : {}) }); off += (u.length + 3) & ~3;
+    const n = { SCALAR: 1, VEC3: 3, VEC4: 4, MAT4: 16 }[type], a = { bufferView: views.length - 1, componentType: comp, count: arr.length / n, type };
+    if (mm) { a.min = [0, 1, 2].map(k => { let v = Infinity; for (let i = k; i < arr.length; i += 3) v = Math.min(v, arr[i]); return v; }); a.max = [0, 1, 2].map(k => { let v = -Infinity; for (let i = k; i < arr.length; i += 3) v = Math.max(v, arr[i]); return v; }); }
+    return acc.push(a) - 1; };
+  const nodes = [], meshes = [], roots = [], mats = [], matIx = {};
+  const material = open => matIx[open] ?? (matIx[open] = mats.push({ name: open ? 'Polygo two-sided' : 'Polygo', pbrMetallicRoughness: { baseColorFactor: [0.9, 0.9, 0.88, 1], metallicFactor: 0, roughnessFactor: 0.75 }, ...(open ? { doubleSided: true } : {}) }) - 1);
+  let tris = 0, points = 0; const unit = n => { const l = Math.hypot(n[0], n[1], n[2]); return l > 1e-12 ? n.map(v => v / l) : [0, 1, 0]; };
+  for (const p of parts) { const pos = [], nor = [], jo = [], we = [], ix = []; if (!p.F.length) continue;
+    const put = (i, n) => { pos.push(...p.P[i]); nor.push(...n); if (bones) { const [a, w, b] = p.W[i], two = b !== a && w < 1; jo.push(a, two ? b : 0, 0, 0); we.push(two ? w : 1, two ? 1 - w : 0, 0, 0); } return pos.length / 3 - 1; };
+    if (smooth) { const sum = new Map(); for (const f of p.F) { const n = CORE.normal(p.P, f); for (const i of f) { const s = sum.get(i) || [0, 0, 0]; sum.set(i, [s[0] + n[0], s[1] + n[1], s[2] + n[2]]); } }
+      const at = new Map([...sum].map(([i, n]) => [i, put(i, unit(n))])); for (const f of p.F) for (const t of CORE.triangulate(p.P, f)) ix.push(at.get(t[0]), at.get(t[1]), at.get(t[2])); }
+    else for (const f of p.F) { const n = unit(CORE.normal(p.P, f)), at = new Map(f.map(i => [i, put(i, n)])); for (const q of CORE.triangulate(p.P, f)) ix.push(at.get(q[0]), at.get(q[1]), at.get(q[2])); }
+    const open = [...CORE.edges(p.F).values()].some(e => e.faces.length === 1), n = pos.length / 3; tris += ix.length / 3; points += n;
+    const attributes = { POSITION: add(new Float32Array(pos), 'VEC3', 5126, 34962, true), NORMAL: add(new Float32Array(nor), 'VEC3', 5126, 34962) };
+    if (bones) { attributes.JOINTS_0 = add(new Uint8Array(jo), 'VEC4', 5121, 34962); attributes.WEIGHTS_0 = add(new Float32Array(we), 'VEC4', 5126, 34962); }
+    const indices = add(n > 65534 ? new Uint32Array(ix) : new Uint16Array(ix), 'SCALAR', n > 65534 ? 5125 : 5123, 34963);
+    meshes.push({ name: p.name, primitives: [{ attributes, indices, material: material(open) }] }); roots.push(nodes.push({ name: p.name, mesh: meshes.length - 1, ...(bones ? { skin: 0 } : {}) }) - 1); }
+  let skins;
+  if (bones) { const b0 = nodes.length, ibm = new Float32Array(bones.length * 16);
+    bones.forEach((b, i) => { const o = b.parent < 0 ? [0, 0, 0] : bones[b.parent].at; nodes.push({ name: b.name, translation: b.at.map((v, k) => v - o[k]) }); ibm.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -b.at[0], -b.at[1], -b.at[2], 1], i * 16); });
+    bones.forEach((b, i) => { if (b.parent < 0) roots.push(b0 + i); else (nodes[b0 + b.parent].children ||= []).push(b0 + i); });
+    skins = [{ name: 'Boid', skeleton: b0 + bones.findIndex(b => b.parent < 0), joints: bones.map((_, i) => b0 + i), inverseBindMatrices: add(ibm, 'MAT4', 5126) }]; }
+  const json = { asset: { version: '2.0', generator: 'Polygo v' + version + ' by itemnaut' }, scene: 0, scenes: [{ name, nodes: roots }], nodes, meshes, materials: mats, ...(skins ? { skins } : {}), accessors: acc, bufferViews: views, buffers: [{ byteLength: off }] };
+  const j = new TextEncoder().encode(JSON.stringify(json)), jl = (j.length + 3) & ~3, out = new Uint8Array(12 + 8 + jl + 8 + off), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.fill(32, 20, 20 + jl); out.set(j, 20);
+  dv.setUint32(20 + jl, off, true); dv.setUint32(24 + jl, 0x004E4942, true); for (const [o, u] of bufs) out.set(u, 28 + jl + o);
+  return { bytes: out, tris, points };
+}
+/*END GLB*/
+let expRig = true;                   // with the skeleton (rest pose), or as posed without one
+function exportGLB(name) {
+  const rigged = boidOn && !!RIG && expRig, posed = boidOn && !!RIG && !expRig, J = posed ? rigJ(RIG, true) : null; if (RIG) fixWeights();
+  const parts = PARTS.filter(p => !p.hidden).map(p => { const ix = new Map(), P = [], W = [], Fs = F.filter(f => VP[f[0]] === p.id).map(f => f.map(i => { if (!ix.has(i)) { ix.set(i, P.length); P.push(J ? skinP(V[i], VB[i], J) : V[i]); W.push(VB[i]); } return ix.get(i); })); return { name: p.name, P, F: Fs, W: rigged ? W : null }; });
+  if (SDF.length) { const was = boidTab; boidTab = 'model'; let m; try { m = sdfToMesh(SDF_CELLS[sdfDetail] || SDF_CELLS[0]); } finally { boidTab = was; }   // convert in the rest pose, then pose it like a mesh
+    const W = RIG && boidOn ? sdfWeights(m) : null; parts.push({ name: 'SDF', P: J ? m.P.map((p, i) => skinP(p, W[i], J)) : m.P, F: m.F, W: rigged ? W : null }); }
+  if (!parts.some(p => p.F.length)) return null;
+  const bones = rigged ? rigJ(RIG, false).map((j, i) => ({ name: BONES[i].n.replace('.', '_'), parent: BONES[i].p, at: j.rh })) : null;
+  return makeGLB({ name, parts, smooth: SMOOTH, bones, version: VERSION });
+}
+function syncExport() { $('mExpRig').hidden = !(boidOn && RIG); document.querySelectorAll('#mExpRig button').forEach(b => { const on = (b.dataset.r === '1') === expRig; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); }
+document.querySelectorAll('#mExpRig button').forEach(b => b.onclick = () => { expRig = b.dataset.r === '1'; syncExport(); });
+try { $('mExpName').value = localStorage.getItem('polygo.name') || ''; } catch (e) {}
+$('mExport').onclick = async () => { const name = $('mExpName').value.trim().replace(/[^\p{L}\p{N} _-]+/gu, '').replace(/\s+/g, '-').toLowerCase() || 'polygo-model'; try { localStorage.setItem('polygo.name', $('mExpName').value.trim()); } catch (e) {}
+  menuClose(); let r; try { r = exportGLB(name); } catch (e) { console.error(e); return hint('Something went wrong making the GLB. Your model is safe', 3200); }
+  if (!r) return hint('Nothing to export yet: make some faces or add a shape first', 2800);
+  if (await download(new Blob([r.bytes], { type: 'model/gltf-binary' }), name + '.glb')) hint('Exported ' + name + '.glb: ' + r.tris.toLocaleString() + ' triangles, ' + Math.max(1, Math.round(r.bytes.length / 1024)).toLocaleString() + ' KB', 4000); };
 // Import: brings a model into the scene as editable points and faces (added to what's there)
 $('mImport').onclick = () => { menuClose(); $('fImport').value = ''; $('fImport').click(); };
 function parseOBJ(text) { const P = [], Fs = [];
@@ -838,7 +968,7 @@ function lassoSelect(P) {
   const inside = new Set(); V.forEach((p, i) => { if (isHid(i)) return; const s = scr(p); if (s[2] <= 1 && inPoly(s[0], s[1], P)) inside.add(i); });
   if (!inside.size) return hint('Nothing inside that loop', 1400);
   let nf = 0; F.forEach((f, fi) => { if (f.every(i => inside.has(i))) { sel.f.add(fi); nf++; } });
-  for (const i of inside) sel.p.add(i);
+  pulled = null; for (const i of inside) sel.p.add(i);
   rebuild(); hint('Selected ' + inside.size + (inside.size === 1 ? ' point' : ' points') + (nf ? ' and ' + nf + (nf === 1 ? ' face' : ' faces') : ''), 1600);
 }
 
@@ -848,7 +978,7 @@ const XF = { pts: new Map(), on: false };
 function xfGeo() { const [a, b] = [...XF.pts.values()]; return { ang: Math.atan2(b[1] - a[1], b[0] - a[0]), dist: Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; }
 function startXF() {
   const verts = selVerts(); if (!verts.size) return;
-  const twins = new Map(); if (mirOn) for (const v of verts) { const t = CORE.twin(V, v, MIR_EPS); if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); }
+  const twins = new Map(); if (mirOn) { const tw = CORE.twins(V, MIR_EPS); for (const v of verts) { const t = tw[v]; if (t >= 0 && t !== v && !verts.has(t)) twins.set(t, v); } }
   const c = [...verts].reduce((s, v) => s.add(new THREE.Vector3(...V[v])), new THREE.Vector3()).multiplyScalar(1 / verts.size);
   const plane = viewPlaneAt(c), g = xfGeo(), m0 = onPlane(g.mid[0], g.mid[1], plane); if (!m0) return;
   controls.enabled = false;
@@ -864,9 +994,9 @@ function moveXF() {
   const q = new THREE.Quaternion().setFromAxisAngle(XF.axis, -da), v = new THREE.Vector3();
   for (const i of XF.verts) { const s = XF.start.get(i); v.set(s[0], s[1], s[2]).sub(XF.c).multiplyScalar(k).applyQuaternion(q).add(XF.c).add(t); V[i] = [v.x, v.y, v.z]; }
   for (const [tw, i] of XF.twins) V[tw] = mp(V[i]);
-  rebuild(); hint('Turn ' + Math.round(da * 180 / Math.PI) + '° · size ' + Math.round(k * 100) + '%', 900);
+  rebuildSoon(); hint('Turn ' + Math.round(da * 180 / Math.PI) + '° · size ' + Math.round(k * 100) + '%', 900);
 }
-function endXF() { XF.on = false; XF.sdf = false; XF.roll = false; }
+function endXF() { if (rq) rebuild(); XF.on = false; XF.sdf = false; XF.roll = false; }
 el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (XF.pts.size === 2 && !camOn) { if (boidOn && RIG && boidTab !== 'model') { if (boidTab === 'pose' && selBone >= 0) startRollXF(); } else if (sdfMode) { if (sdfSel >= 0) startSdfXF(); } else if (mode === 'select' && selCount() && !primEdit) startXF(); } else if (XF.pts.size > 2 && XF.on) endXF(); });
 el.addEventListener('pointermove', e => { if (!XF.pts.has(e.pointerId)) return; XF.pts.set(e.pointerId, [e.clientX, e.clientY]); if (XF.on && XF.pts.size === 2) XF.roll ? moveRollXF() : XF.sdf ? moveSdfXF() : moveXF(); });
@@ -1031,8 +1161,8 @@ $('pDel').onclick = () => { const T = ticked(partState()); if (!T.length) return
 // in JS for picking and for "Convert to polygons" (surface nets, which gives quads).
 const SDF_MAX = 16, SDF_T = { sphere: 0, cube: 1, cylinder: 2, cone: 3, torus: 4 };
 const SDF_DEF = { sphere: { w: 1, h: 1, d: 1, round: 0 }, cube: { w: 1, h: 1, d: 1, round: 0.06 }, cylinder: { w: 1, h: 1.2, d: 1, round: 0.04 }, cone: { w: 1, h: 1.2, d: 1, round: 0 }, torus: { w: 1.4, h: 0.4, d: 1, round: 0 } };
-let sdfDetail = 0, sdfEditSaved = false, sdfPop = null;
-try { sdfDetail = +(localStorage.getItem('polygo.sdfDetail') || 0) || 0; } catch (e) {}
+let sdfDetail = 1, sdfEditSaved = false, sdfPop = null;
+try { sdfDetail = +(localStorage.getItem('polygo.sdfDetail') ?? 1); } catch (e) {}
 // shape → numbers: a = [type, op, blend, rounding], b = sizes (sphere r; box half sizes; cylinder r, half height;
 // cone base r, half height; torus ring R, tube r)
 function sdfNums(s, f = 1) {
@@ -1137,6 +1267,7 @@ function ghostLines(s, out, col) {
   for (const [, e] of CORE.edges(g.F)) { out.p.push(...P[e.a], ...P[e.b]); out.c.push(col.r, col.g, col.b, col.r, col.g, col.b); }
 }
 function sdfSync() {
+  wake();
   const PS = sdfPrep(), n = Math.min(PS.length, SDF_MAX); sdfUni.uN.value = n; sdfUni.uMir.value = mirOn ? 1 : 0; sdfUni.uSel.value = sdfSel;
   sdfUni.uSelCol.value.set(css('--accent2') || '#ffc20e');
   const SV = sdfView(); for (let i = 0; i < n; i++) { const P = PS[i], s = SV[i];
@@ -1220,6 +1351,27 @@ $('sDup').onclick = () => { const s = SDF[sdfSel]; if (!s) return; if (SDF.lengt
 $('sDel').onclick = () => sdfDelete();
 function sdfDelete() { if (sdfSel < 0) return; save(); const n = SDF[sdfSel].name; SDF.splice(sdfSel, 1); sdfSel = -1; sdfSync(); hint('Deleted ' + n, 1200); }
 // Convert: surface nets over the field gives a quad mesh; it becomes a new part and the SDF shapes are cleared
+// the box that really holds the surface (the shader's box is much roomier)
+function sdfTight(PS) { const [lo, hi] = sdfBounds(PS), n = 34, st = lo.map((v, k) => (hi[k] - v) / n), r = Math.hypot(...st) / 2, a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const p = [lo[0] + (i + .5) * st[0], lo[1] + (j + .5) * st[1], lo[2] + (k + .5) * st[2]];
+    if (mapJ(PS, p) <= r) for (let q = 0; q < 3; q++) { a[q] = Math.min(a[q], p[q] - st[q] / 2); b[q] = Math.max(b[q], p[q] + st[q] / 2); } }
+  return a[0] > b[0] ? null : [a, b]; }
+function sdfToMesh(n) {              // the SDF shapes as an even quad mesh; also which shape each point sits on
+  const PS = sdfPrep(), box = PS.length && sdfTight(PS); if (!box) return { P: [], F: [], near: [] };
+  const [lo, hi] = box, h = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / n;
+  // a column of cells is centred on x = 0, so a symmetric model converts to a symmetric mesh with points on the centre line
+  const w = Math.max(Math.abs(lo[0]), Math.abs(hi[0])), both = lo[0] < 0 && hi[0] > 0, m0 = Math.ceil(w / h) + 0.5; if (both) { lo[0] = -m0 * h; hi[0] = m0 * h; }
+  const f = p => mapJ(PS, p), m = surfaceNets(f, lo, hi, (hi[0] - lo[0] > hi[1] - lo[1] && hi[0] - lo[0] > hi[2] - lo[2] ? (hi[0] - lo[0]) : Math.max(hi[1] - lo[1], hi[2] - lo[2])) / h);
+  const nb = m.P.map(() => new Set()); for (const q of m.F) q.forEach((v, i) => { const u = q[(i + 1) % 4]; nb[v].add(u); nb[u].add(v); });
+  const e = h * 0.02, settle = p => { for (let s = 0; s < 2; s++) { const d = f(p), g = [0, 1, 2].map(k => { const a = p.slice(), b = p.slice(); a[k] += e; b[k] -= e; return (f(a) - f(b)) / (2 * e); }), l = Math.max(0.25, CORE.dot(g, g)), t = Math.max(-h / 2, Math.min(h / 2, d)) / l; p = p.map((v, k) => v - g[k] * t); } return p; };
+  for (let it = 0; it < 4; it++) { const Q = m.P.map((p, i) => { if (!nb[i].size) return p; const c = [0, 0, 0]; for (const j of nb[i]) for (let k = 0; k < 3; k++) c[k] += m.P[j][k] / nb[i].size; return settle(p.map((v, k) => v + (c[k] - v) * 0.5)); }); m.P = Q; }
+  for (const p of m.P) if (Math.abs(p[0]) < h * 1e-3) p[0] = 0;
+  const near = m.P.map(p => { let b = 0, bd = 1e9; PS.forEach((S, k) => { let d = Math.abs(primJ(S, p)); if (mirOn) d = Math.min(d, Math.abs(primJ(S, [-p[0], p[1], p[2]]))); if (d < bd) { bd = d; b = k; } }); return b; });
+  return { ...m, near }; }
+// bones for a converted mesh: a shape you bound by hand keeps its bone; everything else goes by the nearest bone
+function sdfWeights(m) { const J = rigJ(RIG, false); return m.P.map((p, i) => { const s = SDF[m.near[i]], b = s && s.bone ? boneIx(s.bone) : -1; if (b < 0) return autoW(p, J);
+  const t = mirOn && p[0] * s.pos[0] < 0 ? BONES[b].tw : b; return [t, 1, t]; }); }
+const SDF_CELLS = [28, 40, 60];
 function surfaceNets(f, lo, hi, n) {
   const hs = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / n, o = lo.map(v => v - hs), N = [0, 1, 2].map(a => Math.ceil((hi[a] - lo[a]) / hs) + 3);
   const val = new Float32Array(N[0] * N[1] * N[2]), id = (i, j, k) => i + N[0] * (j + N[1] * k);
@@ -1244,11 +1396,9 @@ function surfaceNets(f, lo, hi, n) {
   return { P, F: Fs };
 }
 function sdfConvert() {
-  if (!SDF.length) return; if (posing()) setBoidTab('model'); const PS = sdfPrep(), [lo, hi] = sdfBounds(PS), n = [16, 26, 40][sdfDetail] || 16;
-  const m = surfaceNets(p => mapJ(PS, p), lo, hi, n); if (!m.F.length) return hint('There\'s no surface to convert (is everything subtracted?)', 2600);
-  save(); const pid = newPart(nameFor('SDF')), base = V.length; m.P.forEach(p => { V.push(p); VP.push(pid); }); m.F.forEach(f => F.push(f.map(i => i + base)));
-  if (RIG) { const J = rigJ(RIG, false), bs = SDF.map(s => shapeBone(s, J)); fixWeights();      // each new point takes the bone of the shape it sits on
-    for (let i = base; i < V.length; i++) { let bi = 0, bd = 1e9; PS.forEach((P, k) => { const d = Math.abs(primJ(P, V[i])); if (d < bd) { bd = d; bi = k; } }); VB[i] = [bs[bi], 1, bs[bi]]; } }
+  if (!SDF.length) return; if (posing()) setBoidTab('model');
+  const m = sdfToMesh(SDF_CELLS[sdfDetail] || SDF_CELLS[0]); if (!m.F.length) return hint('There\'s no surface to convert (is everything subtracted?)', 2600);
+  save(); if (RIG) fixWeights(); const pid = newPart(nameFor('SDF')), base = V.length, W = RIG ? sdfWeights(m) : null; m.P.forEach((p, i) => { V.push(p); VP.push(pid); if (W) VB[base + i] = W[i]; }); m.F.forEach(f => F.push(f.map(i => i + base)));
   SDF = []; sdfSel = -1; setSdfMode(false, true); hint('Converted to polygons: ' + m.F.length + ' faces, as part "' + partOf(pid).name + '". Undo brings the SDF shapes back', 3200);
 }
 $('cConv').onclick = sdfConvert; $('mConv').onclick = () => { menuClose(); sdfConvert(); };
@@ -1347,7 +1497,7 @@ function pickBone(x, y) {
 function refreshRig() { rebuild(); sdfSync(); drawRig(); rigPanel(); }
 function selectBone(b) { selBone = b; rigEditSaved = false; refreshRig(); }
 // Boid tab: lengths (left and right together); the mesh and SDF shapes follow
-let rigEditSaved = false;
+let rigEditSaved = false, rr = 0; const refreshSoon = () => { if (!rr) rr = requestAnimationFrame(() => { rr = 0; refreshRig(); }); };
 function setBoneLen(b, L) {
   fixWeights(); const B = BONES[b], J0 = rigJ(RIG, false); L = Math.max(0.02, Math.min(4, L)); RIG.len[B.n] = L; RIG.len[BONES[B.tw].n] = L; const J1 = rigJ(RIG, false);
   V = V.map((p, i) => retarget(p, VB[i], J0, J1)); SDF.forEach(s => { s.pos = moveWith(J0[shapeBone(s, J0)], J1[shapeBone(s, J0)], s.pos); });
@@ -1373,7 +1523,7 @@ function startRollXF() { const J = rigJ(RIG, true), j = J[selBone]; Object.assig
 function moveRollXF() { const g = xfGeo(); let da = g.ang - XF.g0.ang; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
   if (!XF.saved) { if (Math.abs(da) < 0.06) return; save(); XF.saved = true; MT.moved = true; }
   const J = XF.J0, b = selBone, Rw = qmul(qaxis(XF.axis, -da), J[b].R); setPose(b, qnrm(BONES[b].p < 0 ? Rw : qmul(qinv(J[BONES[b].p].R), Rw)));
-  refreshRig(); hint('Twist ' + Math.round(da * 180 / Math.PI) + '°', 800); }
+  refreshSoon(); hint('Twist ' + Math.round(da * 180 / Math.PI) + '°', 800); }
 // touches in the Boid and Pose tabs
 function rigDown(e) { down = { id: e.pointerId, x: e.clientX, y: e.clientY, rig: true, b: pickBone(e.clientX, e.clientY), moved: false }; }
 function rigMove(e) {
@@ -1385,10 +1535,10 @@ function rigMove(e) {
   if (d.lasso) { const l = d.lasso[d.lasso.length - 1]; if (Math.hypot(e.clientX - l[0], e.clientY - l[1]) > 4) { d.lasso.push([e.clientX, e.clientY]); drawLasso(d.lasso); } return; }
   if (!d.mode) return;
   if (!d.saved) { save(); d.saved = true; }
-  if (d.mode === 'len') { const j = d.J0[d.b], p = onPlane(e.clientX, e.clientY, d.plane); if (!p) return; setBoneLen(d.b, vdot(vsub([p.x, p.y, p.z], j.rh), j.dir)); refreshRig();
+  if (d.mode === 'len') { const j = d.J0[d.b], p = onPlane(e.clientX, e.clientY, d.plane); if (!p) return; setBoneLen(d.b, vdot(vsub([p.x, p.y, p.z], j.rh), j.dir)); refreshSoon();
     hint(BONES[d.b].label + ': ' + RIG.len[BONES[d.b].n].toFixed(2), 700); }
-  else if (d.mode === 'turn') { poseToward(d, e.clientX, e.clientY); refreshRig(); }
-  else if (d.mode === 'root' && d.p0) { const p = onPlane(e.clientX, e.clientY, d.plane); if (!p) return; RIG.root = [d.root0[0] + p.x - d.p0.x, d.root0[1] + p.y - d.p0.y, d.root0[2] + p.z - d.p0.z]; refreshRig(); }
+  else if (d.mode === 'turn') { poseToward(d, e.clientX, e.clientY); refreshSoon(); }
+  else if (d.mode === 'root' && d.p0) { const p = onPlane(e.clientX, e.clientY, d.plane); if (!p) return; RIG.root = [d.root0[0] + p.x - d.p0.x, d.root0[1] + p.y - d.p0.y, d.root0[2] + p.z - d.p0.z]; refreshSoon(); }
 }
 function rigUp(d, e) {
   if (d.lasso) { drawLasso(null); if (e.type !== 'pointercancel') bindLasso(d.lasso); return; }
@@ -1409,17 +1559,16 @@ $('rLen').oninput = () => { if (selBone < 0) return; if (!rigEditSaved) { save()
 $('rA').onclick = () => { if (boidTab === 'pose') { if (selBone < 0) return; save(); setPose(selBone, qI()); if (selBone === 0) RIG.root = [0, 0, 0]; refreshRig(); }
   else { save(); VB = []; SDF.forEach(s => delete s.bone); fixWeights(); refreshRig(); hint('Everything is bound to its nearest bone again', 1800); } };
 $('rB').onclick = () => { if (boidTab === 'pose') { save(); RIG.pose = {}; RIG.root = [0, 0, 0]; refreshRig(); hint('Back to the rest pose', 1200); }
-  else ask('Put every bone back to its starting length? The mesh follows.', () => { save(); fixWeights(); const J0 = rigJ(RIG, false); RIG.len = newRig().len; const J1 = rigJ(RIG, false);
+  else ask('Put every bone back to its starting length? The mesh follows.', 'Reset').then(ok => { if (!ok) return; save(); fixWeights(); const J0 = rigJ(RIG, false); RIG.len = newRig().len; const J1 = rigJ(RIG, false);
     V = V.map((p, i) => retarget(p, VB[i], J0, J1)); SDF.forEach(s => { const b = shapeBone(s, J0); s.pos = moveWith(J0[b], J1[b], s.pos); }); refreshRig(); }); };
 // switching Boid on and the tabs
 function setBoidTab(t) { boidTab = t; cancelDown(); selBone = t === 'model' ? -1 : selBone; if (primEdit) primClose(true);
-  document.querySelectorAll('#boidTabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('#boidTabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); syncExport();
   document.body.classList.toggle('rigging', boidOn && t !== 'model'); chain = []; clearSel(false); sdfSel = -1; refreshRig(); saveSoon(); }
 function setBoid(on, quiet) {
   boidOn = on; const first = on && !RIG; if (first) RIG = newRig();
   $('mBoid').setAttribute('aria-checked', String(on)); $('boidTabs').hidden = !on; document.body.classList.toggle('boid', on);
-  if (first && !quiet) { controls.target.set(0, 0.95, 0); cam.position.set(0, 1.25, 4.4); controls.update(); }
-  setBoidTab(on ? boidTab : 'model');
+  setBoidTab(on ? boidTab : 'model'); if (first && !quiet) fitView(true);
   if (!quiet) hint(on ? 'Boid: Model builds on the rig, Boid sets bone lengths and binding, Pose poses it' : 'Boid off', 3000);
 }
 $('mBoid').onclick = () => setBoid(!boidOn);
@@ -1434,7 +1583,7 @@ $('viewS').addEventListener('input', () => { viewDrag = true; let a = +$('viewS'
 controls.addEventListener('change', () => { if (!viewDrag) $('viewS').value = Math.round(camAz()); });
 
 // ---- start ----
-function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
+function resize() { wake(); renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
   for (const l of [wires, selWires, chainLine, boneLines]) l.material.resolution.set(innerWidth, innerHeight);
   mirror.getRenderTarget().setSize(...mirrorRes()); }
 addEventListener('resize', resize); resize();
@@ -1442,9 +1591,10 @@ try { const s = JSON.parse(localStorage.getItem('polygo.v24') || 'null'); if (s 
     if (s.rig && s.rig.len) { RIG = s.rig; if (Array.isArray(s.vb) && s.vb.length === V.length) VB = s.vb; } if (s.boidOn) startBoid = s.boidTab || 'model'; mirOn = !!s.mirOn; cSnap = s.cSnap !== false; } } catch (e) {}
 try { SMOOTH = localStorage.getItem('polygo.shade') === 'smooth'; } catch (e) {} faceMat.flatShading = !SMOOTH;
 mirrorUI(); applyTheme(theme); setMode('draw'); renderShapes(); if (startSdf) setSdfMode(true, true); else sdfSync(); if (startBoid) { boidTab = startBoid; setBoid(true, true); } $('viewS').value = Math.round(camAz());
-controls.enabled = false;
+if (V.length || SDF.length) fitView(); controls.enabled = false;
 hint(V.length ? 'Welcome back. Hold the eye (bottom left) to move the view' : 'Tap to place points. Tap the first point again to make a face. Hold the eye (bottom left) to move the view', 4000);
-renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, cam); });
+el.addEventListener('webglcontextrestored', () => { rebuild(); wake(2000); }); wake(2500);
+renderer.setAnimationLoop(() => { if (controls.update()) wake(200); if (performance.now() < awake) renderer.render(scene, cam); });
 
 </script>
 

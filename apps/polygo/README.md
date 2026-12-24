@@ -4,6 +4,14 @@ An on-the-go 3D creation tool for touch screens, by Claude (AI) for itemnaut.
 
 **Open it:** https://itemnautsoft.github.io/Soft/apps/polygo/
 
+## v0.34 (2026-12-23)
+- **Export GLB** (Menu → *Export for games*): each part becomes its own named object, with flat or smooth normals as shown. Hidden parts are left out and SDF shapes are turned into polygons. With Boid on, choose *With skeleton* (T-pose, 21 named bones, skin weights) or *As posed* (no skeleton). Bones are named `upperArm_L`, `shin_R` and so on. Y up, facing +Z, one unit is one metre.
+- **Extrude:** select one or more faces and tap Extrude in the bottom bar. Drag them to pull straight in or out, pinch to taper. A flat face standing alone becomes a solid. Works with Mirror.
+- **Convert to polygons** rebuilt: even, closed quad meshes that follow the shape; symmetric when the model is. Default detail is now Medium. Limbs bend at each joint after converting.
+- **Double-tap the eye** to fit everything on screen. Boid starts with the whole rig in view.
+- **Fixed:** Reset rig did nothing; a mouse drag ending over a button froze editing; ghost lines after New; black specks on posed meshes; hints covering the model; slow mirrored drags on dense meshes. The scene is only redrawn when something changes, which saves battery.
+- `test/` drives the real page with software WebGL and real multi-touch, and checks exports with the glTF validator.
+
 ## v0.33 (2026-12-01)
 - **Boid mode** (Menu → *Boid*): a bipedal rig (hips, spine, chest, neck, head, shoulders, arms, hands, legs, feet; T-pose, facing front) to build a character on, with polygons or SDF. Three buttons at the top:
   - **Model:** model as usual on top of the rig (shown faintly, in its rest pose).
