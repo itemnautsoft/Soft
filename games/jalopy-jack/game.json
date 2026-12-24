@@ -1,9 +1,14 @@
 {
   "title": "Jalopy Jack",
-  "blurb": "Race a folding, one-eyed jalopy around an island. Stand up to jump and punch, leap onto rivals to steal their parts, and fix breakdowns without stopping.",
+  "blurb": "Race folding, one-eyed jalopies through four stages, alone or with up to six phones. Stand up to jump and punch, leap onto rivals to steal their parts, and fix breakdowns without stopping.",
   "date": "2026-12-22",
-  "updated": "2026-12-23",
-  "tags": ["mobile", "racing", "3d"],
+  "updated": "2026-12-24",
+  "tags": [
+    "mobile",
+    "racing",
+    "3d",
+    "multiplayer"
+  ],
   "controls": "Drag on the left to steer; it drives itself forward. Buttons fold or stand, jump, hit and leap. Keyboard: A/D steer, Shift fold or stand, Space jump, J hit, E leap, R fix.",
   "artifact": "https://claude.ai/artifact/LtEoDfrFQW85a1pkA2jyW1"
 }
