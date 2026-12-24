@@ -1,14 +1,14 @@
 {
   "title": "Artome",
-  "blurb": "Make artbooks, sketch journals and process notebooks on your phone: spreads with photos, drawings, annotations, version strips, timelines, spec cards and diagrams, laid out in the style of Japanese game artbooks. Flip through your book in 3D, place it on a table in AR, and export a print-ready PDF.",
+  "blurb": "Make artbooks, sketch journals and process notebooks on your phone. Fill a whole book with photos in one go, turn photographed sketches into clean line art, cut out backgrounds, annotate, and lay out spreads in the style of Japanese game artbooks. Flip through it in 3D or AR, work offline, and export a print-ready PDF.",
   "date": "2026-11-26",
-  "updated": "2026-11-27",
+  "updated": "2026-12-23",
   "tags": [
     "mobile",
     "creative",
     "artbook",
     "photo"
   ],
-  "controls": "Select: drag, corners to resize, round handle to rotate, double-tap to edit. Draw: pen, brush, pencil, marker, eraser (stylus pressure). Annotate: tap a spot and type. Add: elements and whole spread recipes. Frame icon on a photo to reframe it like a camera shot. Cube button: flip through the book in 3D; tap the right page to go forward, the left page to go back. View in AR: place it on a table (Android) or use live camera AR or AR Quick Look (iPhone)",
+  "controls": "Select: tap, drag, corners to resize, double-tap to edit, hold to select several and group them. Wand on a photo: clean up a sketch, keep only the lines, or cut out the background. Draw: pen, brush, pencil, marker, eraser. Annotate: tap a spot and type; notes follow their photo. Add: fill empty frames, elements and spread recipes. Cube button: flip through in 3D, then View in AR",
   "artifact": "https://claude.ai/artifact/BprgYT4zCCkrpKhprEacTC"
 }
