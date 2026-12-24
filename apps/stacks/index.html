@@ -69,7 +69,7 @@ input[type=search],input[type=text],select{min-height:44px;border-radius:12px;bo
 .cap b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:14px}
 .cap span{display:block;color:var(--mute);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{position:absolute;top:8px;left:8px;z-index:3;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
-.badge.n{left:auto;right:8px;background:var(--acc);border-color:var(--acc);color:#fff}
+.badge.n{background:var(--acc);border-color:var(--acc);color:#fff}
 .more{position:absolute;top:2px;right:2px;z-index:4;width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--mute);opacity:0;display:grid;place-items:center}
 .tile:hover .more,.tile:focus-within .more{opacity:1}
 @media(hover:none){.more{opacity:.8}}
@@ -127,6 +127,47 @@ input[type=search],input[type=text],select{min-height:44px;border-radius:12px;bo
 .field{width:100%}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:90;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)}
+/* continue reading */
+.cont:empty{display:none}
+.cont{max-width:1400px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.cont h2{font:600 18px/1.2 var(--read);margin:0 0 10px}
+.crow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;scrollbar-width:none}
+.crow::-webkit-scrollbar{display:none}
+.ccard{flex:0 0 min(270px,78vw);display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);scroll-snap-align:start}
+.ccard:hover{border-color:var(--mute)}
+.cth{position:relative;flex:none;width:48px;height:70px;border-radius:3px;overflow:hidden}
+.cth img{width:100%;height:100%;object-fit:cover;display:block}
+.cth .gen{padding:6px}.cth .gen b{font-size:7px}.cth .gen small{display:none}
+.cin{flex:1;display:grid;gap:3px}
+.cin b{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cin small{color:var(--mute);font-size:13px}
+.pb1{display:block;height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+.pb1>i{display:block;height:100%;background:var(--acc)}
+.cap .pb1{width:64%;margin:5px auto 0;height:3px}
+.toast.act{width:max-content;pointer-events:auto;display:flex;align-items:center;gap:14px;padding:6px 8px 6px 16px}
+.toast:not(.on){pointer-events:none!important}
+.toast button{flex:none;border:0;border-radius:9px;min-height:44px;padding:0 14px;font-weight:700;background:color-mix(in srgb,var(--bg) 18%,transparent);color:inherit}
+.tidy label{display:flex;gap:12px;align-items:center;flex:1;min-height:44px;cursor:pointer}
+.tidy input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.tidy small{display:block}
+/* reader side panel */
+.rnav{position:absolute;right:0;top:0;bottom:0;z-index:6;width:min(380px,100%);background:#211916;color:#efe7df;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.45);padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.rnav[hidden]{display:none}
+.rd.light .rnav{background:#fbf8f4;color:#2a1f24}
+.rnav .nh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rnav .nh .seg{flex:1}.rnav .nh .seg button{flex:1;padding:0 8px}
+.rnav .btn{background:rgba(127,127,127,.14);border-color:rgba(127,127,127,.25);min-height:40px;padding:0 11px}
+.nb{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.nb p{opacity:.75;padding:8px}
+.nl{display:flex;width:100%;min-height:46px;align-items:center;gap:10px;border:0;border-bottom:1px solid rgba(127,127,127,.2);background:none;text-align:left;padding:8px;font-size:15px}
+.nl span{flex:1}.nl small{opacity:.65;font-variant-numeric:tabular-nums}
+.nl.on,.ng button.on{color:#ff8a6e}.rd.light .nl.on,.rd.light .ng button.on{color:#b8321b}
+.nrow{display:flex;align-items:center}.nrow .nl{flex:1}.nrow .btn{min-width:44px;border-color:transparent;background:none}
+.ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ng button{border:0;background:none;padding:0;font-size:13px;font-variant-numeric:tabular-nums}
+.ng button i{display:block;aspect-ratio:var(--a,.68);border-radius:4px;background:rgba(127,127,127,.18) center/contain no-repeat;margin-bottom:3px;outline:2px solid transparent;outline-offset:1px}
+.ng button.on i{outline-color:var(--acc)}
+#rMark[aria-pressed=true] .ico{fill:var(--acc);stroke:var(--acc)}
 /* select */
 .selbar{justify-content:flex-start;align-items:center;max-width:none}
 .selbar .grow{flex:1 1 200px;font-weight:600}
@@ -245,7 +286,7 @@ body.selecting .table{padding-bottom:160px}
 .ropt .btn{background:rgba(127,127,127,.12);border-color:rgba(127,127,127,.25);min-height:40px}
 .ropt .seg button{min-height:38px}
 @media(prefers-reduced-motion:reduce){*{transition-duration:0s!important;animation-duration:0s!important}}
-@media(max-width:600px){.bar .search{order:5;flex-basis:100%;max-width:none}.brand small{display:none}.brand b{font-size:21px}.bar .btn.sm{padding:0 10px}.table{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px 8px}.tile{height:236px}.rbar .hide-s,.bar .hide-s{display:none}}
+@media(max-width:600px){.brand{order:-3}.savechip{order:-2}.bar::before{content:"";order:-1;flex-basis:100%;height:0;margin-top:-7px}.bar .btn{flex:1 0 auto;justify-content:center}.bar .search{order:5;flex:1 1 150px;max-width:none}#sort{order:6;flex:0 1 130px}.brand small{display:none}.brand b{font-size:21px}.bar .btn.sm{padding:0 9px;min-height:44px}.bar{gap:7px}.table{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px 8px}.tile{height:236px}.rbar .hide-s,.bar .hide-s{display:none}}
 </style>
 </head>
 <body>
@@ -266,6 +307,9 @@ body.selecting .table{padding-bottom:160px}
  <symbol id="i-rtl" viewBox="0 0 24 24"><path d="M20 12H5M10 6l-6 6 6 6"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></symbol>
+ <symbol id="i-tidy" viewBox="0 0 24 24"><path d="M4 19h7M4 15h7M4 11h7M15 19V5M15 5l-3 3M15 5l3 3"/></symbol>
+ <symbol id="i-mark" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="7" rx="1"/><rect x="14" y="4" width="6" height="7" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
 </svg>
 
@@ -281,6 +325,7 @@ body.selecting .table{padding-bottom:160px}
  <button class="savechip" id="saveChip" title="Library save file"><i></i><span>Not saved yet</span></button>
  <button class="btn sm" id="btnRefresh" title="Refresh library: look for new books" aria-label="Refresh library"><svg class="ico"><use href="#i-refresh"/></svg><span class="hide-s">Refresh</span></button>
  <button class="btn sm" id="btnSelect" title="Select several books"><svg class="ico"><use href="#i-stack"/></svg><span>Select</span></button>
+ <button class="btn sm" id="btnTidy" title="Tidy loose books into stacks"><svg class="ico"><use href="#i-tidy"/></svg><span class="hide-s">Tidy</span></button>
  <button class="btn sm" id="btnFolders"><svg class="ico"><use href="#i-folder"/></svg><span class="hide-s">Folders</span></button>
  <button class="btn sm pri" id="btnAdd"><svg class="ico"><use href="#i-plus"/></svg>Add</button>
 </header>
@@ -314,11 +359,14 @@ body.selecting .table{padding-bottom:160px}
   <div class="t" id="rTitle"></div>
   <div class="seg" role="group" aria-label="View"><button id="m3d" title="3D book"><svg class="ico" style="width:18px;height:18px;vertical-align:-4px"><use href="#i-cube"/></svg> 3D</button><button id="mflat" title="Flat pages">Flat</button></div>
   <div class="seg" role="group" aria-label="Pages at a time"><button id="sp1" title="One page">1</button><button id="sp2" title="Two-page spread">2</button></div>
+  <button class="btn" id="rMark" title="Bookmark this page" aria-label="Bookmark this page" aria-pressed="false"><svg class="ico"><use href="#i-mark"/></svg></button>
+  <button class="btn" id="rList" title="Contents, pages and bookmarks" aria-label="Contents, pages and bookmarks"><svg class="ico"><use href="#i-list"/></svg></button>
   <button class="btn" id="rOpt" title="Reading options" aria-haspopup="true">Aa</button>
   <button class="btn hide-s" id="rFull" title="Full screen"><svg class="ico"><use href="#i-full"/></svg></button>
  </div>
  <div class="rstage" id="rstage"></div>
  <div class="ropt" id="ropt" hidden></div>
+ <aside class="rnav" id="rnav" aria-label="Contents, pages and bookmarks" hidden></aside>
  <div class="rfoot">
   <button class="btn" id="rPrev" aria-label="Previous page"><svg class="ico"><use href="#i-back"/></svg></button>
   <input type="range" id="rRange" min="0" max="0" value="0" aria-label="Page">
@@ -378,7 +426,6 @@ async function thumbFrom(blob,maxW=280){
  return {thumb:await toBlob(c,'image/jpeg',.82),aspect:im.w/im.h};
 }
 class BookErr extends Error{}
-const RAR_MSG='This CBR is RAR-compressed. Browsers can only unpack RAR files that were packed with “store” (no compression). Repack it as a CBZ with any comic tool or zip app and it will open here.';
 
 /* ================= archives ================= */
 async function inflate(blob){
@@ -445,11 +492,42 @@ async function openRar(file,v5){
    if(type===0x7b)break;pos+=hs+add;
   }
  }
- return arcApi({type:'rar',entries:out,compressed,async blob(e,type){
+ if(!compressed&&out.length) return arcApi({type:'rar',entries:out,async blob(e,type){
   if(e.enc) throw new BookErr('This archive is password-protected.');
-  if(!e.stored) throw new BookErr(RAR_MSG);
   return file.slice(e.off,e.off+e.c,type||mimeOf(e.name));
  }},file);
+ return openRarPacked(file);
+}
+/* compressed RAR: the real UnRAR, in a worker (lib/unrar-worker.js) */
+let rarW=null,rarN=0;const rarJobs=new Map();
+function rarWorker(){if(!rarW){rarW=new Worker('lib/unrar-worker.js');rarW.onmessage=e=>{const d=e.data,j=rarJobs.get(d.id);if(!j)return;if(!d.done){j.part&&j.part(d);return}rarJobs.delete(d.id);if(d.error)j.rej(new BookErr(rarErr({...d,split:j.split})));else j.res(d)};
+ rarW.onerror=()=>{const js=[...rarJobs.values()];rarJobs.clear();rarW.terminate();rarW=null;for(const j of js)j.rej(new BookErr('The RAR unpacker stopped. This archive may be damaged or too big for this device.'))}}return rarW}
+const rarErr=d=>/PASSWORD/.test(d.reason)?'This archive is password-protected.':d.reason==='ERAR_NO_MEMORY'?'This RAR needs more memory than this device allows.':d.reason==='ERAR_EOPEN'||d.split?'This is one part of a split RAR. Join the parts into one file to read it.':'This RAR couldn’t be unpacked ('+d.error+').';
+const rarJob=(op,file,more={},part)=>new Promise((res,rej)=>{const id=++rarN;rarJobs.set(id,{res,rej,part,split:/\.(part\d+\.rar|r\d\d)$/i.test(file.name||'')});rarWorker().postMessage({id,op,file,...more})});
+async function openRarPacked(file){
+ const L=await rarJob('list',file);if(L.volume)throw new BookErr(rarErr({reason:'ERAR_EOPEN'}));
+ const entries=L.list.map((e,i)=>({name:e.name.replace(/\\/g,'/'),u:e.u,c:e.u,i,enc:e.enc}));
+ return streamed({type:'rar',entries,solid:L.solid,one:e=>rarJob('get',file,{index:e.i}).then(d=>d.blob),
+  all:(es,got)=>rarJob('all',file,{indexes:es.map(e=>e.i)},d=>got(d.index,d.blob))},file);
+}
+/* Archives packed as one continuous stream can't jump to a page. A.stream() unpacks every page once, in order; until then blob() unpacks one. */
+function streamed(A,file){
+ const have=new Map();const typed=(b,e,t)=>b.slice(0,b.size,t||mimeOf(e.name));
+ A.blob=async(e,type)=>{if(e.enc)throw new BookErr('This archive is password-protected.');if(have.has(e.i))return typed(await have.get(e.i).p,e,type);const b=await A.one(e);if(!b)throw new BookErr('That page is missing from the archive.');return typed(b,e,type)};
+ A.stream=es=>{for(const e of es){const d={};d.p=new Promise((r,j)=>{d.r=r;d.j=j});d.p.catch(()=>{});have.set(e.i,d)}
+  A.all(es,(i,b)=>{const d=have.get(i);d&&d.r(b)}).then(()=>{for(const d of have.values())d.j(new BookErr('That page is missing from the archive.'))},err=>{for(const d of have.values())d.j(err)})};
+ A.release=()=>have.clear();
+ return arcApi(A,file);
+}
+/* 7-Zip / CB7 through libarchive (lib/libarchive*.js) */
+let la=null;
+async function open7z(file){
+ if(!la)la=import(new URL('lib/libarchive.mjs.js',document.baseURI).href).then(m=>{m.Archive.init({getWorker:()=>new Worker(new URL('lib/libarchive-worker.js',document.baseURI).href,{type:'module'})});return m.Archive});
+ let Ar;try{Ar=await la}catch(e){la=null;throw new BookErr('The 7-Zip unpacker couldn’t load. Open Stacks once with a connection, then it works offline.')}
+ let arc,raw;try{arc=await Ar.open(file);if(await arc.hasEncryptedData())throw new BookErr('This archive is password-protected.');raw=await arc.getFilesArray()}catch(e){try{arc&&arc.close()}catch(x){}throw e instanceof BookErr?e:new BookErr('This 7-Zip archive couldn’t be opened ('+(e&&e.message||e)+').')}
+ const entries=raw.map((r,i)=>({name:(r.path||'')+r.file.name,u:r.file.size,c:r.file.size,i,h:r.file}));const at=new Map(entries.map(e=>[e.name,e.i]));
+ const A=streamed({type:'7z',entries,solid:true,one:e=>e.h.extract(),all:async(es,got)=>{await arc.extractFiles(x=>{const i=at.get(x.path)??at.get((x.path||'')+x.file.name);if(i!==undefined)got(i,x.file)});await sleep(30)}},file);
+ A.close=()=>{try{arc.close()}catch(e){}};return A;
 }
 async function openTar(file){
  const out=[],size=file.size;let pos=0,longName=null;
@@ -469,7 +547,7 @@ async function openArchive(file){
  if(h[0]===0x50&&h[1]===0x4b) return openZip(file);
  if(h[0]===0x52&&h[1]===0x61&&h[2]===0x72&&h[3]===0x21&&h[4]===0x1a&&h[5]===0x07) return openRar(file,h[6]===1);
  if(h.length>=262&&String.fromCharCode(...h.subarray(257,262))==='ustar') return openTar(file);
- if(h[0]===0x37&&h[1]===0x7a&&h[2]===0xbc&&h[3]===0xaf) throw new BookErr('7-Zip archives (.cb7 / .7z) can’t be unpacked in the browser yet. Repack it as a CBZ to read it here.');
+ if(h[0]===0x37&&h[1]===0x7a&&h[2]===0xbc&&h[3]===0xaf) return open7z(file);
  if(['tar','cbt'].includes(extOf(file.name))) return openTar(file);
  throw new BookErr('This file doesn’t look like a ZIP, RAR or TAR archive.');
 }
@@ -478,11 +556,11 @@ async function openArchive(file){
 let pdfjsP=null;
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)})}
 function getPdfjs(){
- if(!pdfjsP){pdfjsP=(async()=>{const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadScript(B+'pdf.min.js');await loadScript(B+'pdf.worker.min.js');const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';return lib})();pdfjsP.catch(()=>{pdfjsP=null})}
+ if(!pdfjsP){pdfjsP=(async()=>{await loadScript('lib/pdf.min.js');const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.min.js',document.baseURI).href;return lib})();pdfjsP.catch(()=>{pdfjsP=null})}
  return pdfjsP;
 }
 async function pdfOpen(file){
- const lib=await getPdfjs().catch(()=>{throw new BookErr('The PDF engine couldn’t load. PDFs need an internet connection the first time you open one.')});
+ const lib=await getPdfjs().catch(()=>{throw new BookErr('The PDF engine couldn’t load. Open Stacks once with a connection, then PDFs work offline.')});
  // Read the PDF in slices on demand instead of loading the whole file into memory (big PDFs crashed iPad tabs).
  const CH=262144,base={isEvalSupported:false,useSystemFonts:true,disableAutoFetch:true,disableStream:true,rangeChunkSize:CH};
  try{
@@ -715,10 +793,10 @@ async function probe(b,src){
  switch(b.kind){
   case 'images':{const fs=src.files;r.pages=fs.length;try{Object.assign(r,await thumbFrom(fs[0]))}catch(e){}break}
   case 'comic':{const a=await openArchive(f);const ims=a.images();r.pages=ims.length;
-   if(!ims.length){if(a.get('META-INF/container.xml')){b.kind='epub';return probe(b,src)}r.note='No images found inside this archive.';break}
-   if(a.compressed&&!ims[0].stored)r.note=RAR_MSG;else{try{Object.assign(r,await thumbFrom(await a.blob(ims[0])))}catch(e){}}
-   const ci=a.entries.find(e=>/comicinfo\.xml$/i.test(e.name));if(ci&&(ci.stored!==false)){try{const x=parseXML(await a.text(ci));const s=txt1(x,'Series'),n=txt1(x,'Number'),t=txt1(x,'Title');r.title=s?(s+(n?' #'+n:'')+(t?': '+t:'')):t;r.author=txt1(x,'Writer');r.rtl=txt1(x,'Manga')==='YesAndRightToLeft'}catch(e){}}
-   break}
+   if(!ims.length){a.close&&a.close();if(a.get('META-INF/container.xml')){b.kind='epub';return probe(b,src)}r.note='No images found inside this archive.';break}
+   try{Object.assign(r,await thumbFrom(await a.blob(ims[0])))}catch(e){if(e instanceof BookErr)r.note=e.message}
+   const ci=a.entries.find(e=>/comicinfo\.xml$/i.test(e.name));if(ci&&!(a.solid&&f.size>40e6)){try{const x=parseXML(await a.text(ci));const s=txt1(x,'Series'),n=txt1(x,'Number'),t=txt1(x,'Title');r.title=s?(s+(n?' #'+n:'')+(t?': '+t:'')):t;r.author=txt1(x,'Writer');r.series=s;r.rtl=txt1(x,'Manga')==='YesAndRightToLeft'}catch(e){}}
+   a.close&&a.close();break}
   case 'pdf':{let pdf=null;try{pdf=await pdfOpen(f)}catch(e){if(/password/i.test(e.message)){r.note=e.message}}
    if(pdf){r.pages=pdf.numPages;try{const md=await pdf.getMetadata();r.title=(md.info&&md.info.Title||'').trim();r.author=(md.info&&md.info.Author||'').trim()}catch(e){}
     try{const p=await pdfRender(pdf,0,420);Object.assign(r,await thumbFrom(p.blob));r.aspect=p.aspect}catch(e){}pdf.destroy()}
@@ -755,13 +833,13 @@ async function openDoc(b,src){
   const keep=24;const url=async(i)=>{if(cache.has(i)){const u=cache.get(i);cache.delete(i);cache.set(i,u);return u}const bl=await getBlob(i);const u=URL.createObjectURL(bl);cache.set(i,u);while(cache.size>keep){const[k,v]=cache.entries().next().value;cache.delete(k);URL.revokeObjectURL(v)}return u};
   let aspect=extra.aspect||0;if(!aspect){try{const im=await loadImage(await getBlob(0));aspect=im.w/im.h;im.close()}catch(e){aspect=2/3}}
   if(aspect>1.15&&n>1){try{const im=await loadImage(await getBlob(Math.min(1,n-1)));const a2=im.w/im.h;im.close();if(a2<aspect)aspect=a2}catch(e){}}
-  return {type:'img',n,aspect:Math.max(.3,Math.min(2,aspect)),url,dispose:()=>{dispose();extra.dispose&&extra.dispose()},rtl:!!extra.rtl};
+  return {type:'img',n,aspect:Math.max(.3,Math.min(2,aspect)),url,thumb:async i=>(await thumbFrom(await (extra.small?extra.small(i):getBlob(i)),200)).thumb,dispose:()=>{dispose();extra.dispose&&extra.dispose()},rtl:!!extra.rtl};
  };
  switch(b.kind){
   case 'images':{const fs=src.files;return imgDoc(fs.length,i=>fs[i])}
-  case 'comic':{const a=await openArchive(f);const ims=a.images();if(!ims.length)throw new BookErr('No images found inside this archive.');if(a.compressed&&!ims[0].stored)throw new BookErr(RAR_MSG);return imgDoc(ims.length,i=>a.blob(ims[i]))}
+  case 'comic':{const a=await openArchive(f);const ims=a.images();if(!ims.length)throw new BookErr('No images found inside this archive.');if(a.solid)a.stream(ims);return imgDoc(ims.length,i=>a.blob(ims[i]),{dispose:()=>{a.release&&a.release();a.close&&a.close()}})}
   case 'pdf':{const pdf=await pdfOpen(f);const p1=await pdf.getPage(1),v=p1.getViewport({scale:1});const dpr=Math.min(2.5,window.devicePixelRatio||1);const H=Math.min(2600,Math.max(1100,innerHeight*dpr*1.1));
-   return imgDoc(pdf.numPages,async i=>(await pdfRender(pdf,i,H)).blob,{aspect:v.width/v.height,dispose:()=>pdf.destroy()})}
+   return imgDoc(pdf.numPages,async i=>(await pdfRender(pdf,i,H)).blob,{aspect:v.width/v.height,small:async i=>(await pdfRender(pdf,i,300)).blob,dispose:()=>pdf.destroy()})}
   case 'epub':{const a=await openZip(f),info=await epubOpf(a);
    if(info.pre){const pis=await epubPageImages(a,info);if(pis)return imgDoc(pis.length,i=>a.blob(pis[i]),{rtl:info.rtl})}
    const imgCache=new Map(),chapters=[];
@@ -822,7 +900,7 @@ const fmtOf=b=>b.kind==='images'?'Images':(b.ext||'').toUpperCase();
 const thick=p=>Math.max(5,Math.min(52,4+(p||1)*0.09));
 const fmtN=n=>Number(n||0).toLocaleString();
 const time=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
-const toastEl=$('#toast');let toastT;function toast(m,ms=2600){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),ms)}
+const toastEl=$('#toast');let toastT;function toast(m,ms=2600,undo){toastEl.textContent=m;toastEl.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{toastEl.classList.remove('on');undo()};toastEl.append(b)}toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),ms)}
 const gOf=id=>S.books[id]&&S.books[id].group&&S.groups[S.books[id].group]?S.groups[S.books[id].group]:null;
 const missing=b=>!files.has(b.id);
 function gName(g){return g.name||'Untitled stack'}
@@ -860,7 +938,7 @@ function mergeSave(d,force){
  for(const f of Object.values(d.folders||{}))if(!S.folders[f.id])S.folders[f.id]={...f,mode:f.mode==='files'?'files':'picked'};
  for(const [id,b] of Object.entries(d.books)){if(!b||typeof b!=='object')continue;const m=S.books[id];
   if(!m){S.books[id]={...b,id,group:null}}
-  else if(newer){for(const k of['customTitle','lastPage','rtl'])if(b[k]!==undefined)m[k]=b[k];m.lastRead=Math.max(m.lastRead||0,b.lastRead||0)}
+  else if(newer){for(const k of['customTitle','lastPage','pos','marks','rtl'])if(b[k]!==undefined)m[k]=b[k];m.lastRead=Math.max(m.lastRead||0,b.lastRead||0)}
   else m.lastRead=Math.max(m.lastRead||0,b.lastRead||0);}
  for(const g of Object.values(d.groups||{})){if(!g||!Array.isArray(g.books))continue;
   if(!S.groups[g.id])S.groups[g.id]={id:g.id,name:String(g.name||'Stack'),books:[],created:g.created||Date.now()};else if(newer)S.groups[g.id].name=String(g.name||S.groups[g.id].name);
@@ -884,9 +962,9 @@ async function ingest(fid,list){
  for(const[d,arr]of imgDirs){if(arr.length>=8||(arr.length>=2&&!bookDirs.has(d))){arr.sort((a,b)=>natCmp(a.rel,b.rel));seen.add(addImageBook(fid,d,arr))}}
  fol.count=seen.size;fol.lastScan=Date.now();
  if(saveFile){try{mergeSave(JSON.parse(await saveFile.text()))}catch(e){}}
- for(const id of seen){const b=S.books[id];if(!b.probed||b.probeKey!==b.size||(b.hadThumb&&!thumbs.has(id)))enqueue(id)}
+ for(const id of seen){const b=S.books[id];if(stale(b))enqueue(id)}
  if(fol.keep)for(const id of seen)if(S.books[id].kept!==S.books[id].size)enqueueCopy(id);
- ensureOrder();render();save();banner();return seen.size;
+ ensureOrder();layout=snapLayout();render();save();banner();openPending();return seen.size;
 }
 function findMoved(name,size){return Object.values(S.books).find(b=>!files.has(b.id)&&b.name===name&&b.size===size)}
 function addBook(fid,rel,file,ext){
@@ -902,15 +980,17 @@ function addImageBook(fid,d,arr){
  S.books[id]={...old,id,folder:fid,rel:d||'.',name,ext:'img',kind:'images',size,addedAt:old.addedAt||Date.now(),group:old.group||null};
  files.set(id,{files:arr.map(x=>x.file)});return id;
 }
+const PV=2; // bump when the readers learn something new: books that failed before are tried again
+const stale=b=>!b.probed||b.probeKey!==b.size||(b.hadThumb&&!thumbs.has(b.id))||((b.pv||1)<PV&&(!!b.note||(b.kind==='pdf'&&!b.hadThumb)));
 const queue=[];let qRun=0,qDone=0,qTotal=0;
 function enqueue(id){if(!queue.includes(id)){queue.push(id);qTotal++}pump()}
 const UNREAD='Couldn’t read this file. If it’s in iCloud Drive or another cloud folder, open that folder in the Files app so the file downloads, then tap Refresh.';
 const isUnread=e=>!!e&&(e.name==='NotReadableError'||e.name==='NotFoundError'||e.name==='NotAllowedError'||/could not be read|not readable|I\/O|permission/i.test(e.message||''));
-function pump(){while(qRun<(IOS?1:2)&&queue.length){const id=queue.shift();qRun++;(async()=>{try{await probeBook(id)}catch(e){const b=S.books[id];if(b){const u=isUnread(e);b.note=u?UNREAD:(e&&e.message||String(e));b.readErr=u;b.probed=!u;b.probeKey=u?0:b.size;if(!b.pages){b.pages=1;b.est=true}}}
- qRun--;qDone++;soon();if(qDone%8===0)save();if(!queue.length&&!qRun){qDone=qTotal=0;save()}banner();await F.sleep(IOS?30:0);pump()})()}}
+function pump(){while(qRun<(IOS?1:2)&&queue.length){const id=queue.shift();qRun++;(async()=>{try{await probeBook(id)}catch(e){const b=S.books[id];if(b){const u=isUnread(e);b.note=u?UNREAD:(e&&e.message||String(e));b.readErr=u;b.pv=PV;b.probed=!u;b.probeKey=u?0:b.size;if(!b.pages){b.pages=1;b.est=true}}}
+ qRun--;qDone++;refreshTile(id);if(qDone%8===0)save();if(!queue.length&&!qRun){qDone=qTotal=0;soon();save()}banner();await F.sleep(IOS?30:0);pump()})()}}
 async function probeBook(id){
  const b=S.books[id],src=files.get(id);if(!b||!src)return;const r=await F.probe(b,src);
- Object.assign(b,{readErr:false,pages:r.pages||1,est:!!r.est,author:r.author||b.author||'',note:r.note||'',probed:true,probeKey:b.size,hadThumb:!!r.thumb});
+ Object.assign(b,{readErr:false,pages:r.pages||1,est:!!r.est,author:r.author||b.author||'',note:r.note||'',probed:true,probeKey:b.size,hadThumb:!!r.thumb,pv:PV});if(r.series)b.series=r.series;
  if(r.title)b.metaTitle=r.title;if(r.aspect)b.aspect=Math.max(.45,Math.min(1.5,r.aspect));if(r.rtl&&b.rtl===undefined)b.rtl=true;
  if(r.thumb){setThumb(id,r.thumb);idb.put('thumbs',id,r.thumb)}
 }
@@ -963,7 +1043,7 @@ $('#pickDir').addEventListener('change',async e=>{
   const name=old.customName?old.name:(generic&&old.name?old.name:root);
   S.folders[fid]={...old,id:fid,name,rootName:root,mode:old.mode==='linked'?'linked':'picked',keep:!!old.keep};
   scanning.on=true;scanning.name=name;banner();const n=await ingest(fid,list);scanning.on=false;pruneFolders();
-  if(generic&&!old.id&&!old.customName)setTimeout(()=>askText('Safari calls this folder “'+root+'”. What should Stacks call it?',root,v=>{if(v){S.folders[fid].name=v;S.folders[fid].customName=true;done();banner()}}),400);
+  if(generic&&!old.id&&!old.customName)if(!document.querySelector('.rd.on'))setTimeout(()=>askText('Safari calls this folder “'+root+'”. What should Stacks call it?',root,v=>{if(v){S.folders[fid].name=v;S.folders[fid].customName=true;done();banner()}}),400);
   else toast('“'+name+'”: '+n+' book'+(n===1?'':'s')+' found');
  }
  banner();
@@ -985,7 +1065,7 @@ function banner(){
   if(needPerm.size){const n=[...needPerm].map(f=>S.folders[f]&&S.folders[f].name).filter(Boolean);parts.push('<span class="grow">'+(n.length===1?'“'+esc(n[0])+'” needs':n.length+' folders need')+' a tap to reconnect.</span><button class="btn sm pri" data-act="reconnect">Reconnect</button>')}
   const off=Object.values(S.folders).filter(f=>f.mode!=='linked'&&Object.values(S.books).some(b=>b.folder===f.id&&missing(b)));const unread=Object.values(S.books).filter(b=>b.readErr&&!missing(b)).length;
   if(unread&&!off.length)parts.push('<span class="grow">'+unread+' book'+(unread===1?'':'s')+' couldn’t be read. If they’re in iCloud Drive, open the folder in Files so they download, then tap Refresh.</span><button class="btn sm" data-act="refresh">Refresh</button>');
-  if(off.length&&!needPerm.size)parts.push('<span class="grow">'+(off.length===1?'Books from “'+esc(off[0].name)+'” are':'Books from '+off.length+' folders are')+' waiting: Safari forgets folder access when it reloads the page. Pick '+(off.length===1?'the folder':'them')+' again to open your books. Your stacks and reading spots are all still here.</span><button class="btn sm" data-act="'+(off[0].mode==='files'?'files':'pick')+'">Pick '+(off[0].mode==='files'?'files':'folder')+'</button><button class="btn sm" data-act="folders">Folders</button>')}
+  if(off.length&&!needPerm.size)parts.push('<span class="grow">'+(off.length===1?'Books from “'+esc(off[0].name)+'” are':'Books from '+off.length+' folders are')+' waiting. Tap any book to pick its folder and start reading.</span><button class="btn sm" data-act="'+(off[0].mode==='files'?'files':'pick')+'">Pick '+(off[0].mode==='files'?'files':'folder')+'</button><button class="btn sm" data-act="folders">Folders</button>')}
  el.innerHTML=parts.join('');
 }
 $('#banner').addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
@@ -1023,6 +1103,9 @@ function sortKeys(keys){
  const m=new Map(keys.map(k=>[k,val(k)]));const c={title:(a,b)=>natCmp(m.get(a).t,m.get(b).t),recent:(a,b)=>m.get(b).r-m.get(a).r||natCmp(m.get(a).t,m.get(b).t),added:(a,b)=>m.get(b).a-m.get(a).a,pages:(a,b)=>m.get(b).p-m.get(a).p,format:(a,b)=>natCmp(m.get(a).f,m.get(b).f)||natCmp(m.get(a).t,m.get(b).t)}[s];
  return keys.slice().sort(c);
 }
+/* the books you're partway through */
+function contStrip(){const el=$('#cont');if(!el)return;const bs=query||selecting?[]:Object.values(S.books).filter(b=>b.lastRead&&b.lastPage>0&&b.pages&&b.lastPage<b.pages-2).sort((a,b)=>b.lastRead-a.lastRead).slice(0,8);
+ el.innerHTML=bs.length?'<h2>Continue reading</h2><div class="crow">'+bs.map(b=>'<button class="ccard" data-cont="'+b.id+'"><span class="cth">'+coverHTML(b)+'</span><span class="cin"><b>'+esc(titleOf(b))+'</b><small>Page '+(b.lastPage+1)+' of '+fmtN(b.pages)+'</small><i class="pb1"><i style="width:'+pctOf(b)+'%"></i></i></span></button>').join('')+'</div>':''}
 function visibleKeys(){
  ensureOrder();if(!query)return sortKeys(S.order);
  const q=query.toLowerCase(),out=[];
@@ -1031,29 +1114,51 @@ function visibleKeys(){
  return sortKeys(out);
 }
 function progressText(b){if(b.lastPage>0&&b.pages)return'Read '+Math.min(100,Math.round((b.lastPage+1)/b.pages*100))+'%';return fmtN(b.pages)+(b.est?' pp. approx':' pages')}
-function tileHTML(k){
+const pctOf=b=>b.pages?Math.min(100,Math.round(((b.lastPage||0)+1)/b.pages*100)):0;
+const bookSig=b=>[titleOf(b),b.author,b.pages,b.aspect,thumbs.get(b.id)].join('|');
+function tileParts(k){
  const id=k.slice(2);
- if(k[0]==='g'){const g=S.groups[id];const pages=g.books.reduce((x,i)=>x+(S.books[i].pages||0),0);
-  return '<div class="tile'+(sel.has(k)?' sel':'')+'" data-key="'+k+'" tabindex="0" role="button" aria-label="Stack: '+esc(gName(g))+', '+g.books.length+' books"><span class="badge n">'+g.books.length+'</span><button class="more" data-more aria-label="Stack options"><svg class="ico"><use href="#i-dots"/></svg></button><div class="scene">'+pileHTML(g.books)+'</div><div class="cap"><b>'+esc(gName(g))+'</b><span>'+g.books.length+' books · '+fmtN(pages)+' pp.</span></div></div>'}
+ if(k[0]==='g'){const g=S.groups[id];const bs=g.books.map(i=>S.books[i]);const pages=bs.reduce((x,b)=>x+(b.pages||0),0);
+  return{cls:'',label:'Stack: '+gName(g)+', '+g.books.length+' books',badge:'<span class="badge n">'+g.books.length+'</span>',more:'Stack options',b:gName(g),span:g.books.length+' books · '+fmtN(pages)+' pp.',sig:bs.slice(0,6).map(bookSig).join('~'),draw:()=>pileHTML(g.books)}}
  const b=S.books[id],miss=missing(b);
- return '<div class="tile'+(miss?' missing':'')+(sel.has(k)?' sel':'')+'" data-key="'+k+'" tabindex="0" role="button" aria-label="'+esc(titleOf(b))+'"><span class="badge">'+esc(miss?'Offline':fmtOf(b))+'</span><button class="more" data-more aria-label="Book options"><svg class="ico"><use href="#i-dots"/></svg></button><div class="scene">'+standBook(b)+'</div><div class="cap"><b>'+esc(titleOf(b))+'</b><span>'+esc((query&&b.group&&S.groups[b.group]?gName(S.groups[b.group])+' · ':'')+progressText(b))+'</span></div></div>';
+ return{cls:miss?' missing':'',label:titleOf(b),badge:'<span class="badge">'+esc(miss?'Waiting':fmtOf(b))+'</span>',more:'Book options',b:titleOf(b),span:(query&&b.group&&S.groups[b.group]?gName(S.groups[b.group])+' · ':'')+progressText(b),pct:b.lastPage>0?pctOf(b):0,sig:bookSig(b),draw:()=>standBook(b)};
 }
+const near=new IntersectionObserver(es=>{for(const e of es){const t=e.target;if(!t._draw)continue;if(e.isIntersecting)drawTile(t);else if(t!==(drag&&drag.el)){t.querySelector('.scene').textContent='';t._drawn=false}}},{rootMargin:'700px 0px'});
+function drawTile(t){if(t._drawn)return;t._drawn=true;t.querySelector('.scene').innerHTML=t._draw()}
+function tileEl(k,old){
+ const p=tileParts(k),shell=[p.cls,p.label,p.badge,p.b,p.span,p.pct].join('|');let t=old;
+ if(!t||t._shell!==shell){const keep=t&&t._sig===p.sig&&t._drawn?t.querySelector('.scene'):null;const n=t||document.createElement('div');
+  n.className='tile'+p.cls;n.dataset.key=k;n.tabIndex=0;n.setAttribute('role','button');n.setAttribute('aria-label',p.label);
+  n.innerHTML=p.badge+'<button class="more" data-more aria-label="'+p.more+'"><svg class="ico"><use href="#i-dots"/></svg></button><div class="scene"></div><div class="cap"><b>'+esc(p.b)+'</b><span>'+esc(p.span)+'</span>'+(p.pct?'<i class="pb1"><i style="width:'+p.pct+'%"></i></i>':'')+'</div>';
+  if(keep)n.querySelector('.scene').replaceWith(keep);else n._drawn=false;n._shell=shell;t=n}
+ if(t._sig!==p.sig){const was=t._drawn;t._sig=p.sig;t._drawn=false;t._draw=p.draw;if(was)drawTile(t)}else t._draw=p.draw;
+ t.classList.toggle('sel',sel.has(k));return t;
+}
+/* one book finished measuring: touch only its own tile (or its stack's) */
+function refreshTile(id){const b=S.books[id];if(!b)return;const k=b.group?'g:'+b.group:'b:'+id;const t=document.querySelector('.tile[data-key="'+k+'"]');if(t){const fresh=!t._drawn&&onScreen(t);tileEl(k,t);if(fresh)drawTile(t)}}
+const onScreen=t=>{const r=t.getBoundingClientRect();return r.bottom>-700&&r.top<innerHeight+700};
 function emptyHTML(){
  const fake=(t,a,p,c)=>({id:'demo'+t,kind:'pdf',ext:'pdf',name:t,customTitle:t,author:a,pages:p,aspect:.67,_c:c});
  const demo=[fake('Field Notes','Sketchbook',96),fake('The Long Road','Novel',420),fake('Issue 01','Comic',28),fake('Atlas of Small Places','Guide',260)];
  for(const d of demo)S.books[d.id]=d;
  const pile=pileHTML(['demoField Notes','demoIssue 01','demoAtlas of Small Places'],190),stand=standBook(demo[1],200,30);
  for(const d of demo)delete S.books[d.id];
- return '<section class="empty"><div><h1>Your books, piled on one table</h1><p>Point Stacks at the folders that hold your comics, ebooks and documents on this device. Each one becomes a 3D book as thick as its page count. Drag books onto each other to make stacks, swipe through a stack, then read in 3D or flat, one page or two at a time.</p><div class="acts"><button class="btn pri" data-act="folder"><svg class="ico"><use href="#i-folder"/></svg>Add a folder</button><button class="btn" data-act="files"><svg class="ico"><use href="#i-file"/></svg>Add files</button><button class="btn ghost" data-act="import">Load a save file</button></div><div class="fmts">'+['PDF','EPUB','CBZ','CBR','CBT','ZIP','RAR','DOCX','DOC','ODT','RTF','TXT','MD','HTML','FB2','MOBI','AZW3','Image folders'].map(x=>'<span>'+x+'</span>').join('')+'</div></div><div class="hero" aria-hidden="true"><div class="scene" style="padding:0">'+pile+'</div><div class="scene" style="padding:0;margin-left:-6px">'+stand+'</div></div></section>';
+ return '<section class="empty"><div><h1>Your books, piled on one table</h1><p>Point Stacks at the folders that hold your comics, ebooks and documents on this device. Each one becomes a 3D book as thick as its page count. Drag books onto each other to make stacks, swipe through a stack, then read in 3D or flat, one page or two at a time.</p><div class="acts"><button class="btn pri" data-act="folder"><svg class="ico"><use href="#i-folder"/></svg>Add a folder</button><button class="btn" data-act="files"><svg class="ico"><use href="#i-file"/></svg>Add files</button><button class="btn ghost" data-act="import">Load a save file</button></div><div class="fmts">'+['PDF','EPUB','CBZ','CBR','CBT','ZIP','RAR','DOCX','DOC','ODT','CB7','7Z','RTF','TXT','MD','HTML','FB2','MOBI','AZW3','Image folders'].map(x=>'<span>'+x+'</span>').join('')+'</div></div><div class="hero" aria-hidden="true"><div class="scene" style="padding:0">'+pile+'</div><div class="scene" style="padding:0;margin-left:-6px">'+stand+'</div></div></section>';
 }
 function render(){
  const keys=visibleKeys(),main=$('#main');const nb=Object.keys(S.books).length,ng=Object.keys(S.groups).length;
  $('#count').textContent=nb?fmtN(nb)+' book'+(nb===1?'':'s')+(ng?' · '+ng+' stack'+(ng===1?'':'s'):''):'';
- if(!nb){main.innerHTML=emptyHTML();return}
- main.innerHTML=keys.length?'<div class="table" id="table">'+keys.map(tileHTML).join('')+'</div>':'<div class="empty"><div><h1 style="font-size:28px">Nothing matches “'+esc(query)+'”</h1><p>Try part of a title, an author or a folder name.</p></div></div>';
+ if(!nb){near.disconnect();main.innerHTML=emptyHTML();return}
+ if(!keys.length){near.disconnect();main.innerHTML='<div class="empty"><div><h1 style="font-size:28px">Nothing matches “'+esc(query)+'”</h1><p>Try part of a title, an author or a folder name.</p></div></div>';if(svId)renderStack();return}
+ let table=$('#table');if(!table){main.innerHTML='<section id="cont" class="cont"></section><div class="table" id="table"></div>';table=$('#table')}
+ contStrip();
+ const have=new Map([...table.children].map(t=>[t.dataset.key,t])),els=keys.map(k=>{const t=tileEl(k,have.get(k));have.delete(k);return t});
+ for(const t of have.values()){near.unobserve(t);t.remove()}
+ els.forEach((t,i)=>{if(table.children[i]!==t){near.unobserve(t);table.insertBefore(t,table.children[i]||null)}});
+ for(const t of els){near.unobserve(t);near.observe(t)}
  if(svId)renderStack();
 }
-$('#main').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;if(k==='folder')addFolder();else if(k==='files')$('#pickFiles').click();else if(k==='import')$('#pickSave').click()});
+$('#main').addEventListener('click',e=>{const c=e.target.closest('[data-cont]');if(c){openBook(c.dataset.cont);return}const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;if(k==='folder')addFolder();else if(k==='files')$('#pickFiles').click();else if(k==='import')$('#pickSave').click()});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();render();if(selecting)selbar()});
 $('#sort').addEventListener('change',e=>{S.settings.sort=e.target.value;render();save()});
 
@@ -1086,7 +1191,11 @@ function bookMenu(id){
   });
 }
 function unstack(id){const g=gOf(id);if(!g)return;const pos=S.order.indexOf('g:'+g.id);detach(id);ensureOrder();const k='b:'+id;S.order=S.order.filter(x=>x!==k);S.order.splice(pos<0?S.order.length:pos+1,0,k);done('Taken out of “'+gName(g)+'”')}
-function done(msg){ensureOrder();render();save();if(msg)toast(msg)}
+/* Undo for anything that changes stacks or order */
+let layout=null;
+const snapLayout=()=>JSON.stringify([Object.values(S.groups).map(g=>[g.id,g.name,g.books,g.created]),S.order]);
+function restoreLayout(j){const[gs,order]=JSON.parse(j);S.groups={};for(const b of Object.values(S.books))b.group=null;for(const[id,name,books,created]of gs){S.groups[id]={id,name,books:[],created};books.forEach(b=>S.books[b]&&setGroup(b,id,1e9))}S.order=order;if(svId&&!S.groups[svId])closeStack();ensureOrder();layout=snapLayout();render();save();toast('Undone')}
+function done(msg){ensureOrder();const now=snapLayout(),was=layout;layout=now;render();save();if(msg)toast(msg,was&&was!==now?6000:2600,was&&was!==now?()=>restoreLayout(was):null)}
 function stackMenu(gid){
  const g=S.groups[gid];if(!g)return;
  sheet(X+'<h2>'+esc(gName(g))+'</h2><p>'+g.books.length+' books</p><div class="menu">'+mi('open','Open stack','stack')+mi('rename','Rename stack','')+mi('sort','Sort this stack by title','')+mi('unstack','Unstack all (books stay in library)','','dang')+'</div>',a=>{closeSheet(true);
@@ -1145,6 +1254,31 @@ function refreshSheet(fs){
  sheet(X+'<h2>Look for new books</h2><p>'+(FSA_OK?'These folders were picked rather than linked, so pick them again to look for new books.':'Safari doesn’t let web apps look inside a folder by themselves, so pick each folder again. Only new or changed books are added; everything you already have stays put.')+'</p><ul class="list">'+fs.map(f=>{const n=Object.values(S.books).filter(b=>b.folder===f.id).length;return '<li><svg class="ico"><use href="#i-folder"/></svg><div class="grow"><b>'+esc(f.name)+'</b><small>'+n+' books'+(f.lastScan?' · last looked '+new Date(f.lastScan).toLocaleDateString([],{month:'short',day:'numeric'}):'')+'</small></div><button class="btn sm pri" data-a="'+(f.mode==='files'?'files':'pick')+'">'+(f.mode==='files'?'Add files':'Pick “'+esc(f.name)+'”')+'</button></li>'}).join('')+'</ul>',
  a=>{closeSheet(true);if(a==='files')$('#pickFiles').click();else addFolder()});
 }
+
+/* ---------- tidy: propose stacks for series and sub-folders ---------- */
+function seriesOf(b){
+ if(b.series)return b.series.trim();
+ let t=(b.customTitle||(b.kind==='images'?b.name:cleanStem(b.name))).replace(/[\[(][^\])]*[\])]/g,' ').replace(/\s{2,}/g,' ').trim();
+ const m=/^(.{2,}?)[\s\-–—:,._]*(?:\b(?:vol(?:ume)?|v|issue|no|ch(?:apter)?|part|pt|book|bk|tome|t|c)\.?\s*|#\s*|\s)\d{1,4}(?:\.\d+)?(?:\s*(?:of|[-–])\s*\d+)?(?:\b.*)?$/i.exec(t);
+ return m?m[1].replace(/[\s\-–—:,._#]+$/,''):'';
+}
+function tidyPlan(){
+ const loose=Object.values(S.books).filter(b=>!b.group),norm=x=>x.toLowerCase().replace(/^the\s+/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),by=new Map(),plan=[];
+ for(const b of loose){const n=seriesOf(b),k=n&&norm(n);if(!k)continue;if(!by.has(k))by.set(k,{name:n,ids:[]});by.get(k).ids.push(b.id)}
+ const used=new Set(),groups=Object.values(S.groups);
+ for(const[k,x]of by){const g=groups.find(g=>norm(gName(g))===k);if(g||x.ids.length>1){plan.push({name:g?gName(g):x.name,ids:x.ids,to:g&&g.id});x.ids.forEach(i=>used.add(i))}}
+ const dirs=new Map();for(const b of loose){if(used.has(b.id))continue;const d=b.kind==='images'?dirName(b.rel):dirName(b.rel);if(!d)continue;const k=b.folder+'|'+d;if(!dirs.has(k))dirs.set(k,{name:baseName(d),ids:[],dir:true});dirs.get(k).ids.push(b.id)}
+ for(const x of dirs.values())if(x.ids.length>1)plan.push(x);
+ for(const x of plan)x.ids.sort((a,b)=>natCmp(cleanStem(S.books[a].name),cleanStem(S.books[b].name)));
+ return plan.sort((a,b)=>natCmp(a.name,b.name));
+}
+function tidySheet(){
+ const plan=tidyPlan();if(!plan.length){sheet(X+'<h2>Tidy into stacks</h2><p>No loose books look like a series right now. Books are matched by names such as “Saga 01, Saga 02”, by a comic’s own series tag, or by sharing a sub-folder.</p>');return}
+ sheet(X+'<h2>Tidy into stacks</h2><p>These loose books look like they belong together. Tick the stacks you want.</p><ul class="list tidy">'+plan.map((x,i)=>'<li><label><input type="checkbox"'+(x.dir?'':' checked')+' data-i="'+i+'"><span class="grow"><b>'+esc(x.name)+'</b><small>'+x.ids.length+' book'+(x.ids.length===1?'':'s')+(x.to?' · joins your stack':x.dir?' · same sub-folder':' · series')+'</small></span></label></li>').join('')+'</ul><div class="row"><button class="btn pri" data-a="go"><svg class="ico"><use href="#i-stack"/></svg>Make these stacks</button><button class="btn" data-close>Cancel</button></div>',(a,el)=>{if(a!=='go')return;
+  const on=$$('.tidy input:checked').map(c=>plan[+c.dataset.i]);closeSheet(true);let n=0;for(const x of on){n+=x.ids.length;if(x.to)x.ids.forEach(id=>setGroup(id,x.to,1e9));else{const pos=Math.min(...x.ids.map(i=>S.order.indexOf('b:'+i)).filter(i=>i>=0));const gid=newGroup(x.name,x.ids);ensureOrder();S.order=S.order.filter(k=>k!=='g:'+gid);S.order.splice(Math.min(pos,S.order.length),0,'g:'+gid)}}
+  if(n)done(n+' book'+(n===1?'':'s')+' tidied into '+on.length+' stack'+(on.length===1?'':'s'))});
+}
+$('#btnTidy').addEventListener('click',tidySheet);
 
 /* ---------- select several books ---------- */
 let selecting=false;const sel=new Set();
@@ -1255,11 +1389,17 @@ document.addEventListener('keydown',e=>{if(!svId||document.querySelector('.rd.on
 addEventListener('resize',()=>{if(svId)renderStack()});
 
 /* ---------- reading ---------- */
+let pending=null;
+function askFolder(id,mode){const b=S.books[id],f=S.folders[b.folder],nm=f?f.name:'its folder',lk=f&&f.mode==='linked'&&handles.has(f.id),one=f&&f.mode==='files';
+ sheet(X+'<h2>'+esc(titleOf(b))+'</h2><p>'+(lk?'The browser wants a tap before it opens “'+esc(nm)+'” again.':'Safari let go of “'+esc(nm)+'” when it reloaded the page. Pick it once and this book opens'+(b.lastPage?' at page '+(b.lastPage+1):'')+', with everything else in the folder.')+'</p><div class="row"><button class="btn pri" data-a="go"><svg class="ico"><use href="#i-folder"/></svg>'+(lk?'Reconnect':one?'Pick the file':'Pick “'+esc(nm)+'”')+' and read</button><button class="btn" data-a="more">Book options</button></div>',a=>{closeSheet(true);if(a==='more'){bookMenu(id);return}pending={id,mode,at:Date.now()};reconnect(b.folder)})}
+function openPending(){const p=pending;if(!p)return;if(Date.now()-p.at>600000){pending=null;return}if(files.has(p.id)){pending=null;closeSheet(true);openBook(p.id,p.mode)}else if(S.books[p.id]){pending=null;setTimeout(()=>toast('“'+titleOf(S.books[p.id])+'” isn’t in that folder',4000),2700)}}
 function openBook(id,mode){
- const b=S.books[id];if(!b)return;if(missing(b)){bookMenu(id);return}
- if(b.note&&/can’t|DRM|password|RAR-compressed/.test(b.note)&&!b.pages){bookMenu(id);return}
+ const b=S.books[id];if(!b)return;if(missing(b)){askFolder(id,mode);return}
+ if(b.note&&/can’t|DRM|password/.test(b.note)&&!b.pages){bookMenu(id);return}
+ toastEl.classList.remove('on');
  window.StacksReader.open(b,files.get(id),{mode:mode||S.settings.mode,settings:S.settings,title:titleOf(b),
-  onPage(p,n){b.lastPage=p;b.lastRead=Date.now();if(n&&(b.est||!b.pages||b.kind==='epub'||b.kind==='images'||b.kind==='comic')&&n!==b.pages){b.pages=n;b.est=false}save()},
+  onMarks(){save()},
+  onPage(p,n,pos){b.lastPage=p;b.pos=pos;b.lastRead=Date.now();if(n&&(b.est||!b.pages||b.kind==='epub'||b.kind==='images'||b.kind==='comic')&&n!==b.pages){b.pages=n;b.est=false}save()},
   onSettings(){save()},onClose(){render();if(svId)renderStack()}});
 }
 
@@ -1276,7 +1416,7 @@ async function boot(){
   S.settings.copiesOff=true;save();
  }
  await loadCopies();
- ensureOrder();render();chip();banner();
+ ensureOrder();layout=snapLayout();render();chip();banner();
  for(const[fid,h]of handles){const p=await h.queryPermission({mode:'readwrite'}).catch(()=>'denied');if(p==='granted')scanLinked(fid,false);else needPerm.add(fid)}
  banner();
  if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname)){try{if(window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
@@ -1295,18 +1435,25 @@ let R=null;
 
 /* ---------- reflowable text pagination ---------- */
 const flowCSS=f=>'width:'+FW+'px;height:'+FH+'px;column-width:'+FW+'px;font-size:'+f+'px;line-height:1.55;--fh:'+(FH-8)+'px';
+let heads=[];
 async function paginate(chs,font,onProg){
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(host);
- const counts=[];
+ const counts=[];heads=[];
  for(let i=0;i<chs.length;i++){
   const el=document.createElement('div');el.className='flow';el.style.cssText=flowCSS(font);el.innerHTML=chs[i];host.replaceChildren(el);
   const ims=[...el.querySelectorAll('img')];if(ims.length)await Promise.race([Promise.all(ims.map(im=>im.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]);
   counts.push(Math.max(1,Math.ceil((el.scrollWidth-2)/FW)));
+  const x0=el.getBoundingClientRect().left;for(const h of el.querySelectorAll('h1,h2,h3')){const t=h.textContent.replace(/\s+/g,' ').trim();if(t)heads.push({c:i,k:Math.max(0,Math.floor((h.getBoundingClientRect().left-x0+2)/FW)),l:+h.nodeName[1],t:t.slice(0,120)})}
   if(i%2===1){onProg&&onProg(i+1,chs.length);await raf()}
  }
  host.remove();return counts;
 }
 function locate(g){const s=R.starts;let lo=0,hi=s.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(s[m]<=g)lo=m;else hi=m-1}return{c:lo,k:g-s[lo]}}
+
+/* A spot in a text book is chapter + fraction, so it survives a change of text size. */
+const spotOf=p=>{if(R.doc.type!=='flow')return null;const{c,k}=locate(p);return{c,f:(k+.5)/R.counts[c]}};
+const pageOf=m=>{if(m&&m.f!==undefined&&R.counts){if(m.c>=R.counts.length)return R.n-1;return R.starts[m.c]+Math.min(R.counts[m.c]-1,Math.floor(m.f*R.counts[m.c]))}return Math.max(0,Math.min(R.n-1,m&&m.p||0))};
+const report=()=>{const p=curPage();R.cb.onPage&&R.cb.onPage(p,R.n,spotOf(p))};
 
 /* ---------- faces ---------- */
 function face(p,cls){
@@ -1408,7 +1555,7 @@ function curPage(){return R.mode==='3d'?page3d():R.page}
 function next(d){if(!R)return;const ok=R.mode==='3d'?turn3d(d):stepFlat(d);if(ok)after();}
 function goTo(p){p=Math.max(0,Math.min(R.n-1,p|0));R.page=p;if(R.mode==='3d'){R.cur=spreadOf(p);const[l]=pagesOf(R.cur);R.side=p===l?'left':'right';update3d(false)}else drawFlat(0);after()}
 let pageT=0;
-function after(){const p=curPage();R.page=p;$('#rRange').value=p;$('#rPg').textContent=(p+1)+' / '+R.n;prefetch(p);clearTimeout(pageT);pageT=setTimeout(()=>R&&R.cb.onPage&&R.cb.onPage(p,R.n),400)}
+function after(){const p=curPage();R.page=p;$('#rRange').value=p;$('#rPg').textContent=(p+1)+' / '+R.n;prefetch(p);clearTimeout(pageT);pageT=setTimeout(()=>R&&R.doc&&report(),400);markBtn();navHere()}
 function rebuild(p0){if(!R||!R.doc)return;const p=p0===undefined?curPage():p0;R.page=p;R.tok++;if(R.mode==='3d'){R.cur=spreadOf(p);const[l]=pagesOf(R.cur);R.side=p===l?'left':'right';build3d()}else buildFlat();toolbar();after()}
 
 /* ---------- pointer input ---------- */
@@ -1445,7 +1592,7 @@ stage.addEventListener('wheel',e=>{if(!R||!R.doc)return;e.preventDefault();
  const now=performance.now();if(now-(R.wheelT||0)<380)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(d)<8)return;R.wheelT=now;next(d>0?1:-1)},{passive:false});
 document.addEventListener('keydown',e=>{if(!R||!rd.classList.contains('on')||e.target.closest('input[type=text]'))return;
  const k=e.key;if(k==='ArrowRight'||k==='PageDown'||(k===' '&&!e.shiftKey)){e.preventDefault();next(R.rtl&&k==='ArrowRight'?-1:1)}else if(k==='ArrowLeft'||k==='PageUp'||(k===' '&&e.shiftKey)){e.preventDefault();next(R.rtl&&k==='ArrowLeft'?1:-1)}
- else if(k==='Home'){goTo(0)}else if(k==='End'){goTo(R.n-1)}else if(k==='Escape'){if(!opt.hidden)opt.hidden=true;else close()}});
+ else if((k==='b'||k==='B')&&R.doc){toggleMark()}else if(k==='Home'){goTo(0)}else if(k==='End'){goTo(R.n-1)}else if(k==='Escape'){if(!nav.hidden)closeNav();else if(!opt.hidden)opt.hidden=true;else close()}});
 
 /* ---------- toolbar + options ---------- */
 function toolbar(){
@@ -1469,15 +1616,46 @@ function optHTML(){const fl=R.doc&&R.doc.type==='flow';
  (R.mode==='flat'?'<div class="orow"><span>Zoom</span><div style="display:flex;gap:6px"><button class="btn" data-o="z-">−</button><button class="btn" data-o="zw">Fit width</button><button class="btn" data-o="z+">+</button></div></div>':'')}
 $('#rOpt').onclick=e=>{e.stopPropagation();if(!R||!R.doc)return;opt.innerHTML=optHTML();opt.hidden=!opt.hidden};
 opt.addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
- if(o==='f-'||o==='f+'){const nf=Math.max(13,Math.min(30,R.font+(o==='f+'?2:-2)));if(nf!==R.font){const{c,k}=locate(curPage());const frac=k/Math.max(1,R.counts[c]);R.font=nf;R.st.font=nf;await layoutFlow();goTo(R.starts[c]+Math.min(R.counts[c]-1,Math.floor(frac*R.counts[c])));rebuild();R.cb.onSettings&&R.cb.onSettings()}}
- else if(o==='ltr'||o==='rtl'){R.rtl=o==='rtl';R.b.rtl=R.rtl;rebuild();R.cb.onPage&&R.cb.onPage(curPage(),R.n)}
+ if(o==='f-'||o==='f+'){const nf=Math.max(13,Math.min(30,R.font+(o==='f+'?2:-2)));if(nf!==R.font){const at=spotOf(curPage()),me=R;R.font=nf;R.st.font=nf;await layoutFlow();if(R!==me)return;rebuild(pageOf(at));R.cb.onSettings&&R.cb.onSettings()}}
+ else if(o==='ltr'||o==='rtl'){R.rtl=o==='rtl';R.b.rtl=R.rtl;rebuild();report()}
  else if(o==='ca1'||o==='ca0'){R.coverAlone=o==='ca1';R.st.coverAlone=R.coverAlone;rebuild();R.cb.onSettings&&R.cb.onSettings()}
  else if(o==='dark'||o==='light'){R.st.light=o==='light';toolbar();R.cb.onSettings&&R.cb.onSettings()}
  else if(o==='z+'||o==='z-'){zoom.z=Math.max(1,Math.min(5,zoom.z*(o==='z+'?1.4:0.7)));if(zoom.z<1.05)zoom={z:1,x:0,y:0};clampPan();placeFlat(0,true)}
  else if(o==='zw'){const w=fsp?fsp.offsetWidth:R.pw;zoom.z=Math.max(1,Math.min(5,(stage.clientWidth-8)/w));zoom.x=0;zoom.y=(R.ph*zoom.z-stage.clientHeight)/2;clampPan();placeFlat(0,true)}
  opt.innerHTML=optHTML()});
 document.addEventListener('pointerdown',e=>{if(!opt.hidden&&!e.target.closest('#ropt,#rOpt'))opt.hidden=true});
-let rzT=0;addEventListener('resize',()=>{if(!R||!R.doc)return;clearTimeout(rzT);rzT=setTimeout(rebuild,150)});
+/* ---------- bookmarks, contents, page grid ---------- */
+const nav=$('#rnav');let navTab='',thIO=null;
+const shown=()=>{if(R.spread===1)return[curPage()];return(R.mode==='3d'?pagesOf(R.cur):flatPages()).filter(p=>p>=0&&p<R.n)};
+const marks=()=>R.b.marks||(R.b.marks=[]);
+function markBtn(){if(!R||!R.doc)return;const s=shown(),on=marks().some(m=>s.includes(pageOf(m)));const b=$('#rMark');b.setAttribute('aria-pressed',on);b.title=on?'Remove this bookmark':'Bookmark this page'}
+function pageText(p){if(R.doc.type!=='flow')return'';const{c,k}=locate(p);const h=heads.filter(h=>h.c<c||(h.c===c&&h.k<=k)).pop();return h?h.t:''}
+function toggleMark(){if(!R||!R.doc)return;const s=shown(),hit=marks().filter(m=>s.includes(pageOf(m)));if(hit.length)R.b.marks=marks().filter(m=>!hit.includes(m));else{const p=curPage();marks().push({...(spotOf(p)||{p}),t:pageText(p),at:Date.now()})}
+ markBtn();R.cb.onMarks&&R.cb.onMarks();if(!nav.hidden&&navTab==='marks')drawNav();window.StacksApp.toast(hit.length?'Bookmark removed':'Page '+(curPage()+1)+' bookmarked')}
+$('#rMark').onclick=toggleMark;
+function closeNav(){nav.hidden=true;nav.textContent='';thIO&&thIO.disconnect();thIO=null}
+function drawNav(){
+ const flow=R.doc.type==='flow',first=flow?'toc':'grid';if(navTab!=='marks')navTab=first;thIO&&thIO.disconnect();thIO=null;
+ const cur=shown(),row=(p,t,on,ind=0)=>'<button class="nl'+(on?' on':'')+'" data-p="'+p+'" style="padding-left:'+(8+ind*16)+'px"><span>'+esc(t)+'</span><small>'+(p+1)+'</small></button>';let h='';
+ if(navTab==='toc'){const L=heads.length?Math.min(...heads.map(x=>x.l)):1;const ps=heads.map(x=>R.starts[x.c]+x.k);let at=-1;ps.forEach((p,i)=>{if(p<=cur[cur.length-1])at=i});h=heads.length?heads.map((x,i)=>row(ps[i],x.t,i===at,x.l-L)).join(''):'<p>This book has no chapter headings.</p>'}
+ else if(navTab==='grid'){h='<div class="ng" style="--a:'+R.doc.aspect+'">'+Array.from({length:R.n},(_,p)=>'<button data-p="'+p+'"'+(cur.includes(p)?' class="on"':'')+'><i></i>'+(p+1)+'</button>').join('')+'</div>'}
+ else{const ms=marks().map(m=>({m,p:pageOf(m)})).sort((a,b)=>a.p-b.p);h=ms.length?ms.map(({m,p})=>'<div class="nrow">'+row(p,m.t||'Page '+(p+1),cur.includes(p))+'<button class="btn" data-del="'+marks().indexOf(m)+'" aria-label="Remove bookmark"><svg class="ico"><use href="#i-x"/></svg></button></div>').join(''):'<p>No bookmarks yet. Tap the ribbon at the top of the reader to mark a page.</p>'}
+ nav.innerHTML='<div class="nh"><div class="seg"><button data-t="'+first+'" class="'+(navTab===first?'on':'')+'">'+(flow?'Contents':'Pages')+'</button><button data-t="marks" class="'+(navTab==='marks'?'on':'')+'">Bookmarks</button></div><button class="btn" data-x aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div><div class="nb">'+h+'</div>';
+ const on=nav.querySelector('.nb .on');on&&on.scrollIntoView({block:'center'});if(navTab==='grid')gridThumbs();
+}
+/* page pictures are made one at a time, and only for the rows on screen */
+function gridThumbs(){
+ const me=R,th=R.th||(R.th=new Map()),want=new Set();let busy=false;const box=nav.querySelector('.nb');
+ const put=(b,u)=>{b.firstElementChild.style.backgroundImage='url("'+u+'")'};
+ const work=async()=>{if(busy)return;busy=true;while(want.size&&R===me&&!nav.hidden){const b=want.values().next().value;want.delete(b);const p=+b.dataset.p;try{if(!th.has(p)){const u=URL.createObjectURL(await me.doc.thumb(p));if(R!==me){URL.revokeObjectURL(u);break}th.set(p,u)}put(b,th.get(p))}catch(e){}}busy=false};
+ thIO=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting){want.delete(e.target);continue}const p=+e.target.dataset.p;if(th.has(p))put(e.target,th.get(p));else want.add(e.target)}work()},{root:box,rootMargin:'200px'});
+ box.querySelectorAll('[data-p]').forEach(b=>thIO.observe(b));
+}
+function navHere(){if(!nav.hidden&&navTab==='grid'){const c=shown();nav.querySelectorAll('.ng button').forEach(b=>b.classList.toggle('on',c.includes(+b.dataset.p)))}}
+$('#rList').onclick=()=>{if(!R||!R.doc||!R.n)return;if(!nav.hidden){closeNav();return}opt.hidden=true;nav.hidden=false;drawNav()};
+nav.addEventListener('click',e=>{const x=e.target.closest('[data-x]'),t=e.target.closest('[data-t]'),d=e.target.closest('[data-del]'),p=e.target.closest('[data-p]');
+ if(x)closeNav();else if(t){navTab=t.dataset.t;drawNav()}else if(d){marks().splice(+d.dataset.del,1);R.cb.onMarks&&R.cb.onMarks();markBtn();drawNav()}else if(p){const n=+p.dataset.p;if(innerWidth<900)closeNav();goTo(n)}});
+let rzT=0;addEventListener('resize',()=>{if(!R||!R.doc)return;clearTimeout(rzT);rzT=setTimeout(()=>rebuild(),150)});
 
 /* ---------- open / close ---------- */
 function msg(html){stage.innerHTML='<div class="rmsg"><div>'+html+'</div></div>'}
@@ -1491,10 +1669,10 @@ async function open(b,src,o){
  try{const doc=await F.openDoc(b,src);if(R!==me){doc.dispose();return}R.doc=doc;if(doc.rtl&&b.rtl===undefined)R.rtl=true;
   if(doc.type==='flow')await layoutFlow();else R.n=doc.n;if(R!==me)return;
   if(!R.n){msg('<b>This book has no pages</b>');return}
-  R.page=Math.max(0,Math.min(R.n-1,b.lastPage||0));toolbar();rebuild();
+  R.page=doc.type==='flow'&&b.pos?pageOf(b.pos):Math.max(0,Math.min(R.n-1,b.lastPage||0));toolbar();rebuild(R.page);
  }catch(err){if(R!==me)return;console.error(err);msg('<b>This book can’t be opened here</b><p>'+esc(err&&err.message||String(err))+'</p>')}
 }
-function close(silent){if(!R)return;const r=R;clearTimeout(pageT);if(r.doc){try{r.cb.onPage&&r.cb.onPage(curPage(),r.n)}catch(e){}try{r.doc.dispose()}catch(e){}}R=null;stage.innerHTML='';leafEls=new Map();rd.classList.remove('on');opt.hidden=true;document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!silent)r.cb.onClose&&r.cb.onClose()}
+function close(silent){if(!R)return;const r=R;clearTimeout(pageT);closeNav();for(const u of r.th?.values()||[])URL.revokeObjectURL(u);if(r.doc){if(r.n)try{report()}catch(e){}try{r.doc.dispose()}catch(e){}}R=null;stage.innerHTML='';leafEls=new Map();rd.classList.remove('on');opt.hidden=true;document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!silent)r.cb.onClose&&r.cb.onClose()}
 window.StacksReader={open,close,_state:()=>R};
 })();
 </script>
