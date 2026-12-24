@@ -2,6 +2,19 @@
 
 Time management as a coil of gooey tubes. Live at https://itemnautsoft.github.io/Soft/apps/rooster/
 
+## Forecast, repeats and the prompt
+
+- **Forecast:** every logged past day (last 12 weeks) votes for each 5-minute slot. The same weekday counts most, recent days count more,
+  and weekdays barely count for weekends. A stretch shows as a see-through guess once two days agree and it wins at least 45% of the vote.
+  Repeats don't vote. Tap a guess to add it, change it or dismiss it for that day; "Fill in my day" adds them all. It can be switched off in Activities.
+- **Weekly repeats:** pick weekdays when adding or editing. The rule is saved in `users/{uid}/state/repeats` (or on the phone) and written onto
+  real days three weeks ahead as locked activities with `rep: <rule id>`. Deleting one skips just that day.
+- **Prompt:** today asks "What are you doing?" with the likeliest answers first; one tap starts timing. A gap of 30+ minutes since the last
+  activity offers "Fill 2p-4:30p".
+- **Timers** carry on past midnight as a new activity on the next day (up to 18 hours, then they're closed at midnight).
+- **Offline:** `sw.js` caches the app and the Firebase library. Days changed but not yet in the cloud are listed under the local `dirty` key and
+  sent when the connection returns, instead of being replaced by the older cloud copy.
+
 ## Timeline world (tap the date)
 
 Tapping the date at the top opens a 3D scene in a white void: one line running ahead through your days, one hour per world unit.
