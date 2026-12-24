@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Growth Plant</title>
-<meta name="claude:search" content="A gratitude journal shaped like a growing plant. Tap the plus on a mound of soil, type or dictate a good thing that happened, and a new labelled leaf with its date and time sprouts higher up the stem. The plant gets taller with every entry, with a running count and a daily streak. Similar to a good-things diary, gratitude log or habit tracker.">
+<meta name="claude:search" content="A gratitude journal shaped like a growing plant. Tap the plus on a mound of soil, type or dictate a good thing that happened, and a new leaf with those words sprouts higher up the stem. Open a leaf to read it with its date. Every tenth leaf brings a flower. Includes a searchable list, backups and a daily streak. Similar to a good-things diary or gratitude log.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#f4f6ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f6ea,#0f1a12);--bg2:light-dark(#e6efd9,#132418);--ink:light-dark(#18201a,#eef3e8);--mute:light-dark(#5f6b5f,#9fb09f);--card:light-dark(rgba(255,255,255,.82),rgba(24,40,28,.82));--line:light-dark(#cfdcc2,#2d4733);--leaf1:#8fcf55;--leaf2:#3f8f2c;--stem:light-dark(#6a9f3a,#7fb44a);--accent:#f2b544;--soil:#3b2a1e}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6ea,#0f1a12);--bg2:light-dark(#e6efd9,#132418);--ink:light-dark(#18201a,#eef3e8);--mute:light-dark(#5f6b5f,#9fb09f);--card:light-dark(rgba(255,255,255,.82),rgba(24,40,28,.82));--line:light-dark(#cfdcc2,#2d4733);--sheet:light-dark(#fbfcf6,#17261b);--glow:light-dark(#fffbe9,#1c3222);--go:#35802a;--bad:light-dark(#b23a27,#ff9a86);--accent:light-dark(#b97a10,#f2b544)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:linear-gradient(var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(90% 45% at 15% 0,var(--glow),transparent),linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -28,10 +28,14 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 header{position:fixed;inset:0 0 auto;z-index:5;text-align:center;padding:calc(env(safe-area-inset-top) + 18px) 16px 22px;background:linear-gradient(var(--bg) 60%,transparent);pointer-events:none}
 h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;letter-spacing:.02em}
 #stats{margin:6px 0 0;color:var(--mute);font-size:16px}
+#listBtn{position:absolute;right:max(12px,50% - 250px);top:calc(env(safe-area-inset-top) + 12px);width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;pointer-events:auto}
+#listBtn svg{width:21px;height:21px}
+@media(max-width:359px){h1{font-size:26px}}
 </style>
 <header>
   <h1>Growth Plant</h1>
   <p id="stats">Plant your first good thing</p>
+  <button id="listBtn" aria-label="All your good things"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
 </header>
 
 <style>
@@ -40,21 +44,21 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 #stage{position:relative;max-width:520px;margin:0 auto}
 #plant{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 
-.leafBtn{cursor:pointer;outline:none}
-.leafBtn:hover .blade{filter:brightness(1.06)}
-.leafBtn:focus-visible .blade{stroke:var(--accent);stroke-width:3}
-.lt{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(30,70,20,.45);stroke-width:2.4px;letter-spacing:.01em}
-.lbl.new{animation:fade .5s .55s both}
-.leaf.new{animation:grow .8s cubic-bezier(.3,1.5,.5,1) both}
-.bud{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.halo{animation:pulse 2.4s ease-in-out infinite}
-@keyframes grow{from{transform:scale(0) rotate(var(--r0))}to{transform:scale(1) rotate(var(--r))}}
+.leafBtn,.bud{cursor:pointer;outline:none}
+.leafBtn:focus-visible .rim,.bud:focus-visible .halo{stroke:var(--accent);stroke-width:3.5;opacity:1}
+.lt{fill:#fff;font-weight:600;paint-order:stroke;stroke:rgba(22,58,16,.6);stroke-width:2.6px;stroke-linejoin:round}
+.lbl.new{animation:fade .5s .6s both}
+.leaf.new{animation:grow .9s .25s cubic-bezier(.3,1.45,.5,1) both}
+.flower.new{animation:bloom 1s .9s cubic-bezier(.3,1.5,.5,1) both}
+.shoot{animation:sway 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes grow{from{transform:rotate(var(--r0)) scale(0)}to{transform:rotate(var(--r)) scale(1)}}
+@keyframes bloom{from{transform:scale(0) rotate(-70deg)}to{transform:none}}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes sway{50%{transform:rotate(4deg)}}
 @keyframes pulse{50%{opacity:.35}}
 #hint{position:absolute;left:0;right:0;text-align:center;color:var(--mute);font-size:16px}
 </style>
-<div id="scroller"><div id="stage"><svg id="plant" aria-hidden="true"></svg><p id="hint" hidden>Tap <b>+</b> to grow your first leaf</p></div></div>
+<div id="scroller"><div id="stage"><svg id="plant" role="group" aria-label="Your plant"></svg><p id="hint" hidden>Tap <b>+</b> to grow your first leaf</p></div></div>
 
 <style>
 #mound{position:fixed;left:0;right:0;bottom:0;height:calc(150px + env(safe-area-inset-bottom));z-index:6;pointer-events:none}
@@ -66,54 +70,84 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 #add svg{position:static;width:30px;height:30px}
 </style>
 <div id="mound">
-  <svg viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+  <svg id="moundSvg" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <radialGradient id="dirt" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#5a4130"/><stop offset=".6" stop-color="#3b2a1e"/><stop offset="1" stop-color="#24180f"/></radialGradient>
+      <filter id="earth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".16 .19" numOctaves="3" seed="4" result="n"/><feDiffuseLighting in="n" surfaceScale="2.1" diffuseConstant="1.0" lighting-color="#7d5a41" result="l"><feDistantLight azimuth="250" elevation="48"/></feDiffuseLighting><feComposite in="l" in2="SourceAlpha" operator="in"/></filter>
     </defs>
-    <path d="M0 150 L0 112 C40 104 70 96 110 82 C150 66 172 40 200 38 C228 40 252 66 290 82 C330 96 360 104 400 112 L400 150Z" fill="url(#dirt)"/>
+    <path id="m1" fill="url(#dirt)"/><path id="m2" filter="url(#earth)" opacity=".8"/><path id="m3" fill="none" stroke="#8a674b" stroke-width="1.5" opacity=".6"/>
     <g id="crumbs"></g>
   </svg>
   <button id="add" aria-label="Add a good thing"><span><svg viewBox="0 0 30 30"><path d="M15 4v22M4 15h22" stroke="#f6d38c" stroke-width="3.4" stroke-linecap="round"/></svg></span></button>
 </div>
 
 <style>
-#sheetWrap{position:fixed;inset:0;z-index:10;background:rgba(10,20,10,.35);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
-#sheetWrap.open{opacity:1;pointer-events:auto}
-#sheet{width:100%;max-width:520px;background:light-dark(#fbfcf6,#17261b);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
-#sheetWrap.open #sheet{transform:none}
-#sheet h2{margin:0 0 4px;font-size:22px;line-height:1.2}
-#sheet p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.wrap{position:fixed;inset:0;z-index:10;background:rgba(10,20,10,.4);display:flex;align-items:flex-end;justify-content:center;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.wrap.open{opacity:1;visibility:visible}
+.sheet{width:100%;max-width:520px;max-height:92%;overflow-y:auto;background:var(--sheet);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease}
+.wrap.open .sheet{transform:none}
+.sheet h2{margin:0 0 4px;font-size:22px;line-height:1.2}
+.sheet p{margin:0 0 12px;color:var(--mute);font-size:15px}
+#viewText{color:var(--ink)!important;font-size:25px!important;font-weight:600;line-height:1.3;margin:4px 0 10px!important;overflow-wrap:anywhere;white-space:pre-line}
+#viewNo{margin:0!important}
+#listSheet{height:92%;display:flex;flex-direction:column;padding-bottom:0}
+#find{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;margin:8px 0 4px}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain;margin:0 -18px;padding:0 18px 12px}
+#list h3{margin:18px 0 2px;font-size:15px;color:var(--mute);font-weight:600}
+#list button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0}
+#list b{display:block;font-weight:500;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+#list span{color:var(--mute);font-size:14px}
+#listFoot{border-top:1px solid var(--line);margin:0 -18px;padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+#listFoot p{font-size:14px;margin:0 0 10px}
+#listFoot .row{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.x{width:44px;height:44px;border:0;background:none;font-size:28px;line-height:1;margin:-8px -10px -8px 0}
 .field{position:relative}
-#text{width:100%;min-height:96px;resize:vertical;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 56px 12px 14px}
+#text{display:block;width:100%;min-height:96px;resize:vertical;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 56px 12px 14px}
 #mic{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);display:grid;place-items:center}
 #mic.on{background:#e0523f;border-color:#e0523f;color:#fff;animation:pulse 1.2s infinite}
 #mic svg{width:20px;height:20px}
-#whenRow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
+#earlier{background:none;border:0;padding:10px 0;color:var(--mute);font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+#whenRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)}
 #when{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
 .row{display:flex;gap:10px;margin-top:16px}
 .row button{min-height:48px;border-radius:14px;border:0;padding:0 18px;font-weight:600}
-#save{flex:1;background:var(--leaf2);color:#fff}
-#save:disabled{opacity:.45;cursor:default}
-#cancel{background:transparent;border:1.5px solid var(--line)!important}
-#del{background:transparent;color:#c2412d;border:1.5px solid currentColor!important}
-#del.sure{background:#c2412d;color:#fff}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translate(-50%,-10px);z-index:9;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
+.row .main{flex:1;background:var(--go);color:#fff}
+.row .main:disabled{opacity:.45;cursor:default}
+.row .quiet{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.row .quiet:disabled{opacity:.35;cursor:default}
+#del{color:var(--bad)}
+#listFoot .quiet{flex:1}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translate(-50%,-10px);z-index:12;max-width:calc(100% - 24px);width:max-content;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 16px;min-height:48px;display:flex;gap:10px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:.2s}
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast button{border:0;border-radius:999px;background:var(--accent);color:#2a1d08;font-weight:600;padding:6px 12px;min-height:32px}
+#toast button{border:0;border-radius:999px;background:#f2b544;color:#2a1d08;font-weight:600;padding:6px 14px;min-height:36px}
 </style>
-<div id="sheetWrap">
-  <form id="sheet" autocomplete="off">
+<div class="wrap" id="viewWrap" inert><section class="sheet" role="dialog" aria-modal="true" aria-label="Leaf">
+  <div class="top"><p id="viewNo"></p><button type="button" class="x" id="viewX" aria-label="Close">×</button></div>
+  <p id="viewText"></p>
+  <p id="viewWhen"></p>
+  <div class="row"><button type="button" class="quiet" id="older">Older</button><button type="button" class="main" id="editBtn">Edit</button><button type="button" class="quiet" id="newer">Newer</button></div>
+</section></div>
+<div class="wrap" id="listWrap" inert><section class="sheet" id="listSheet" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <div class="top"><h2 id="listTitle">All your good things</h2><button type="button" class="x" id="listX" aria-label="Close">×</button></div>
+  <input id="find" type="search" placeholder="Search" aria-label="Search your good things" autocomplete="off">
+  <div id="list"></div>
+  <div id="listFoot"><p id="where"></p><div class="row"><button type="button" class="quiet" id="backup">Save a backup</button><button type="button" class="quiet" id="restore">Restore</button></div><input type="file" id="file" accept=".json,application/json" hidden></div>
+</section></div>
+<div class="wrap" id="sheetWrap" inert>
+  <form class="sheet" id="sheet" autocomplete="off" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <h2 id="sheetTitle">A good thing</h2>
     <p id="sheetSub">Type it, or tap the mic and say it.</p>
     <div class="field">
-      <textarea id="text" maxlength="40" placeholder="Coffee with a good friend…"></textarea>
+      <textarea id="text" maxlength="280" aria-label="Your good thing" placeholder="Coffee with a good friend…"></textarea>
       <button type="button" id="mic" hidden aria-label="Dictate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     </div>
-    <div id="whenRow" hidden><label for="when">Change date &amp; time</label><input id="when" type="datetime-local"></div>
+    <button type="button" id="earlier">It happened earlier</button>
+    <div id="whenRow" hidden><label for="when">Date &amp; time</label><input id="when" type="datetime-local"></div>
     <div class="row">
-      <button type="button" id="del" hidden>Delete</button>
-      <button type="button" id="cancel">Cancel</button>
-      <button type="submit" id="save" disabled>Grow leaf</button>
+      <button type="button" class="quiet" id="del" hidden>Delete</button>
+      <button type="button" class="quiet" id="cancel">Cancel</button>
+      <button type="submit" class="main" id="save" disabled>Grow leaf</button>
     </div>
   </form>
 </div>
@@ -124,47 +158,54 @@ h1{margin:0;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:800;lett
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const KEY='growthPlant.v1';
-const GAP=104, TOPPAD=190, BASE=150;
+const GAP=106, TOPPAD=190, BASE=150, FLOWER_EVERY=10;
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const scroller=$('scroller'), stage=$('stage'), svg=$('plant');
-let leaves=[], col=null, dbRef=null, editId=null, justAdded=null, lastDeleted=null, toastT=0;
+const onPages=location.hostname.endsWith('github.io');
+let leaves=[], col=null, editId=null, viewId=null, justAdded=null, lastDeleted=null, toastT=0;
 
-/* ---------- storage ---------- */
-function loadLocal(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(leaves))}catch(e){}}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function put(l){
-  const i=leaves.findIndex(x=>x.id===l.id); if(i<0)leaves.push(l); else leaves[i]=l;
-  sortL(); saveLocal();
-  if(col){dbRef.doc(col+'/'+l.id).set({text:l.text,t:l.t}).catch(()=>{l.l=1;saveLocal()})} else l.l=1;
-}
-function remove(id){
-  leaves=leaves.filter(x=>x.id!==id); saveLocal();
-  if(col)dbRef.doc(col+'/'+id).delete().catch(()=>{});
-}
+/* ---------- storage ----------
+   Every leaf is {id,text,t}. s:1 means the account copy has it; anything without s still needs sending.
+   The browser copy is always written first, so a failed or missing account never loses a leaf. */
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.filter(valid):[]}catch(e){return []}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(leaves));return true}catch(e){return false}}
+const valid=l=>l&&typeof l.id==='string'&&/^[\w-]{1,60}$/.test(l.id)&&typeof l.text==='string'&&l.text.trim()&&Number.isFinite(l.t);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sortL=()=>leaves.sort((a,b)=>a.t-b.t);
-
+const byId=id=>leaves.find(x=>x.id===id);
+async function send(l){
+  if(!col)return;
+  try{await col.doc(l.id).set({text:l.text,t:l.t});if(byId(l.id)===l){l.s=1;saveLocal()}}catch(e){}
+}
+function put(l){
+  const n={id:l.id,text:l.text,t:l.t}, i=leaves.findIndex(x=>x.id===n.id);
+  if(i<0)leaves.push(n);else leaves[i]=n;
+  sortL(); const ok=saveLocal(); send(n);
+  if(!ok&&!col)toast('This browser is not letting the page save. Leaves will vanish when you close it.');
+}
+function remove(id){leaves=leaves.filter(x=>x.id!==id);saveLocal();if(col)col.doc(id).delete().catch(()=>{})}
 async function connect(){
   if(!window.claude?.use)return;
   try{
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(!db||!user)return;
-    const id=await user.id(); if(!id)return;
-    dbRef=db; col='data/users/'+id+'/leaves';
+    const id=db&&user&&await user.id(); if(!id)return;
+    col=db.collection('data/users/'+id); // three segments: this person's private collection
     let first=true;
-    db.collection(col).onSnapshot(snap=>{
-      if(snap.metadata?.fromCache&&!snap.docs.length)return;
-      const remote=snap.docs.map(d=>({id:d.id,...d.data()}));
-      const ids=new Set(remote.map(r=>r.id));
-      const pending=leaves.filter(l=>l.l&&!ids.has(l.id));
-      if(first&&!snap.metadata?.fromCache){first=false;pending.forEach(l=>{delete l.l;db.doc(col+'/'+l.id).set({text:l.text,t:l.t}).catch(()=>{})})}
-      leaves=remote.concat(pending.filter(p=>!ids.has(p.id))); sortL(); saveLocal(); render();
-    },()=>{});
-  }catch(e){}
+    col.onSnapshot(snap=>{
+      if(snap.metadata.fromCache)return;
+      const before=JSON.stringify(leaves.map(l=>[l.id,l.text,l.t]));
+      const waiting=leaves.filter(l=>!l.s), ids=new Set(waiting.map(l=>l.id));
+      leaves=snap.docs.map(d=>({id:d.id,text:d.data().text,t:d.data().t,s:1})).filter(l=>valid(l)&&!ids.has(l.id)).concat(waiting);
+      sortL(); saveLocal();
+      if(first){first=false;(async()=>{for(const l of waiting)await send(l)})()}
+      if(JSON.stringify(leaves.map(l=>[l.id,l.text,l.t]))!==before)render();
+    },()=>{col=null});
+  }catch(e){col=null}
 }
 
 /* ---------- helpers ---------- */
-const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
-const longDate=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const time=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const longDate=t=>new Date(t).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+time(t);
 const dayKey=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
 function streak(){
   const days=new Set(leaves.map(l=>dayKey(new Date(l.t))));
@@ -173,156 +214,251 @@ function streak(){
   return n;
 }
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+function press(e,fn){e.addEventListener('click',fn);e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();fn()}})}
+const mix=(a,b,k)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join()+')';
 
-/* ---------- drawing ---------- */
-function render(){
-  const n=leaves.length, W=stage.clientWidth||360, vh=scroller.clientHeight;
-  const H=Math.max(vh, TOPPAD+n*GAP+BASE+40);
-  stage.style.height=H+'px';
-  const cx=W/2, sx=y=>cx+Math.sin((H-y)/150)*5;
-  const tipY=H-BASE-n*GAP+ (n?10:40);
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.innerHTML='';
-
-  const defs=el('defs',{},svg);
-  const g=el('linearGradient',{id:'lg',x1:0,y1:0,x2:1,y2:1},defs);
-  el('stop',{offset:0,'stop-color':'var(--leaf1)'},g); el('stop',{offset:1,'stop-color':'var(--leaf2)'},g);
-
-  // stem, bottom to top
-  let d=`M${sx(H)} ${H}`; for(let y=H-8;y>=tipY;y-=8)d+=` L${sx(y).toFixed(1)} ${y}`;
-  const stem=el('path',{d,fill:'none',stroke:'var(--stem)','stroke-width':7,'stroke-linecap':'round'},svg);
-  el('path',{d,fill:'none',stroke:'rgba(255,255,255,.25)','stroke-width':2,transform:'translate(-1.5 0)'},svg);
-
-  leaves.forEach((l,i)=>{
-    const y=H-BASE-i*GAP, x=sx(y), right=i%2===1, s=right?1:-1, isNew=l.id===justAdded;
-    const fit=fitLabel(l.text,W), L=fit.L, w=L*.42;
-    const r=right?-20:-160, bx=x+s*14, by=y-8;
-    const ca=Math.cos(r*Math.PI/180), sa=Math.sin(r*Math.PI/180);
-    const P=(u,v)=>[bx+u*ca-v*sa, by+u*sa+v*ca];
-    const dn=right?1:-1; // local v sign that points down on screen
-    const g=el('g',{class:'leafBtn',tabindex:0,role:'button','aria-label':'Edit: '+l.text},svg);
-    g.addEventListener('click',()=>openSheet(l.id));
-    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(l.id)}});
-    el('path',{d:`M${x} ${y+6} q${s*8} -6 ${s*16} -14`,fill:'none',stroke:'var(--stem)','stroke-width':4,'stroke-linecap':'round'},g);
-    const lg=el('g',{transform:`translate(${bx} ${by})`},g);
-    const inner=el('g',{class:'leaf'+(isNew?' new':''),style:`--r:${r}deg;--r0:${r+s*40}deg;transform:rotate(${r}deg);transform-origin:0 0;transform-box:view-box`},lg);
-    leafShape(inner,L);
-    // a path along the leaf, always drawn left to right on screen
-    const along=(vf,u0,u1)=>{const pts=[];for(let k=0;k<=16;k++){const u=u0+(u1-u0)*k/16;pts.push(P(u,vf(u)))}
-      if(!right)pts.reverse();return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L')};
-    const mid=u=>-w*.08*4*(u/L)*(1-u/L)*.5;
-    const textG=el('g',{class:'lbl'+(isNew?' new':'')},g);
-    fit.lines.forEach((t,k)=>{
-      const n=fit.lines.length, off=(k-(n-1)/2)*fit.fs*(n===3?1.12:1.24)*dn;
-      const id=`p${l.id}_${k}`;
-      el('path',{id,d:along(u=>mid(u)+off,L*.1,L*.92),fill:'none'},defs);
-      const tx=el('text',{'font-size':fit.fs,'dominant-baseline':'central',class:'lt'},textG);
-      const tp=el('textPath',{href:'#'+id,startOffset:'50%','text-anchor':'middle'},tx);
-      tp.textContent=t;
-    });
-  });
-
-  // bud on top
-  const bx=sx(tipY), budWrap=el('g',{},svg), budInner=el('g',{class:'bud'},budWrap), bud=budWrap;
-  const halo=el('ellipse',{cx:bx,cy:tipY-26,rx:26,ry:38,fill:'none',stroke:'var(--leaf2)','stroke-dasharray':'5 5','stroke-width':1.5,class:'halo',opacity:.6},svg);
-  el('path',{d:`M${bx} ${tipY} C${bx-16} ${tipY-14} ${bx-14} ${tipY-38} ${bx-4} ${tipY-52} C${bx} ${tipY-34} ${bx+2} ${tipY-14} ${bx} ${tipY}Z`,fill:'url(#lg)'},budInner);
-  el('path',{d:`M${bx} ${tipY} C${bx+16} ${tipY-14} ${bx+14} ${tipY-38} ${bx+5} ${tipY-54} C${bx} ${tipY-34} ${bx-2} ${tipY-14} ${bx} ${tipY}Z`,fill:'var(--leaf1)',opacity:.9},budInner);
-  el('path',{d:`M${bx} ${tipY} C${bx-6} ${tipY-20} ${bx-3} ${tipY-40} ${bx+1} ${tipY-60} C${bx+5} ${tipY-40} ${bx+6} ${tipY-20} ${bx} ${tipY}Z`,fill:'#b8e07e'},budInner);
-
-  // grow animation for the stem
-  if(justAdded){
-    const len=stem.getTotalLength();
-    stem.style.strokeDasharray=len; stem.style.strokeDashoffset=GAP;
-    for(const e of [bud,halo]){e.style.transition='none';e.style.transform=`translateY(${GAP}px)`}
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      stem.style.transition='stroke-dashoffset .7s ease-out';stem.style.strokeDashoffset=0;
-      for(const e of [bud,halo]){e.style.transition='transform .7s ease-out';e.style.transform='none'}
-    }));
-  }
-
-  const hint=$('hint'); hint.hidden=n>0; hint.style.top=(tipY-110)+'px';
-  const k=streak();
-  $('stats').textContent=n?`${n} Good Thing${n>1?'s':''} Recorded`+(k>1?` · ${k}-day streak`:''):'Plant your first good thing';
-}
-
+/* ---------- fitting the words on a leaf ---------- */
 const mctx=document.createElement('canvas').getContext('2d');
-const tw=(t,fs)=>{mctx.font=`600 ${fs}px Figtree, system-ui, sans-serif`;return mctx.measureText(t).width+t.length*.15};
-function split2(t){const ws=t.split(' ');if(ws.length<2)return null;let best=null;
-  for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),m=Math.max(a.length,b.length);if(!best||m<best.m)best={a,b,m}}return [best.a,best.b]}
+const tw=(t,fs)=>{mctx.font=`600 ${fs}px Figtree, system-ui, sans-serif`;return mctx.measureText(t).width};
+const ROOM=[[.72],[.64,.64],[.5,.7,.5]]; // how much of the leaf's length each line may use
+const fits=new Map();
 function fitLabel(t,W){
-  const Lmax=Math.min(230,W/2-34), Lmin=Math.min(120,Lmax);
-  for(const fs of [15,14,13]){const wd=tw(t,fs);if(wd<=.72*Lmax)return {L:Math.max(Lmin,wd/.72+8),fs,lines:[t]}}
-  const two=split2(t);
-  if(two)for(const fs of [14,13,12]){const wd=Math.max(tw(two[0],fs),tw(two[1],fs));if(wd<=.6*Lmax)return {L:Math.max(Lmin,wd/.6+8),fs,lines:two}}
-  const ws=t.split(' ');
-  if(ws.length>=3){let best=null;
-    for(let i=1;i<ws.length-1;i++)for(let j=i+1;j<ws.length;j++){const p=[ws.slice(0,i).join(' '),ws.slice(i,j).join(' '),ws.slice(j).join(' ')];
-      for(const fs of [13,12]){const need=Math.max(tw(p[0],fs)/.5,tw(p[1],fs)/.68,tw(p[2],fs)/.5);if(need<=Lmax&&(!best||fs>best.fs||(fs===best.fs&&need<best.need)))best={need,fs,p}}}
-    if(best)return {L:Math.max(Lmin,best.need+8),fs:best.fs,lines:best.p}}
-  // still too long: trim with an ellipsis
-  const fs=12,lim=.6*Lmax,cut=x=>{if(tw(x,fs)<=lim)return x;while(x.length>1&&tw(x+'…',fs)>lim)x=x.slice(0,-1);return x.trimEnd()+'…'};
-  const parts=two||[t.slice(0,Math.ceil(t.length/2)),t.slice(Math.ceil(t.length/2))];
-  return {L:Lmax,fs,lines:[cut(parts[0]),cut(parts[1])]};
-}
-function leafShape(g,L){
-  const w=L*.42;
-  el('path',{d:`M0 0 C${L*.22} ${-w} ${L*.72} ${-w*.95} ${L} 0 C${L*.7} ${w*.75} ${L*.24} ${w*.8} 0 0Z`,fill:'url(#lg)',class:'blade'},g);
-  el('path',{d:`M2 0 Q${L*.5} ${-w*.08} ${L*.97} 0`,fill:'none',stroke:'rgba(230,255,200,.45)','stroke-width':1.2},g);
-  for(let i=1;i<=4;i++){const t=i/5*L;
-    el('path',{d:`M${t} ${-w*.03} q${L*.08} ${-w*.22} ${L*.13} ${-w*.36}`,fill:'none',stroke:'rgba(230,255,200,.45)','stroke-width':1},g);
-    el('path',{d:`M${t} ${w*.02} q${L*.08} ${w*.2} ${L*.12} ${w*.32}`,fill:'none',stroke:'rgba(20,60,10,.25)','stroke-width':1},g);}
+  const key=W+'|'+t; if(fits.has(key))return fits.get(key);
+  const Lmax=Math.min(220,W/2-24), Lmin=Math.min(122,Lmax), ws=t.split(/\s+/), J=(a,b)=>ws.slice(a,b).join(' ');
+  const done=r=>{fits.set(key,r);return r};
+  if(tw(t,13)<=1.95*Lmax)for(const fs of [16,15,14,13])for(let n=1;n<=Math.min(3,ws.length);n++){
+    let best=null; const N=ws.length;
+    const tryIt=p=>{const need=Math.max(Math.max(...p.map((x,i)=>tw(x,fs)/ROOM[n-1][i]))+6,n===3?fs*8.6:n===2?fs*5.6:0);if(need<=Lmax&&(!best||need<best.need))best={need,p}};
+    if(n===1)tryIt([t]);
+    if(n===2)for(let i=1;i<N;i++)tryIt([J(0,i),J(i)]);
+    if(n===3)for(let i=1;i<N-1;i++)for(let j=i+1;j<N;j++)tryIt([J(0,i),J(i,j),J(j)]);
+    if(best)return done({L:Math.max(Lmin,best.need),fs,lines:best.p});
+  }
+  // Too long for a leaf: write as much as fits; opening the leaf shows all of it.
+  const lines=[]; let k=0, rest=ws.slice();
+  for(;k<3&&rest.length;k++){
+    const lim=ROOM[2][k]*Lmax-6; let line='';
+    while(rest.length&&tw((line+' '+rest[0]).trim(),13)<=lim)line=(line+' '+rest.shift()).trim();
+    if(!line){line=rest[0];while(line.length>1&&tw(line,13)>lim)line=line.slice(0,-1);rest[0]=rest[0].slice(line.length)}
+    if(k===2&&rest.length){while(tw(line+'…',13)>lim&&line.includes(' '))line=line.slice(0,line.lastIndexOf(' '));while(line.length>1&&tw(line+'…',13)>lim)line=line.slice(0,-1);line=line.trimEnd()+'…'}
+    lines.push(line);
+  }
+  return done({L:Lmax,fs:13,lines});
 }
 
-// soil crumbs + tiny sprouts on the mound
-{const cg=$('crumbs');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- for(let i=0;i<90;i++){const x=rnd()*400,y=60+rnd()*90;if(y<112-Math.max(0,74-Math.abs(x-200)*.45)+8)continue;
-   el('ellipse',{cx:x,cy:y,rx:1+rnd()*2.6,ry:.8+rnd()*1.6,fill:rnd()>.5?'#6b4f3a':'#1d130b',opacity:.8},cg)}
- [[46,108],[330,100],[372,110],[96,96]].forEach(([x,y])=>{el('path',{d:`M${x} ${y} l-3 -7 M${x} ${y} l2 -9 M${x} ${y} l5 -6`,stroke:'#7fbf4a','stroke-width':1.4,'stroke-linecap':'round'},cg)});}
+/* ---------- drawing ----------
+   Only leaves near the screen exist in the page, so a plant with years of leaves stays quick. */
+let W=360, H=600, tipY=0, drawn=new Map(), gStem, gLeaves, gFlowers, gBud, defs;
+const sx=y=>W/2+Math.sin((H-y)/150)*6;
+const nodeY=i=>H-BASE-i*GAP;
+const halfStem=(y,tip)=>2+Math.min(5.5,Math.max(0,y-tip)/190);
+function render(){
+  const n=leaves.length; W=stage.clientWidth||360;
+  H=Math.max(scroller.clientHeight,TOPPAD+n*GAP+BASE+40);
+  stage.style.height=H+'px';
+  tipY=n?nodeY(n)+14:H-BASE-26;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.textContent=''; drawn.clear();
+  defs=el('defs',{},svg);
+  const sg=el('linearGradient',{id:'stemG',gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1:H,y2:Math.min(tipY,H-420)},defs);
+  [[0,'#6b5a34'],[.35,'#6d8038'],[.7,'#6f9f3b'],[1,'#8cc24a']].forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},sg));
+  gStem=el('g',{},svg); gFlowers=el('g',{},svg); gLeaves=el('g',{},svg); gBud=el('g',{class:'bud',tabindex:0,role:'button','aria-label':'Grow the next leaf'},svg);
+  drawBud(); press(gBud,()=>openSheet());
+  const adding=justAdded&&!calm.matches;
+  placeTip(adding?tipY+GAP:tipY); draw();
+  if(adding){const t0=performance.now(), from=tipY+GAP, to=tipY;
+    const step=now=>{if(tipY!==to)return;const k=Math.min(1,Math.max(0,(now-t0)/800)), e=1-(1-k)**3;placeTip(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step)}
+  $('hint').hidden=n>0; $('hint').style.top=(tipY-130)+'px';
+  const k=streak();
+  $('stats').textContent=n?`${n} good thing${n>1?'s':''}`+(k>1?` · ${k} days in a row`:''):'Plant your first good thing';
+}
+function view(){const a=scroller.scrollTop;return [a-260,a+scroller.clientHeight+260]}
+let tipNow=0;
+function placeTip(y){tipNow=y;gBud.setAttribute('transform',`translate(${sx(y)} ${y})`);drawStem()}
+function drawStem(){
+  const [a,b]=view(), y0=Math.max(tipNow,a), y1=Math.min(H,b); gStem.textContent=''; if(y1<=y0)return;
+  let l='',r='',hi=''; for(let y=y0;;y=Math.min(y1,y+10)){const x=sx(y),w=halfStem(y,tipNow);l+=`L${(x-w).toFixed(1)} ${y.toFixed(1)}`;r=`L${(x+w).toFixed(1)} ${y.toFixed(1)}`+r;hi+=`L${(x-w*.35).toFixed(1)} ${y.toFixed(1)}`;if(y>=y1)break}
+  el('path',{d:'M'+(l+r).slice(1)+'Z',fill:'url(#stemG)'},gStem);
+  el('path',{d:'M'+hi.slice(1),fill:'none',stroke:'#fff',opacity:.28,'stroke-width':1.8,'stroke-linecap':'round'},gStem);
+}
+function draw(){
+  const [a,b]=view(), n=leaves.length;
+  const lo=Math.max(0,Math.floor((H-BASE-b)/GAP)), hi=Math.min(n-1,Math.ceil((H-BASE-a)/GAP));
+  for(const [i,parts] of drawn)if(i<lo||i>hi){if(!parts[0].contains(document.activeElement)){parts.forEach(p=>p.remove());drawn.delete(i)}}
+  for(let i=lo;i<=hi;i++)if(!drawn.has(i))drawn.set(i,drawLeaf(i));
+}
+function drawLeaf(i){
+  const l=leaves[i], y=nodeY(i), x=sx(y), s=i%2?1:-1, isNew=l.id===justAdded, parts=[];
+  const {L,fs,lines}=fitLabel(l.text,W), age=Math.min(1,(leaves.length-1-i)/9), hw=halfStem(y,tipY);
+  const g=el('g',{class:'leafBtn',tabindex:0,role:'button','aria-label':l.text}); parts.push(g);
+  // keep keyboard order newest first, whatever order leaves scroll in
+  const next=[...drawn.keys()].filter(k=>k<i).sort((p,q)=>q-p)[0]; gLeaves.insertBefore(g,next===undefined?null:drawn.get(next)[0]);
+  press(g,()=>openView(l.id));
+  el('path',{d:`M${x+s*(hw-1.5)} ${y+8} Q${x+s*(hw+5)} ${y} ${x+s*(hw+13)} ${y-9}`,fill:'none',stroke:mix([140,190,74],[104,126,56],age),'stroke-width':4.5,'stroke-linecap':'round'},g);
+  const at=el('g',{transform:`translate(${x+s*(hw+11)} ${y-7})`},g);
+  const r=-20*s, q=el('g',{class:'leaf'+(isNew?' new':''),style:`--r:${r}deg;--r0:${r+s*45}deg;transform:rotate(${r}deg);transform-origin:0 0`},at);
+  blade(q,L,s,age,l.id);
+  const tg=el('g',{class:'lbl'+(isNew?' new':'')},q), nL=lines.length;
+  lines.forEach((t,k)=>{
+    const off=(k-(nL-1)/2)*fs*1.16, id='p'+l.id+'_'+k, a=s>0?0:-L, b=s>0?L:0;
+    el('path',{id,d:`M${a} ${off} Q${(a+b)/2} ${off-L*.05} ${b} ${off}`,fill:'none'},q);
+    const tx=el('text',{class:'lt','font-size':fs,dy:'.35em'},tg);
+    el('textPath',{href:'#'+id,startOffset:'50%','text-anchor':'middle'},tx).textContent=t;
+  });
+  if((i+1)%FLOWER_EVERY===0)parts.push(flower(x-s*hw,y-4,-s,isNew));
+  return parts;
+}
+// Half-width of a leaf at t (0 = stalk, 1 = tip), and its gently curved centre vein.
+const wide=(t,L)=>L*.315*Math.pow(t,.62)*Math.pow(1-t,.86)*2.25;
+const spine=(t,L)=>-L*.1*t*(1-t);
+function blade(g,L,s,age,id){
+  const up=[],dn=[],mid=[]; for(let k=0;k<=22;k++){const t=k/22,x=(s*t*L).toFixed(1),m=spine(t,L),w=wide(t,L);up.push(x+' '+(m-w).toFixed(1));dn.push(x+' '+(m+w).toFixed(1));mid.push(x+' '+m.toFixed(1))}
+  const M='M'+mid.join('L'), back=mid.slice().reverse().join('L');
+  const c1=mix([133,190,62],[86,148,56],age), c2=mix([84,148,44],[40,98,40],age), c3=mix([70,132,40],[32,84,36],age);
+  const lg=el('linearGradient',{id:'g'+id,x1:s>0?0:1,x2:s>0?1:0,y1:0,y2:0},g); el('stop',{offset:0,'stop-color':c1},lg); el('stop',{offset:1,'stop-color':c2},lg);
+  el('path',{d:'M'+up.join('L')+'L'+dn.slice().reverse().join('L')+'Z',fill:'#1d3a14',opacity:.13,transform:'translate(1 6)'},g);
+  el('path',{d:'M'+up.join('L')+'L'+back+'Z',fill:`url(#g${id})`},g);
+  el('path',{d:'M'+dn.join('L')+'L'+back+'Z',fill:c3},g);
+  el('path',{d:'M'+dn.join('L')+'L'+back+'Z',fill:`url(#g${id})`,opacity:.5},g);
+  let v=''; for(let k=1;k<=6;k++){const t=k*.125,e=t+.15;for(const d of [-1,1]){v+=`M${(s*t*L).toFixed(1)} ${spine(t,L).toFixed(1)}Q${(s*(t+.1)*L).toFixed(1)} ${(spine(t,L)+d*wide(e,L)*.45).toFixed(1)} ${(s*e*L).toFixed(1)} ${(spine(e,L)+d*wide(e,L)*.86).toFixed(1)}`}}
+  el('path',{d:v,fill:'none',stroke:'#e4f7bf',opacity:.3,'stroke-width':1},g);
+  el('path',{d:M,fill:'none',stroke:'#e4f7bf',opacity:.6,'stroke-width':1.6,'stroke-linecap':'round'},g);
+  el('path',{class:'rim',d:'M'+up.join('L')+'L'+dn.slice().reverse().join('L')+'Z',fill:'none',stroke:'#fff',opacity:.18,'stroke-width':1},g);
+}
+function flower(x,y,s,isNew){
+  const g=el('g',{transform:`translate(${x} ${y})`,'aria-hidden':'true'},gFlowers);
+  el('path',{d:`M0 6Q${s*14} 2 ${s*21} -16`,fill:'none',stroke:'#7fae45','stroke-width':3,'stroke-linecap':'round'},g);
+  const at=el('g',{transform:`translate(${s*22} -20)`},g), f=el('g',{class:'flower'+(isNew?' new':'')},at);
+  for(let k=0;k<6;k++)el('path',{d:'M0 0C-10 -7 -8 -21 0 -22C8 -21 10 -7 0 0Z',transform:`rotate(${k*60})`,fill:k%2?'#ff9d8a':'#ffb3a0',stroke:'#e4705c','stroke-width':.8},f);
+  el('circle',{r:6,fill:'#ffd257',stroke:'#d8962a','stroke-width':1.2},f);
+  return g;
+}
+function drawBud(){
+  el('path',{class:'halo',d:'M0 6C-24 0-30-22-27-42C-24-52-12-50-8-62C-4-70 4-70 8-62C12-50 24-52 27-42C30-22 24 0 0 6Z',fill:'transparent',stroke:'#6fa04a','stroke-dasharray':'5 5','stroke-width':1.6,opacity:.75},gBud);
+  const g=el('g',{class:'shoot'},gBud);
+  el('path',{d:'M0 2C-19-8-19-34-13-50C-3-36 3-16 0 2Z',fill:'#7db83f'},g);
+  el('path',{d:'M0 2C19-8 19-34 13-50C3-36-3-16 0 2Z',fill:'#93cb4e'},g);
+  el('path',{d:'M0 2C-8-14-6-38 0-58C6-38 8-14 0 2Z',fill:'#b9e079'},g);
+  el('path',{d:'M0-4V-44M-3-8Q-9-26-12-42M3-8Q9-26 12-42',fill:'none',stroke:'#f0fbd2',opacity:.6,'stroke-width':1.1},g);
+}
+let tick=0; scroller.addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;draw();drawStem()})},{passive:true});
+function showLeaf(id,smooth){const i=leaves.findIndex(l=>l.id===id);if(i<0)return;
+  scroller.scrollTo({top:i===leaves.length-1?0:nodeY(i)-scroller.clientHeight*.45,behavior:smooth&&!calm.matches?'smooth':'auto'})}
 
-/* ---------- sheet ---------- */
-const wrap=$('sheetWrap'), text=$('text'), save=$('save'), del=$('del'), when=$('when');
+// the mound, drawn at the screen's real width so the soil never stretches
+function drawMound(){
+  const w=scroller.clientWidth||360, k=Math.min(1.35,Math.max(1,w/400)), X=x=>(w/2+(x-200)*k).toFixed(1), left=Math.min(0,+X(0)), right=Math.max(w,+X(400));
+  $('moundSvg').setAttribute('viewBox',`0 0 ${w} 150`);
+  const top=`M${left} 113L${X(0)} 112C${X(40)} 104 ${X(70)} 96 ${X(110)} 82C${X(150)} 66 ${X(172)} 40 ${X(200)} 38C${X(228)} 40 ${X(252)} 66 ${X(290)} 82C${X(330)} 96 ${X(360)} 104 ${X(400)} 112L${right} 113`;
+  $('m1').setAttribute('d',top+`V151H${left}Z`); $('m2').setAttribute('d',top+`V151H${left}Z`); $('m3').setAttribute('d',top);
+  const ridge=x=>{const d=Math.abs(x-w/2)/k;return d>200?113:38+74*(1-Math.cos(Math.min(1,d/185)*Math.PI))/2};
+  const cg=$('crumbs'); cg.textContent=''; let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<w/4;i++){const x=rnd()*w,y=ridge(x)+9+rnd()*(141-ridge(x)),s=.8+rnd()*2.2;el('ellipse',{cx:x,cy:y,rx:s*1.3,ry:s,fill:['#8d6a4e','#1d130b','#6f5039'][i%3],opacity:.7},cg)}
+  for(const f of [.1,.24,.8,.93]){const x=w*f,y=ridge(x)+(f<.2||f>.9?5:11);el('path',{d:`M${x} ${y}q-1-5-4-8M${x} ${y}q0-6 2-10M${x} ${y}q2-4 6-6`,stroke:'#7fbf4a','stroke-width':1.6,'stroke-linecap':'round',fill:'none'},cg)}
+}
+
+/* ---------- sheets ---------- */
+let opener=null;
+function show(w){$('toast').classList.remove('show');if(!document.querySelector('.wrap.open'))opener=document.activeElement;for(const o of document.querySelectorAll('.wrap'))if(o!==w)hide(o);w.inert=false;w.classList.add('open')}
+function hide(w){w.classList.remove('open');w.inert=true}
+function closeAll(){stopMic();document.querySelectorAll('.wrap').forEach(hide);editId=viewId=null;if(opener?.isConnected)opener.focus({preventScroll:true})}
+// Keep sheets above the phone's keyboard.
+if(window.visualViewport){const vv=visualViewport,fit=()=>document.querySelectorAll('.wrap').forEach(w=>{w.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px'});vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+document.querySelectorAll('.wrap').forEach(w=>w.addEventListener('click',e=>{if(e.target===w)dismiss()}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.wrap.open'))dismiss()});
+function dismiss(){if($('sheetWrap').classList.contains('open')&&!editId)text.dataset.draft=text.value;closeAll()}
+
+// reading a leaf
+function openView(id){
+  const i=leaves.findIndex(l=>l.id===id); if(i<0)return; const l=leaves[i];
+  viewId=id; $('viewNo').textContent=`Leaf ${i+1} of ${leaves.length}`; $('viewText').textContent=l.text; $('viewWhen').textContent=longDate(l.t);
+  $('older').disabled=i===0; $('newer').disabled=i===leaves.length-1;
+  if(!$('viewWrap').classList.contains('open')){show($('viewWrap'));$('editBtn').focus({preventScroll:true})}
+}
+const stepLeaf=d=>{const l=leaves[leaves.findIndex(x=>x.id===viewId)+d];if(l){openView(l.id);showLeaf(l.id)}};
+$('older').onclick=()=>stepLeaf(-1); $('newer').onclick=()=>stepLeaf(1);
+$('viewX').onclick=$('listX').onclick=closeAll;
+$('editBtn').onclick=()=>openSheet(viewId);
+
+// adding and editing
+const text=$('text'), save=$('save'), del=$('del'), when=$('when');
 const toLocalInput=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
 function openSheet(id){
-  editId=id||null; const l=leaves.find(x=>x.id===id);
+  const l=id&&byId(id); editId=l?id:null;
   $('sheetTitle').textContent=l?'Edit this leaf':'A good thing';
-  $('sheetSub').textContent=l?longDate(l.t):'A few words, written on the leaf. Type it, or tap the mic and say it.';
+  $('sheetSub').textContent=l?longDate(l.t):mic.hidden?'What went well?':'Type it, or tap the mic and say it.';
   text.value=l?l.text:(text.dataset.draft||'');
-  $('whenRow').hidden=!l; del.hidden=!l; del.classList.remove('sure'); del.textContent='Delete';
-  if(l)when.value=toLocalInput(l.t);
+  $('whenRow').hidden=!l; $('earlier').hidden=!!l; del.hidden=!l;
+  when.value=l?toLocalInput(l.t):''; when.max=toLocalInput(Date.now());
   save.textContent=l?'Save':'Grow leaf'; save.disabled=!text.value.trim();
-  wrap.classList.add('open'); setTimeout(()=>text.focus(),250);
+  show($('sheetWrap')); text.focus({preventScroll:true});
 }
-function closeSheet(){stopMic();wrap.classList.remove('open');editId=null;text.blur()}
 $('add').onclick=()=>openSheet();
-$('cancel').onclick=()=>{if(!editId)text.dataset.draft=text.value;closeSheet()};
-wrap.addEventListener('pointerdown',e=>{if(e.target===wrap)$('cancel').click()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('open'))$('cancel').click()});
+$('earlier').onclick=()=>{$('earlier').hidden=true;$('whenRow').hidden=false;when.value=toLocalInput(Date.now());when.focus()};
+$('cancel').onclick=dismiss;
 text.addEventListener('input',()=>{save.disabled=!text.value.trim()});
-text.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!save.disabled)$('sheet').requestSubmit()}});
+text.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!save.disabled)$('sheet').requestSubmit()}});
 $('sheet').addEventListener('submit',e=>{
-  e.preventDefault(); const v=text.value.trim().replace(/\s+/g,' '); if(!v)return;
-  if(editId){const l=leaves.find(x=>x.id===editId);const t=when.value?new Date(when.value).getTime():l.t;put({...l,text:v,t:isNaN(t)?l.t:t});justAdded=null}
-  else{const l={id:uid(),text:v,t:Date.now()};put(l);justAdded=l.id;text.dataset.draft=''}
-  const adding=!!justAdded; closeSheet(); render();
-  if(adding){scroller.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{justAdded=null},1500)}
+  e.preventDefault(); const v=text.value.trim().replace(/\s+/g,' ').slice(0,280); if(!v)return;
+  const old=editId&&byId(editId), shown=!$('whenRow').hidden&&when.value;
+  // leave the exact time alone unless the field was really changed
+  let t=old?old.t:Date.now(); if(shown&&shown!==toLocalInput(t)){const p=new Date(shown).getTime();if(!isNaN(p))t=Math.min(p,Date.now())}
+  const l={id:old?old.id:uid(),text:v,t}; put(l);
+  if(!old){justAdded=l.id;text.dataset.draft=''}
+  closeAll(); render(); showLeaf(l.id,true);
+  if(!old){const n=leaves.length;if(n%FLOWER_EVERY===0)toast(`${n} good things. Your plant is in flower.`);setTimeout(()=>{if(justAdded===l.id)justAdded=null},2000)}
 });
-del.onclick=()=>{
-  if(!del.classList.contains('sure')){del.classList.add('sure');del.textContent='Tap to confirm';return}
-  lastDeleted=leaves.find(x=>x.id===editId); remove(editId); closeSheet(); render();
-  showToast('Leaf removed');
+del.onclick=()=>{lastDeleted=byId(editId);if(!lastDeleted)return;remove(editId);closeAll();render();toast('Leaf removed',true)};
+function toast(m,undo){$('toastMsg').textContent=m;$('undo').hidden=!undo;$('toast').style.paddingRight=undo?'':'16px';$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),undo?8000:4500)}
+$('undo').onclick=()=>{if(lastDeleted){const l=lastDeleted;lastDeleted=null;put(l);render();showLeaf(l.id,true)}$('toast').classList.remove('show')};
+
+// the list
+function fillList(){
+  const q=$('find').value.trim().toLowerCase(), box=$('list'); box.textContent=''; let month='';
+  for(let i=leaves.length-1;i>=0;i--){const l=leaves[i], d=new Date(l.t);
+    if(q&&!(l.text+' '+longDate(l.t)).toLowerCase().includes(q))continue;
+    const m=d.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    if(m!==month){month=m;const h=document.createElement('h3');h.textContent=m;box.append(h)}
+    const b=document.createElement('button'),w=document.createElement('b'),sp=document.createElement('span'); b.type='button';
+    w.textContent=l.text; sp.textContent=d.toLocaleDateString(undefined,{weekday:'short'})+' '+d.getDate()+' · '+time(l.t);
+    b.append(w,sp); b.onclick=()=>{showLeaf(l.id);openView(l.id)}; box.append(b)}
+  if(!box.firstChild){const p=document.createElement('p');p.style.marginTop='18px';p.textContent=leaves.length?'Nothing matches that search.':'Nothing here yet. Your good things will be listed as you add them.';box.append(p)}
+}
+$('find').addEventListener('input',fillList);
+$('listBtn').onclick=()=>{$('find').value='';fillList();$('backup').disabled=!leaves.length;
+  $('where').textContent=col?'Saved privately to your account.':'Saved only in this browser. Keep a backup in case it gets cleared.';
+  show($('listWrap'));$('list').scrollTop=0;$('listX').focus({preventScroll:true})};
+
+/* ---------- backup ---------- */
+let dl=null; if(window.claude?.use){$('backup').hidden=true;claude.use('downloads').then(d=>{dl=d;$('backup').hidden=!d}).catch(()=>{})}
+$('backup').onclick=async()=>{
+  const d=new Date(), p=n=>String(n).padStart(2,'0'), filename=`growth-plant-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+  const data=JSON.stringify({app:'growth-plant',version:1,leaves:leaves.map(({id,text,t})=>({id,text,t}))},null,1);
+  if(dl){try{await dl.save({filename,data})}catch(e){toast('The backup was not saved.')}return}
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
 };
-function showToast(m){$('toastMsg').textContent=m;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),5000)}
-$('undo').onclick=()=>{if(lastDeleted){const l={...lastDeleted};delete l.l;put(l);lastDeleted=null;render()}$('toast').classList.remove('show')};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0]; $('file').value=''; if(!f)return;
+  try{
+    const j=JSON.parse(await f.text()); if(j.app!=='growth-plant'||!Array.isArray(j.leaves))throw 0;
+    const have=new Set(leaves.map(l=>l.id)), add=j.leaves.filter(l=>valid(l)&&!have.has(l.id)&&have.add(l.id)).map(l=>({id:l.id,text:l.text.slice(0,280),t:l.t}));
+    leaves.push(...add); sortL(); const ok=saveLocal(); render(); fillList(); $('backup').disabled=!leaves.length;
+    toast(!ok&&!col?'This browser is out of room, so the restore will not last.':add.length?`${add.length} ${add.length>1?'leaves':'leaf'} restored`:'Everything in that backup is already on your plant');
+    for(const l of add)await send(l);
+  }catch(e){toast('That file is not a Growth Plant backup.')}
+};
 
 /* ---------- dictation ---------- */
 const mic=$('mic'); let dict=null, sr=null, listening=false, baseText='';
 function setMic(on){listening=on;mic.classList.toggle('on',on);mic.setAttribute('aria-label',on?'Stop dictating':'Dictate')}
 function joinText(a,b){a=a.trim();b=b.trim();return a&&b?a+' '+b:a||b}
-function showPartial(p){text.value=joinText(baseText,p);save.disabled=!text.value.trim()}
-function stopMic(){if(!listening)return;try{dict?dict.stop():sr&&sr.stop()}catch(e){}setMic(false)}
+function showPartial(p){if(!$('sheetWrap').classList.contains('open'))return;text.value=joinText(baseText,p).slice(0,280);save.disabled=!text.value.trim()}
+function stopMic(){if(!listening)return;try{const p=dict?dict.stop():sr&&sr.stop();p?.catch?.(()=>{})}catch(e){}setMic(false)}
 mic.onclick=()=>{
   if(listening){stopMic();return}
   baseText=text.value;
-  if(dict){dict.start().then(()=>setMic(true)).catch(e=>{setMic(false);if(String(e&&(e.code||e.message||e)).includes('not_granted'))mic.hidden=true});setMic(true);return}
+  if(dict){dict.start().then(()=>setMic(true)).catch(e=>{setMic(false);if(e?.code==='not_granted')mic.hidden=true});setMic(true);return}
   if(sr){try{sr.start();setMic(true)}catch(e){}}
 };
 if(window.claude?.use){
@@ -342,12 +478,12 @@ if(window.claude?.use){
 function start(data){
   leaves=loadLocal(); sortL();
   if(data&&data.draft)text.dataset.draft=data.draft;
-  render(); scroller.scrollTop=0;
-  connect();
+  render(); scroller.scrollTop=0; connect();
+  let lastW=0,lastH=0; const ro=new ResizeObserver(()=>{const w=scroller.clientWidth,h=scroller.clientHeight;if(w!==lastW||h!==lastH){lastW=w;lastH=h;drawMound();render()}}); ro.observe(scroller);
+  document.fonts?.ready.then(()=>{fits.clear();render()});
+  if(onPages){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
 }
-window.claude?.hot?.snapshot?.(()=>({draft:wrap.classList.contains('open')&&!editId?text.value:(text.dataset.draft||'')}));
-new ResizeObserver(()=>render()).observe(scroller);
-document.fonts?.ready.then(()=>render());
+window.claude?.hot?.snapshot?.(()=>({draft:$('sheetWrap').classList.contains('open')&&!editId?text.value:(text.dataset.draft||'')}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
