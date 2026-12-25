@@ -2092,7 +2092,8 @@ const VR = {
     else if (pod) { key = 'podium'; S1 = 1.5; T.set(PO.x, PO.y + 2.4, PO.z + 6.8); this.yaw = 0; }
     else if (view < 2 && out2) {
       key = 'out' + (p.st === 'aboard' ? 'a' : ''); const M = myMan().root; T.copy(M.position); T.y += .78; if (p.st === 'aboard' && p.host) { anchor(p.host, 'ride', p.side, T); T.y += .78; F.set(0, 0, 1).applyAxisAngle(UP, anchorYaw('ride', p.side)).applyQuaternion(p.host.jal.root.quaternion); T.addScaledVector(F, -.3); this.yaw = face(F); } else { track(me.s); this.yaw = face(frame.t); swing = .85; }
-    } else if (view === 0) { key = 'seat'; if (hopping()) { T.copy(me.man.root.position); T.y += .8; } else r.jal.at(0, 1.44, -.12, T); F.set(0, 0, 1).applyQuaternion(r.jal.root.quaternion); this.yaw = face(F); }
+    } else if (view === 0) { key = 'seat'; if (hopping()) { r.jal.at(0, 3.5, -1.15, T); } // riding on the engine deck: high enough to see over the machine's head
+      else r.jal.at(0, 1.44, -.12, T); F.set(0, 0, 1).applyQuaternion(r.jal.root.quaternion); this.yaw = face(F); }
     else if (view === 1) { key = 'eye'; S1 = 2; r.jal.at(0, (r.m > .5 ? 2.75 : 2.6), .62, T); T.y += .1; F.set(0, 0, 1).applyQuaternion(r.jal.root.quaternion); this.yaw = face(F); }
     else {      // a model-sized race just ahead of you, always level
       const h = p.st === 'aboard' && p.host || r, j = this.bk3 !== h || Math.abs(h.s - (this.cs || 0)) > 40; key = 'back' + h.id; S1 = 3; this.bk3 = h; this.cs = h.s; this.cd = j ? h.d : damp(this.cd, h.d, 3, real); this.cg = j ? h.g : damp(this.cg, h.g, 4, real); this.cm = j ? h.m : damp(this.cm, h.m, 3, real); const s = h.s - 10.5; track(s, this.cd * .8, 0, _ft); T.copy(_ft.p); T.y += this.cg + lerp(4.9, 6.4, this.cm); if (inTunnel(s)) T.y = Math.min(T.y, _ft.p.y + 7); track(h.s - 2, 0, 0, _ft); const y = face(_ft.t); this.yaw = j ? y : this.yaw + (wrap(y - this.yaw + Math.PI, TAU) - Math.PI) * (1 - Math.exp(-3.5 * real));
