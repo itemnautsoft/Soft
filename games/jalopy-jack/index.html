@@ -1929,11 +1929,13 @@ const VR = {
     // on a normal screen this mode still runs: drag to look about, V changes seat
     let d = null; canvas.addEventListener('pointerdown', e => { d = [e.clientX, e.clientY]; }); addEventListener('pointerup', () => { d = null; }); addEventListener('pointermove', e => { if (!d || this.live) return; this.my = (this.my || 0) + (e.clientX - d[0]) * .004; this.mp = clamp((this.mp || 0) + (e.clientY - d[1]) * .004, -1.2, 1.2); d = [e.clientX, e.clientY]; }); addEventListener('keydown', e => { if (e.code === 'KeyV' && e.target.tagName !== 'INPUT') this.look(); });
     if (!window.JJ.stop) gl.setAnimationLoop((ms, fr) => this.loop(ms, fr));
+    // opened from the headset's app icon: that tap counts as the go-ahead, so step straight into VR
+    if (/[?&]app\b/.test(location.search) && navigator.xr) addEventListener('load', () => this.enter());
   },
   async enter() {
     audioStart(); if (this.live) return; let s; try { s = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] }); } catch (e) { $('netS').textContent = 'The headset did not start VR. Try again.'; $('netS').className = 'on'; setTimeout(() => UI.net(), 4000); return; }
     gl.xr.setFramebufferScaleFactor(Q2 ? 1 : 1.15); await gl.xr.setSession(s); gl.xr.setFoveation(Q2 ? 1 : .6); try { if (s.supportedFrameRates && [...s.supportedFrameRates].includes(72)) s.updateTargetFrameRate(72); } catch (e) { }
-    this.live = true; this.ses = s; this.key = ''; this.wait = .35; this.dirty = true; if (STUDIO.on) store.vview === undefined && 0;
+    this.live = true; this.ses = s; ['selectstart', 'squeezestart'].forEach(e => s.addEventListener(e, audioStart)); // sound needs a first press when nobody tapped the page this.key = ''; this.wait = .35; this.dirty = true;
     s.addEventListener('end', () => { this.live = false; this.ses = null; this.hands.forEach(h => { h.on = h.g.visible = false; h.beam.visible = false; h.held = null; }); [this.board, this.keysM, this.hud, this.card, this.shout, this.dot, this.bench].forEach(m => { m.visible = false; }); if (race.on && !race.net && !me.done) pause(true); cam.position.set(0, 0, 0); cam.quaternion.identity(); cam.scale.set(1, 1, 1); size(); });
     s.addEventListener('visibilitychange', () => { const off = s.visibilityState === 'hidden'; if (AU.ctx) off ? AU.ctx.suspend() : AU.ctx.resume(); if (NET.on) { off ? NET.sleep() : me.asleep && NET.wake(); } else if (s.visibilityState !== 'visible' && race.on && !me.done && !paused) pause(true); });
   },
