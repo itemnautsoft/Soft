@@ -28,7 +28,7 @@ button:active,button.hit{transform:scale(.93)}button:focus-visible{outline:4px s
 #spd{font-size:25px;margin-top:4px;-webkit-text-stroke-width:5px;pointer-events:none}#spd small{font-size:16px}
 #drive,#rob{position:fixed;right:14px;bottom:calc(16px + var(--sb));width:216px;height:216px;pointer-events:none}#drive button,#rob button{position:absolute;pointer-events:auto}
 #bJump{right:0;bottom:0;width:104px;height:104px;border-radius:50%;background:var(--yel);font-size:28px;padding:0}
-#bHit{right:114px;bottom:0;width:84px;height:84px;border-radius:50%;background:var(--pink);color:var(--w);padding:0}
+.hop #bHit{right:0!important;width:104px!important;height:104px!important;font-size:30px}#bHit{right:114px;bottom:0;width:84px;height:84px;border-radius:50%;background:var(--pink);color:var(--w);padding:0}
 #bMode{right:0;bottom:116px;width:84px;height:84px;border-radius:50%;background:#1f6fc0;color:var(--w);padding:0}
 #bLeap,#bFix{position:fixed;right:14px;font-size:30px;animation:pulse .5s infinite alternate}
 #bLeap{bottom:calc(232px + var(--sb));background:#6fb33a;padding:14px 26px}#bFix{bottom:calc(312px + var(--sb));background:#ff7a22;font-size:25px}
@@ -60,7 +60,7 @@ button:active,button.hit{transform:scale(.93)}button:focus-visible{outline:4px s
 .solid{background:#ffd21f;overflow:hidden}.solid header p,.solid p{margin:0;font-weight:800}.scroll{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(760px,100%);margin:12px 0;overflow:auto;padding:4px}.card2{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--k);text-align:left;touch-action:pan-y;position:relative;min-height:0}.card2 img{width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:4px solid var(--ink);background:var(--ink);display:block}.card2 b{font-weight:400;font-size:23px;color:var(--w);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;padding:8px 10px 0}.card2 span{font:600 14px/1.2 'Baloo 2',system-ui,sans-serif;letter-spacing:0;padding:3px 10px 10px;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.card2 i{position:absolute;left:6px;top:6px;display:flex;gap:4px;flex-wrap:wrap;font-style:normal}.card2 em{width:34px;height:34px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:18px;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;animation:pop .2s}.card2 small{background:var(--ink);color:var(--w);border-radius:8px;padding:3px 8px;font:800 13px/1.2 'Baloo 2',sans-serif;letter-spacing:0}.card2.on{outline:6px solid var(--w);outline-offset:-1px}
 #garage{justify-content:flex-end;padding:0;pointer-events:none}#garage>*{pointer-events:auto}#gStage{position:absolute;inset:0;touch-action:none;z-index:0}#gTop{position:absolute;left:10px;right:10px;top:calc(8px + var(--st));z-index:1;pointer-events:none}#gTop button{pointer-events:auto}.code{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}.code b{font:400 40px/1 Bangers,sans-serif;letter-spacing:.14em;background:var(--ink);color:var(--yel);border-radius:12px;padding:6px 10px 4px 16px}.code small{display:none}.code button{font-size:18px;padding:8px 12px}
-#gList{display:flex;gap:6px;margin-top:8px;overflow-x:auto;justify-content:safe center;pointer-events:auto}.pl{flex:none;border:4px solid var(--ink);border-radius:12px;background:var(--k);padding:2px 10px;line-height:1.15;text-align:left}.pl b{display:block;font-weight:800;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.pl span{font-size:13px;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.pl.ok{outline:4px solid #6fb33a}.pl.off{opacity:.55}
+#gList{display:flex;gap:6px;margin-top:8px;overflow-x:auto;justify-content:safe center;pointer-events:auto}.pl{flex:none;border:4px solid var(--ink);border-radius:12px;background:var(--k);padding:2px 10px;line-height:1.15;text-align:left}.pl b{display:block;font-weight:800;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.pl span{font-size:13px;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}#gCrew{display:flex;gap:8px;align-items:center;margin-top:8px;overflow-x:auto;padding:2px 2px 6px}#gCrew span{flex:none;font-weight:800;font-size:15px}#gCrew button{flex:none;font-size:18px;padding:8px 13px;min-height:44px;touch-action:pan-x}#gCrew .on{background:var(--yel)}.pl i{display:block;font-style:normal;font-size:13px;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}.pl i:empty{display:none}#bFix.taken{background:var(--w);opacity:.85;pointer-events:none;animation:none}.pl.ok{outline:4px solid #6fb33a}.pl.off{opacity:.55}
 #gPanel{z-index:1;width:min(560px,100%);background:var(--w);border:5px solid var(--ink);border-bottom:0;border-radius:24px 24px 0 0;padding:14px 14px calc(14px + var(--sb))}#gName,#jCode{font:400 24px/1 Bangers,Impact,sans-serif;letter-spacing:.05em;width:100%;border:4px solid var(--ink);border-radius:14px;padding:9px 14px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text;touch-action:auto}#jCode{width:140px;text-align:center;letter-spacing:.2em}
 #gTabs,#gCats,#gOpts{display:flex;gap:8px;margin-top:10px}#gCats,#gOpts{overflow-x:auto;padding:2px 2px 6px}#gTabs button{flex:1;padding:9px 8px}#gTabs .dice{flex:none;background:#9bd9ec}#gTabs .on,#gCats .on,.op.on{background:var(--yel)}#gCats button,.op{flex:none;font-size:18px;padding:8px 13px;min-height:44px;touch-action:pan-x}.sw{flex:none;width:52px;height:52px;padding:0;border-radius:50%;touch-action:pan-x}.sw.on{outline:5px solid var(--ink);outline-offset:-10px;box-shadow:inset 0 0 0 7px var(--w)}#gHint{margin:6px 0 8px;min-height:1.35em;font-size:15px}#gReady.on{background:#6fb33a}#gReady:disabled{opacity:.6}
 .or{margin:12px 0 8px}#join{background:#ffd01f}#joinS{min-height:2.7em;margin:12px 0!important;font-weight:800;user-select:text;-webkit-user-select:text}
@@ -74,7 +74,7 @@ button:active,button.hit{transform:scale(.93)}button:focus-visible{outline:4px s
 #netS{position:fixed;left:50%;translate:-50% 0;top:calc(64px + var(--st));background:var(--red);color:var(--w);border:4px solid var(--ink);border-radius:12px;padding:4px 14px;display:none;z-index:5}#netS.on{display:block}
 #lesson{display:none;position:fixed;left:50%;translate:-50% 0;top:calc(10px + var(--st));width:min(94vw,470px);background:var(--w);border:5px solid var(--ink);border-radius:20px;padding:9px 13px 11px;z-index:4}#lesson.on{display:block}#lesson.pop{animation:pop .25s}#lesson.ok{background:#c6ec8e}#lsTop{display:flex;justify-content:space-between;align-items:center;font-weight:800;float:right;gap:10px}#lsX{font-size:18px;padding:6px 14px;min-height:44px}#lsT{font:400 30px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;display:block}#lsS{margin:3px 0 8px;line-height:1.25;clear:both}#lsB{height:12px;border:3px solid var(--ink);border-radius:8px;background:#fdeecb;overflow:hidden}#lsBar{display:block;height:100%;width:0;background:#6fb33a;transition:width .3s}
 .school #tl,.school #tr,.school #hint{display:none!important}.school #banner{top:44%}.school #grip{top:calc(150px + var(--st))}
-@media(orientation:landscape) and (max-height:560px){#garage{align-items:flex-end}#gPanel{width:50%;max-height:100%;overflow:auto;border:5px solid var(--ink);border-right:0;border-radius:24px 0 0 24px}#gTop{right:52%}#cards{grid-template-columns:repeat(4,1fr)}.sheet h2{font-size:32px}#wheel{width:66vh}#lesson{left:12px;translate:0 0;width:44vw}.school #tags{bottom:12px}}
+@media(orientation:landscape) and (max-height:560px){#garage{align-items:flex-end}#gPanel{width:50%;max-height:100%;overflow:auto;border:5px solid var(--ink);border-right:0;border-radius:24px 0 0 24px}#gTop{right:52%}#gHint{display:none}#gPanel{padding-top:8px;padding-bottom:8px}#gTabs,#gCats,#gOpts{margin-top:6px}#cards{grid-template-columns:repeat(4,1fr)}.sheet h2{font-size:32px}#wheel{width:66vh}#lesson{left:12px;translate:0 0;width:44vw}.school #tags{bottom:12px}}
 @media(min-width:900px) and (min-height:561px){#garage{align-items:flex-end;justify-content:center}#gPanel{border:5px solid var(--ink);border-radius:24px;margin-right:5vw;width:440px}#gTop{right:calc(5vw + 460px)}#cards{grid-template-columns:1fr 1fr}}
 @media(orientation:landscape){#cards{grid-template-columns:repeat(4,1fr)!important;width:min(1080px,92vw)!important;max-width:none!important}.card2{flex-shrink:0}}
 @media(orientation:landscape) and (max-height:560px){#end{align-items:flex-start;text-align:left}#endT{font-size:clamp(48px,11vw,84px)!important;max-width:44vw;line-height:.86}#endB{max-width:42vw;justify-content:flex-start}}
@@ -101,8 +101,8 @@ button:active,button.hit{transform:scale(.93)}button:focus-visible{outline:4px s
 <div id="lesson"><div id="lsTop"><span id="lsN"></span><button id="lsX">Exit</button></div><b id="lsT"></b><p id="lsS"></p><div id="lsB"><i id="lsBar"></i></div></div>
 <div id="title" class="sheet"><h1 class="big"><span>Jalopy</span><span>Jack</span></h1><div class="menu"><p>Race it, fix it, rob it. Four stages in a machine that is barely holding together.</p><div class="row"><button id="bStart" class="go1">Race</button><button id="bTogether" class="go1 blue">Multiplayer</button></div><div class="row sm"><button id="bSchool">Tutorial</button><button id="bGarage">Garage</button><button id="bShelf">Replays</button><button id="bMute">Sound on</button></div><div id="keys">A/D steer, Shift fold or stand, Space jump, J hit, E leap, R fix, F work the job, P pause</div></div></div>
 <div id="pick" class="sheet solid" style="display:none"><header><h2 id="pickT"></h2><p id="pickS"></p></header><div id="cards" class="scroll"></div><div class="row"><button id="pickBack">Back</button><button id="bSpin" class="go1" style="font-size:28px;padding:12px 26px">Spin the tire</button></div></div>
-<div id="garage" class="sheet" style="display:none"><div id="gTop"><div id="gRoom"><div class="code"><small>Room</small><b id="gCode"></b><button id="gShare">Invite</button><button id="gBots"></button></div><div id="gList" class="scroll"></div></div></div><div id="gStage"></div><div id="gPanel"><input id="gName" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><div id="gTabs"></div><div id="gCats" class="scroll"></div><div id="gOpts" class="scroll"></div><p id="gHint"></p><div class="row"><button id="gBack">Done</button><button id="gLeave">Leave</button><button id="gReady" class="go1" style="font-size:28px;padding:12px 26px">Ready!</button></div></div></div>
-<div id="join" class="sheet" style="display:none"><div class="card"><h2>Race together</h2><p>Up to six phones. Open a room, send the code, race.</p><div id="joinBox"><button id="bMake" class="go1" style="font-size:28px;padding:12px 26px">Open a room</button><div class="or">or join one</div><div class="row"><input id="jCode" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bJoin">Join</button></div></div><p id="joinS" role="status"></p><button id="joinBack">Back</button></div></div>
+<div id="garage" class="sheet" style="display:none"><div id="gTop"><div id="gRoom"><div class="code"><small>Room</small><b id="gCode"></b><button id="gShare">Invite</button><button id="gBots"></button></div><div id="gList" class="scroll"></div></div></div><div id="gStage"></div><div id="gPanel"><input id="gName" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off"><div id="gTabs"></div><div id="gCats" class="scroll"></div><div id="gOpts" class="scroll"></div><div id="gCrew" class="scroll" style="display:none"></div><p id="gHint"></p><div class="row"><button id="gBack">Done</button><button id="gLeave">Leave</button><button id="gReady" class="go1" style="font-size:28px;padding:12px 26px">Ready!</button></div></div></div>
+<div id="join" class="sheet" style="display:none"><div class="card"><h2>Race together</h2><p>Up to six phones. Race each other, or share a machine: one drives, one leaps.</p><div id="joinBox"><button id="bMake" class="go1" style="font-size:28px;padding:12px 26px">Open a room</button><div class="or">or join one</div><div class="row"><input id="jCode" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bJoin">Join</button></div></div><p id="joinS" role="status"></p><button id="joinBack">Back</button></div></div>
 <div id="wheelS1" class="sheet solid" style="display:none"><header><h2 id="wheelT"></h2><p id="wheelS"></p></header><canvas id="wheel" aria-label="Stage wheel"></canvas><div></div></div>
 <div id="load" class="sheet solid" style="display:none"><div style="margin:auto"><div class="tire"></div><h2 id="loadT"></h2><p id="loadS"></p></div></div>
 <div id="shelf" class="sheet solid" style="display:none"><header><h2>Replays</h2><p>Your last six races, from any angle</p></header><div id="tapes" class="scroll"></div><button id="shelfBack">Back</button></div>
@@ -1183,17 +1183,28 @@ const CAST = [
 const racers = CAST.map((c, id) => ({ id, slot: id, ctl: id ? 'bot' : 'me', out: false, name: c.name, look: null, parts: {}, t: c.t, skill: c.skill })), me = racers[0];
 let field = racers;                                    // the ones taking part
 const bySlot = n => racers.find(r => r.slot === n && !r.out);
-function dress(r, L, force) {
-  const k = JSON.stringify(L); if (r.lookK === k && !force) return; r.lookK = k; r.look = { ...L }; r.col = paintOf(L); if (r.rig) { r.rig.gone(); r.jal.gone(); r.man.gone(); }
-  SLOTS.forEach((q, i) => r.parts[q] = { tier: r.t[i], col: r.col }); r.rig = new Rig(1 + r.id * 3); r.jal = new Jalopy(L, r.parts, r.rig); r.man = new Pilot(L, r.rig); r.rig.mesh.visible = !r.out;
+function dress(r, L, force, crew) {
+  r.crew = crew || null; r.role = ''; const k = JSON.stringify(crew ? [L, crew.hop.look] : L); if (r.lookK === k && !force) return; r.lookK = k; r.look = { ...L }; r.mlook = crew ? { ...crew.hop.look } : r.look; r.col = paintOf(L); if (r.rig) { r.rig.gone(); r.jal.gone(); r.man.gone(); if (r.drv) { r.rig2.gone(); r.drv.gone(); r.rig2 = r.drv = null; } }
+  SLOTS.forEach((q, i) => r.parts[q] = { tier: r.t[i], col: r.col }); r.rig = new Rig(1 + r.id * 3); r.jal = new Jalopy(L, r.parts, r.rig); r.man = new Pilot(r.mlook, r.rig); if (crew) { r.rig2 = new Rig(19); r.drv = new Pilot(L, r.rig2); } r.rig.mesh.visible = !r.out;
 }
 racers.forEach((r, i) => dress(r, CAST[i].look));
+// --- a crew: two phones on one machine. The driver's phone owns the machine, the rider's phone owns the one who leaps.
+// r.man / r.ps is always the leaper. With a crew, r.drv / r.dps is the driver. If the rider drops out, the driver gets both jobs.
+const crewOn = r => !!r.crew && !r.crew.gone, hopping = () => crewOn(me) && me.role === 'hop', driving = () => crewOn(me) && me.role === 'drive';
+const seatP = r => crewOn(r) ? r.dps : r.ps, myP = () => driving() ? me.dps : me.ps, myMan = () => driving() ? me.drv : me.man;
+const newPs = () => ({ st: 'seat', t: 0, pose: 'sit', side: 1, slot: null, carry: null, host: null, from: new V3(), grip: 3, prog: 0 });
+const mineP = r => crewOn(r) ? r === me && me.role === 'hop' : mine(r);
+const mate = () => me.crew ? me.role === 'hop' ? me.crew.drv.name : me.crew.hop.name : '';
+function perch(r, out) { const b = r.boarder; return b && b.ps.st === 'aboard' ? r.jal.at(b.ps.side * 1.02, 1.42, -.35, out) : r.jal.at(0, 1.86, -1.02, out); }      // the rider stands on the engine, out of a stowaway's way
+const seatAt = (r, man, out) => r.crew && man !== r.drv ? perch(r, out) : r.jal.at(0, .62, -.2, out);
+function pilotReset(r) { const p = r.ps; if (p.host && p.host.boarder === r) p.host.boarder = null; const was = p.st; r.ps = newPs(); r.man.carry(null); if (was !== 'seat' && mineP(r)) tell('home', { by: r.slot, st: 'leap' }); }
+function heal(n) { if (mine(me)) me.hull = Math.min(100, me.hull + n); else NET.send('heal', { to: me.slot, n }); }
 function setField() { field = racers.filter(r => !r.out); racers.forEach(r => { r.rig.mesh.visible = !r.out; if (r.out) r.jal.root.position.set(0, -900, 0); }); }
 function resetRace() {
   setField(); const order = race.net ? field.slice().sort((a, b) => a.slot - b.slot) : [...field.filter(r => r !== me), me];
   racers.forEach(r => {
     Object.assign(r, { s: 0, d: 0, y: 0, g: 0, br: null, pit: 0, slopeV: 0, vy: 0, v: 0, vd: 0, psi: 0, m: 0, modeT: 0, steer: 0, lean: 0, acc: 0, squash: 0, flinch: 0, punch: 0, punchSide: 1, punchHit: false, cool: 0, ram: 0, boost: 0, hull: 100, wreckT: 0, safe: 0, time: rnd(9), lookSide: 0, trouble: null, troubleT: rnd(14, 30), boarder: null, lane: rnd(-5, 5), laneT: 0, air: false, dizzy: 0, swat: 0, swatT: 2.6, slip: 0, place: 1, done: 0, raidT: rnd(20, 40), goof: 0, fork: 0, net: null, pod: null });
-    r.ps = { st: 'seat', t: 0, pose: 'sit', side: 1, slot: null, carry: null, host: null, from: new V3(), grip: 3, prog: 0 };
+    r.ps = newPs(); r.dps = newPs(); r.fixBy = 0; r.fixAsk = 0; r.netP = null;
     SLOTS.forEach((q, k) => { r.parts[q] = { tier: r.t[k], col: r.col }; r.jal.setPart(q, r.parts[q]); }); r.man.carry(null); r.jal.soft = new Soft();
   });
   order.forEach((r, i) => { r.s = (S.straight ? 40 : 0) - 4 - i * 6; r.d = (i % 2 ? 1 : -1) * HALF * .36; r.place = i + 1; });
@@ -1213,7 +1224,7 @@ const near = (r, ds, dd, f = () => true) => { let b = null, bd = 99; for (const 
 function hurt(r, amt, why) {
   if (r.safe > 0 || r.wreckT > 0 || r.done) return; r.flinch = 1; if (!mine(r)) return; r.hull -= amt * armour(r); if (race.lesson) r.hull = Math.max(r.hull, 35);
   if (r === me) { race.shake = Math.max(race.shake, .5); buzz(30); if (Math.random() < .16 && race.t > 8 && !race.lesson) startTrouble(r); }
-  if (r.hull <= 0) { r.hull = 0; r.wreckT = 2.3; SFX.crash(); burst(headPos(r), ['#ff7a22', '#ffe25a', WHITE, CHAR], 22, 8, .34); word('WRECKED!', headPos(r), '#ff7a22', 1.5); if (r.boarder) shakeOff(r.boarder, 'tumble'); if (r === me) { buzz([60, 40, 60]); leaveJob(); } }
+  if (r.hull <= 0) { r.hull = 0; r.wreckT = 2.3; SFX.crash(); burst(headPos(r), ['#ff7a22', '#ffe25a', WHITE, CHAR], 22, 8, .34); word('WRECKED!', headPos(r), '#ff7a22', 1.5); if (r.boarder) shakeOff(r.boarder, 'tumble'); r.fixBy = 0; if (r === me) { buzz([60, 40, 60]); leaveJob(); } }
 }
 // hit somebody: at once here, and on the phone that owns them
 function strike(t, amt, dvd = 0, k = 1, by) { if (t.safe > 0 || t.wreckT > 0) return; hurt(t, amt); t.vd += dvd; t.v *= k; if (!mine(t)) NET.send('hit', { to: t.slot, by: by ? by.slot : -1, a: amt, d: +dvd.toFixed(1), k }); }
@@ -1315,8 +1326,8 @@ function stepRacer(r, dt, inp) {
     if (f === 'heat' && Math.random() < dt * 16) puff(r.jal.at(rnd(-.4, .4), 1.3, -1), CREAM, .3, .9, 0, 3, 0); if (f === 'wires' && Math.random() < dt * 14) burst(r.jal.at(pick([-.8, .8]), .5, .5), ['#ffe25a', '#9bd9ec'], 2, 3, .09); if (f === 'wheel' && Math.random() < dt * 10) burst(r.jal.at(.8, -.4, .6), ['#ffe25a'], 1, 3, .1);
     if (f === 'leak') { if (Math.random() < dt * 9) puff(r.jal.at(rnd(-.3, .3), 0, -.6), '#33383f', .14, .5, 0, -1, 0, 9); r.oilT = (r.oilT || 0) - dt; if (r.oilT < 0 && r.y < .1) { r.oilT = 1.1; dripOil(r.s - 2, r.d, r); tell('oil', { by: r.slot, s: +(r.s - 2).toFixed(1), d: +r.d.toFixed(1) }); } }
     if (r === me && r.troubleT > 9 && !race.lesson) { r.troubleT = 5; hurt(r, 5); word('CREAK!', headPos(r), '#ff7a22', .9); }
-    if (r.ctl === 'bot' && r.troubleT > (r.troubleL || 6)) { r.trouble = null; r.troubleT = rnd(18, 36); r.troubleL = rnd(5, 8); if (r.ps.st === 'wrench') home(r); }
-    else if (r.ctl === 'bot' && r.ps.st === 'seat' && r.troubleT > 1 && !r.boarder) { r.ps.st = 'wrench'; r.ps.slot = TSLOT[r.trouble]; r.ps.side = pick([-1, 1]); }
+    if (r.ctl === 'bot' && r.troubleT > (r.troubleL || 6)) { r.trouble = null; r.troubleT = rnd(18, 36); r.troubleL = rnd(5, 8); if (r.ps.st === 'wrench' && !crewOn(r)) home(r); }
+    else if (r.ctl === 'bot' && !crewOn(r) && r.ps.st === 'seat' && r.troubleT > 1 && !r.boarder) { r.ps.st = 'wrench'; r.ps.slot = TSLOT[r.trouble]; r.ps.side = pick([-1, 1]); }
   } else if (r.ctl === 'bot' && race.on && !race.lesson && (r.troubleT -= dt) < 0) startTrouble(r);
   if (r.v > 20 && r.boost > 0 && Math.random() < dt * 40) puff(r.jal.at(pick([-.5, .5]), .3, -1.6), pick(['#ff7a22', '#ffe25a']), .3, .35, 0, .5, 0);
   if (Math.abs(r.vd) > 9 && r.y < .1 && Math.random() < dt * 18) puff(r.jal.at(0, -lerp(.3, 2.3, r.m), -.3), S.night ? '#aab2e0' : CREAM, .28, .45, 0, .8, 0);
@@ -1356,27 +1367,27 @@ function prize(r, c, q) {
 const ANCH = { ride: [1.05, 1.42, .1], engine: [0, 1.72, -1.0], wheels: [1.25, .55, .25], arms: [1.2, 1.1, .45], plate: [0, 1.55, .85] };
 function anchor(host, slot, side, out = new V3()) { const a = ANCH[slot || 'ride']; return host.jal.at(a[0] * -side, a[1], a[2], out); }      // side: +1 right of the road
 const anchorYaw = (slot, side) => slot === 'engine' ? Math.PI : slot === 'plate' ? 0 : side * Math.PI / 2;
-function leap(r, dest, T = .75, st = 'leap') { const p = r.ps; p.st = st; p.t = 0; p.T = T; p.on = null; const b = (p.src || r).jal.body; p.off = b; p.src = null; p.fromW = r.man.root.position.clone(); p.fromL = b.worldToLocal(r.man.root.position.clone()); p.dest = dest; p.pose = 'leap'; if (r === me || dest === me) SFX.leap(); }
-function board(r, host) { if (r === host || host.boarder || r.boarder || host.wreckT > 0 || host.done) return false; if (mine(r)) tell('board', { by: r.slot, to: host.slot }); const p = r.ps; p.side = p.run = r.d > host.d ? 1 : -1; p.host = host; p.slot = null; p.grip = 3; p.prog = 0; p.carry = null; p.shk = 0; host.boarder = r; host.swatT = 2.4; if (host.ps.st === 'wrench') home(host); leap(r, host); return true; }
-function home(r, st = 'leap') { const p = r.ps; if (mine(r)) tell('home', { by: r.slot, st }); if (p.host) { if (p.on === p.host) p.src = p.host; if (p.host.boarder === r) p.host.boarder = null; p.host = null; } leap(r, r, .7, st); }
-function shakeOff(b) { const h = b.ps.host; word(pick(['WAAAH!', 'WHOA!', 'YIKES!']), b.man.root.position, '#1f6fc0', 1.1); if (b.ps.carry) { b.ps.carry = null; b.man.carry(null); } home(b, 'tumble'); b.raidT = rnd(18, 32); if (b === me) { closePanel(); me.v *= .9; buzz(80); } else if (h === me) SFX.yoink(); }
-function shake(b, n, swat = 0) { const p = b.ps; if (p.st !== 'aboard') return; if (!mine(b)) { p.shk = (p.shk || 0) + n; if (p.shk > .45) { NET.send('shk', { to: b.slot, n: +p.shk.toFixed(2), w: swat }); p.shk = 0; } return; } if (b === me) return; if (race.lesson && swat) race.lesson.got.swat = 1; p.grip -= n; if (p.grip <= 0) shakeOff(b); }
+function leap(r, dest, T = .75, st = 'leap', p = r.ps, man = r.man) { p.st = st; p.t = 0; p.T = T; p.on = null; const b = (p.src || r).jal.body; p.off = b; p.src = null; p.fromW = man.root.position.clone(); p.fromL = b.worldToLocal(man.root.position.clone()); p.dest = dest; p.pose = 'leap'; if (r === me || dest === me) SFX.leap(); }
+function board(r, host) { if (r === host || host.boarder || r.boarder || host.wreckT > 0 || host.done) return false; if (mineP(r)) tell('board', { by: r.slot, to: host.slot }); const p = r.ps; p.side = p.run = r.d > host.d ? 1 : -1; p.host = host; p.slot = null; p.grip = 3; p.prog = 0; p.carry = null; p.shk = 0; host.boarder = r; host.swatT = 2.4; if (host.ps.st === 'wrench' && !crewOn(host)) home(host); leap(r, host); return true; }
+function home(r, st = 'leap') { const p = r.ps; if (mineP(r)) tell('home', { by: r.slot, st }); if (p.host) { if (p.on === p.host) p.src = p.host; if (p.host.boarder === r) p.host.boarder = null; p.host = null; } leap(r, r, .7, st); }
+function shakeOff(b) { const h = b.ps.host; word(pick(['WAAAH!', 'WHOA!', 'YIKES!']), b.man.root.position, '#1f6fc0', 1.1); if (b.ps.carry) { b.ps.carry = null; b.man.carry(null); } home(b, 'tumble'); b.raidT = rnd(18, 32); if (b === me) { if (mineP(me)) closePanel(); me.v *= .9; buzz(80); } else if (h === me) SFX.yoink(); }
+function shake(b, n, swat = 0) { const p = b.ps; if (p.st !== 'aboard') return; if (!mineP(b)) { p.shk = (p.shk || 0) + n; if (p.shk > .45) { NET.send('shk', { to: b.slot, n: +p.shk.toFixed(2), w: swat }); p.shk = 0; } return; } if (b === me) return; if (race.lesson && swat) race.lesson.got.swat = 1; p.grip -= n; if (p.grip <= 0) shakeOff(b); }
 // one place for a theft, whoever did it
-function rob(r, host, slot) { r.ps.carry = take(host, slot); r.man.carry(slot, r.ps.carry); if (mine(r)) tell('take', { by: r.slot, from: host.slot, slot }); return r.ps.carry; }
+function rob(r, host, slot) { r.ps.carry = take(host, slot); r.man.carry(slot, r.ps.carry); if (mineP(r)) tell('take', { by: r.slot, from: host.slot, slot }); return r.ps.carry; }
 function take(host, slot) { const part = host.parts[slot]; host.parts[slot] = { tier: 0, col: CHAR }; host.jal.setPart(slot, host.parts[slot]); burst(anchor(host, slot, 1), [hex(part.col), WHITE, STEEL], 14, 6, .18); return { slot, tier: part.tier, col: part.col }; }
-function fit(r, c) { if (mine(r)) tell('fit', { by: r.slot, slot: c.slot, tier: c.tier, col: c.col }); r.parts[c.slot] = { tier: c.tier, col: c.col }; r.jal.setPart(c.slot, r.parts[c.slot]); burst(anchor(r, c.slot, 1), [WHITE, '#ffe25a', hex(c.col)], 12, 4, .16); }
+function fit(r, c, heard) { if (!heard && (mine(r) || mineP(r))) tell('fit', { by: r.slot, slot: c.slot, tier: c.tier, col: c.col }); r.parts[c.slot] = { tier: c.tier, col: c.col }; r.jal.setPart(c.slot, r.parts[c.slot]); burst(anchor(r, c.slot, 1), [WHITE, '#ffe25a', hex(c.col)], 12, 4, .16); }
 
-function stepPilot(r, dt) {
-  const p = r.ps, M = r.man.root; p.t += dt; let pose = 'sit', k = 0; const host = p.host || r; M.scale.set(1, 1, 1);
+function stepPilot(r, dt, p = r.ps, man = r.man) {
+  const isD = man === r.drv, auth = isD ? r === me && me.role === 'drive' : mineP(r), M = man.root; p.t += dt; let pose = 'sit', k = 0; const host = p.host || r; M.scale.set(1, 1, 1);
   if (p.st === 'seat') {
-    r.jal.at(0, .62, -.2, M.position); M.scale.copy(r.jal.size); M.quaternion.copy(r.jal.body.getWorldQuaternion(_q)); if (r.dizzy > 0) pose = 'dizzy'; if (r.swat > 0) { pose = 'swing'; k = r.swat < .2 ? 1 : 0; M.rotateY(-(r.boarder ? r.boarder.ps.side : 1) * 1.2); M.translateY(.18); } if (r.done) pose = 'cheer';
+    seatAt(r, man, M.position); M.scale.copy(r.jal.size); M.quaternion.copy(r.jal.body.getWorldQuaternion(_q)); if (r.dizzy > 0) pose = 'dizzy'; if (r.swat > 0) { pose = 'swing'; k = r.swat < .2 ? 1 : 0; M.rotateY(-(r.boarder ? r.boarder.ps.side : 1) * 1.2); M.translateY(.18); } if (r.done) pose = 'cheer'; if (r.crew && !isD) { pose = r.done ? 'cheer' : r.punch > 0 && r.boarder ? 'swing' : 'hang'; k = r.punch < .15 ? 1 : 0; M.scale.set(1, 1, 1); }
   } else if (p.st === 'leap' || p.st === 'tumble') {
     p.from.copy(p.fromL).applyMatrix4(p.off.matrixWorld);       // the take-off point travels with the machine he left
-    const u = clamp(p.t / p.T, 0, 1), D = p.dest, to = D === r ? r.jal.at(0, .7, -.2) : anchor(D, null, p.side); M.position.lerpVectors(p.from, to, u); M.position.y += Math.sin(u * Math.PI) * 2.1; pose = p.st;
+    const u = clamp(p.t / p.T, 0, 1), D = p.dest, to = D === r ? seatAt(r, man) : anchor(D, null, p.side); M.position.lerpVectors(p.from, to, u); M.position.y += Math.sin(u * Math.PI) * 2.1; pose = p.st;
     _v.copy(to).sub(p.from); _v.y = 0; if (_v.lengthSq() > .1) { _v.normalize(); track(r.s); _v.addScaledVector(frame.t, .8); _q.setFromAxisAngle(UP, Math.atan2(_v.x, _v.z)); M.quaternion.slerp(_q, 1 - Math.exp(-12 * dt)); }
-    if (u >= 1 && !mine(r)) { p.st = D === r ? 'seat' : 'aboard'; p.t = 0; if (D === r) { p.carry = null; r.man.carry(null); } else if (D === me) { SFX.land(); D.squash = .6; SFX.alarm(); buzz([40, 40, 40]); word('STOWAWAY!', headPos(D), '#ee3f2e', 1.3); banner('Boarded!', 'Swerve, fold or swat to shake them off'); } }
+    if (u >= 1 && !auth) { p.st = D === r ? 'seat' : 'aboard'; p.t = 0; if (D === r) { p.carry = null; r.man.carry(null); } else if (D === me) { SFX.land(); D.squash = .6; SFX.alarm(); buzz([40, 40, 40]); word('STOWAWAY!', headPos(D), '#ee3f2e', 1.3); banner('Boarded!', 'Swerve, fold or swat to shake them off'); } }
     else if (u >= 1) {
-      if (D === r) { p.st = 'seat'; if (p.carry) landHome(r); }
+      if (D === r) { p.st = 'seat'; if (p.carry && !isD) landHome(r); }
       else if (D.wreckT > 0) home(r, 'tumble'); else { p.st = 'aboard'; p.t = 0; SFX.land(); D.squash = .6; word(D === me ? 'STOWAWAY!' : 'THUNK!', headPos(D), '#ee3f2e', D === me ? 1.3 : 1); if (D === me) { SFX.alarm(); buzz([40, 40, 40]); banner('Boarded!', 'Swerve, fold or swat to shake them off'); } if (r === me) openPry(); }
     }
   } else {
@@ -1386,50 +1397,52 @@ function stepPilot(r, dt) {
     host.jal.body.getWorldQuaternion(M.quaternion); M.rotateY(anchorYaw(slot, p.side)); pose = slot ? 'work' : 'hang';
     if (p.duck > 0) { p.duck -= dt; pose = 'duck'; } else if (p.bonk > 0) { p.bonk -= dt; pose = 'swing'; k = p.bonk < .22 ? 1 : 0; }
     if (p.carry) pose = 'cheer';
-    if (p.st === 'aboard' && r.ctl === 'bot' && !race.lesson) {        // rivals do their own thieving
+    if (p.st === 'aboard' && r.ctl === 'bot' && auth && !race.lesson) {        // rivals do their own thieving
       if (!p.slot && p.t > .9) p.slot = p.plan || pick(SLOTS.filter(s => host.parts[s].tier > 0)) || 'engine';
       if (p.slot && !p.carry) { p.prog += dt / 7.5; if (host === me && Math.random() < dt * 5) SFX.click(); if (p.prog >= 1) { const sl = p.slot; if (host.parts[sl].tier > 0) { rob(r, host, sl); if (host === me) { SFX.bad(); word('YOINKED!', a, '#ee3f2e', 1.4); banner(SLOTNAME[sl] + ' stolen!', 'Go and take it back'); } } home(r); } }
     }
   }
-  r.pz = pose; r.pk = k; r.man.pose(pose, r.time, dt, k); r.man.root.visible = true;
+  if (!isD) { r.pz = pose; r.pk = k; } man.pose(pose, r.time + (isD ? .4 : 0), dt, k); M.visible = true;
 }
-function landHome(r) { const c = r.ps.carry; if (r === me) { openInstall(); return; } r.ps.carry = null; r.man.carry(null); if (c && c.tier > r.parts[c.slot].tier) fit(r, c); }
+function landHome(r) { const c = r.ps.carry; if (r === me && mineP(me)) { openInstall(); return; } r.ps.carry = null; r.man.carry(null); if (c && c.tier > r.parts[c.slot].tier) fit(r, c); }
 
 // --- the whole field
 function stepRace(dt) {
   if (race.on) { if (race.net) race.t = Math.max(race.t, NET.raceTime()); else race.t += dt; } race.clock = race.on || race.over ? race.t : -Math.max(race.count, .01);
-  const P = me.ps, L = race.lesson; poseObstacles(race.clock); poseTraffic(race.clock); if (S.follow) S.follow(me.s);
+  const P = seatP(me), L = race.lesson; poseObstacles(race.clock); poseTraffic(race.clock); if (S.follow) S.follow(me.s);
   for (const r of field) {
-    if (r.ctl === 'net') { NET.stepRemote(r, dt); continue; }
+    if (r.crew && r.ctl !== 'net' && crewOn(r) && !mineP(r)) NET.tidy(r, dt); if (r.ctl === 'net') { NET.stepRemote(r, dt); continue; }
     let inp;
     if (!race.on) inp = { steer: 0, v: 0 };
     else if (L && r !== me) inp = L.drive(r, dt);
-    else if (r === me && !r.done && P.st === 'seat' && !race.auto && !(race.net && paused)) { r.lane = r.d; inp = { steer: input.steer, v: input.brake ? .35 : 1 }; if (panel.on) inp.top = .96; if (L && L.top) inp.top = L.top; }
-    else if (r === me && !r.done && P.st === 'wrench') { inp = autopilot(r, dt, null); inp.top = .93; if (Math.abs(input.steer) > .15) { r.lane = clamp(r.d + input.steer * 4, -HALF + 2, HALF - 2); r.laneT = 1; } }
-    else inp = autopilot(r, dt, r.ps.host); if (r.done && !L) { r.modeT = 1; inp.jump = false; inp.v = .55; }
+    else if (r === me && r.ctl === 'me' && !r.done && P.st === 'seat' && !race.auto && !(race.net && paused)) { r.lane = r.d; inp = { steer: input.steer, v: input.brake ? .35 : 1 }; if (panel.on) inp.top = .96; if (L && L.top) inp.top = L.top; }
+    else if (r === me && r.ctl === 'me' && !r.done && P.st === 'wrench') { inp = autopilot(r, dt, null); inp.top = .93; if (Math.abs(input.steer) > .15) { r.lane = clamp(r.d + input.steer * 4, -HALF + 2, HALF - 2); r.laneT = 1; } }
+    else inp = autopilot(r, dt, crewOn(r) ? null : r.ps.host); if (r.done && !L) { r.modeT = 1; inp.jump = false; inp.v = .55; }
     if (inp.jump) jump(r);
     if (r.boarder && r.boarder === me && r.dizzy > 0) inp.steer += Math.sin(r.time * 4) * .7;
     if (r.boarder && r.ctl === 'bot' && r.dizzy <= 0) inp.steer += Math.sin(r.time * 2.3) * .35;
     stepRacer(r, dt, inp); if (L) { if (r !== me) continue; }
     const bot = r.ctl === 'bot';
     // rivals look for a fight
-    if (bot && race.t > 7 && r.ps.st === 'seat' && !r.boarder && !r.done && r.cool <= 0 && Math.random() < dt * (r.m > .7 ? 1.1 : .22)) { const t = near(r, 3.2, 4.4, o => o.ps.host !== r && !o.done); if (t && !(t.ctl !== 'bot' && race.t < 12)) { attack(r); if (t.ctl !== 'bot') r.cool = 1.8; } }
-    if (bot && race.on && !r.done && (r.raidT -= dt) < 0 && r.ps.st === 'seat' && !r.boarder && !r.trouble && !r.br) { const t = near(r, 11, 9, o => (o.ctl === 'bot' || race.net) && !o.boarder && !o.done && o.ps.st === 'seat'); if (t) { r.ps.plan = SLOTS.slice().sort((a, b) => (t.parts[b].tier - r.parts[b].tier) - (t.parts[a].tier - r.parts[a].tier))[0]; board(r, t); r.raidT = rnd(26, 45); } else r.raidT = 3; }
+    if (bot && race.t > 7 && seatP(r).st === 'seat' && !r.boarder && !r.done && r.cool <= 0 && Math.random() < dt * (r.m > .7 ? 1.1 : .22)) { const t = near(r, 3.2, 4.4, o => o.ps.host !== r && !o.done); if (t && !(t.ctl !== 'bot' && race.t < 12)) { attack(r); if (t.ctl !== 'bot') r.cool = 1.8; } }
+    if (bot && race.on && !r.done && !crewOn(r) && (r.raidT -= dt) < 0 && r.ps.st === 'seat' && !r.boarder && !r.trouble && !r.br) { const t = near(r, 11, 9, o => (o.ctl === 'bot' || race.net) && !o.boarder && !o.done && seatP(o).st === 'seat'); if (t) { r.ps.plan = SLOTS.slice().sort((a, b) => (t.parts[b].tier - r.parts[b].tier) - (t.parts[a].tier - r.parts[a].tier))[0]; board(r, t); r.raidT = rnd(26, 45); } else r.raidT = 3; }
     // seated drivers swat at stowaways
     const b = r.boarder; if (bot && b && b.ps.st === 'aboard' && r.dizzy <= 0) {
-      if (r.swat > 0) { r.swat -= dt; if (r.swat <= .16 && !r.swatHit) { r.swatHit = true; SFX.swing(); if (!mine(b)) NET.send('swat', { to: b.slot, by: r.slot }); else if (b === me) takeSwat(r); else if (Math.random() < .5) shake(b, 1.2); } }
+      if (r.swat > 0) { r.swat -= dt; if (r.swat <= .16 && !r.swatHit) { r.swatHit = true; SFX.swing(); if (!mineP(b)) NET.send('swat', { to: b.slot, by: r.slot }); else if (b === me) takeSwat(r); else if (Math.random() < .5) shake(b, 1.2); } }
       else if ((r.swatT -= dt) < 0) { r.swat = b.ctl !== 'bot' ? .95 : .5; r.swatHit = false; r.swatT = rnd(2.4, 3.8); if (b === me) SFX.alarm(); }
     } else if (bot) r.swat = 0;
     if (!r.done && r.s >= LAPS * LEN && !L) crossLine(r, race.t);
   }
   bumpAll();
-  field.forEach(r => { const t = near(r, 14, 10); r.lookSide = damp(r.lookSide, r.boarder ? -r.boarder.ps.side : t ? -Math.sign(t.d - r.d) * .9 : -r.steer * .6, 6, dt); r.jal.pose(r, dt); }); field.forEach(r => stepPilot(r, dt)); TAPE.step(); PODIUM.apply(dt);
+  field.forEach(r => { const t = near(r, 14, 10); r.lookSide = damp(r.lookSide, r.boarder ? -r.boarder.ps.side : t ? -Math.sign(t.d - r.d) * .9 : -r.steer * .6, 6, dt); r.jal.pose(r, dt); }); field.forEach(r => { stepPilot(r, dt); if (r.drv) { if (!(r === me && me.role === 'drive')) driverShow(r); stepPilot(r, dt, r.dps, r.drv); } }); TAPE.step(); PODIUM.apply(dt);
   race.order = field.slice().sort((a, b) => (a.done && b.done) ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.s - a.s); race.order.forEach((r, i) => r.place = i + 1);
   if (!race.on || me.done || L) return;
   // your own machine falls apart on its own schedule
-  if (P.st === 'seat' && !me.boarder && !me.trouble && !panel.on && (race.nextTrouble -= dt) < 0) { startTrouble(me); race.nextTrouble = rnd(15, 23); }
+  if (mine(me) && P.st === 'seat' && !me.boarder && !me.trouble && !panel.on && (race.nextTrouble -= dt) < 0) { startTrouble(me); race.nextTrouble = rnd(15, 23); }
   if (!race.net && P.st === 'seat' && !me.boarder && me.wreckT <= 0 && !me.br && (race.nextRaid -= dt) < 0) { const t = near(me, 11, 9, o => o.ps.st === 'seat' && !o.boarder && !o.trouble); if (t) { t.ps.plan = SLOTS.slice().sort((a, b) => me.parts[b].tier - me.parts[a].tier)[rnd(2) | 0]; if (!me.parts[t.ps.plan].tier) t.ps.plan = null; board(t, me); race.nextRaid = rnd(24, 38); } else race.nextRaid = 2; }
 }
+// a driver on another phone: climb out when the machine says he is fixing, climb back when he is done
+function driverShow(r) { const p = r.dps, w = r.fixBy === 1 && r.trouble; if (w && p.st === 'seat') { p.st = 'wrench'; p.t = 0; p.slot = TSLOT[r.trouble]; p.side = r.d > 0 ? -1 : 1; } else if (!w && p.st === 'wrench') leap(r, r, .35, 'leap', p, r.drv); }
 function takeSwat(r) { const P = me.ps; if (P.st !== 'aboard') return; if (P.duck > 0) { if (mine(r)) { r.dizzy = 1.6; r.swat = 0; } else NET.send('dizzy', { to: r.slot, t: 1.6 }); word('WHIFF!', headPos(r), '#6fb33a'); if (race.lesson) race.lesson.got.duck = 1; } else { if (!race.lesson) P.grip--; SFX.punch(); word('BONK!', me.man.root.position, '#ee3f2e', 1.2); race.shake = .5; buzz(50); pryBack(); if (P.grip <= 0) shakeOff(me); } }
 function crossLine(r, t) { r.done = t; if (!race.first) race.first = t; if (mine(r)) tell('done', { by: r.slot, t: +t.toFixed(3) }); if (r === me) finish(); else if (typeof PODIUM !== 'undefined') PODIUM.arrive(r); }
 
@@ -1446,7 +1459,7 @@ const NET = {
   newPeer(id) { const o = { debug: 0 }; const b = /[?&]broker=([^&]+)/.exec(location.search); if (b) { const [h, p] = b[1].split(':'); Object.assign(o, { host: h, port: +p, path: '/', secure: false, config: { iceServers: [] } }); } return id ? new Peer(id, o) : new Peer(o); },
   // --- opening and joining a room
   create() { this.reset(); this.pid = myPid(); this.code = Array.from({ length: 4 }, () => pick([...CODE_ABC])).join(''); this.isHost = true; this.slot = 0; this.phase = 'lobby'; this.room = { players: [this.card(0)], bots: true, phase: 'lobby', stage: null, no: 0 }; return this.listen(0); },
-  card(slot) { return { pid: this.pid, slot, name: store.name || 'Racer', look: store.look, ready: false, vote: null, here: true, loaded: false }; },
+  card(slot) { return { pid: this.pid, slot, name: store.name || 'Racer', look: store.look, ready: false, vote: null, here: true, loaded: false, ride: null }; },
   listen(gen) {
     return new Promise((ok, no) => { this.gen = gen; const p = this.newPeer(this.id(gen)); let done = false; p.on('open', () => { done = true; this.swapPeer(p); this.on = true; race.net = race.net || false; this.say(''); ok(); }); p.on('connection', c => this.accept(c)); p.on('disconnected', () => setTimeout(() => { if (this.peer === p && !p.destroyed) try { p.reconnect(); } catch (e) { } }, 800)); p.on('error', e => { if (!done) { try { p.destroy(); } catch (x) { } no(e); } }); });
   },
@@ -1470,7 +1483,11 @@ const NET = {
   // --- the host keeps the guest list
   dropLink(L) { if (!this.links.has(L.pid) || this.links.get(L.pid) !== L) return; this.links.delete(L.pid); const p = this.player(L.pid); if (!p) return; if (this.room.phase === 'lobby' || this.room.phase === 'vote') { p.here = false; p.gone = performance.now(); } else p.here = false; this.cover(p.slot, true); this.shareRoom(); },
   player(pid) { return this.room && this.room.players.find(p => p.pid === pid); }, me() { return this.player(this.pid); },
-  shareRoom() { if (!this.isHost) return; this.cast({ k: 'room', r: this.room, g: this.gen }); this.onRoom(); },
+  // who shares a machine: one rider each, and you cannot ride with somebody who is riding
+  tidyCrew() { const P = this.room.players; P.forEach((p, i) => { if (!p.ride) return; const c = this.player(p.ride); if (!c || c === p || c.ride || P.some((q, j) => q.ride === p.pid || j < i && q.ride === p.ride)) p.ride = null; }); },
+  rider(pid) { return this.room && this.room.players.find(p => p.ride === pid); },
+  inList(l) { return l.find(q => q.slot === this.slot || q.hop && q.hop.pid === this.pid); },
+  shareRoom() { if (!this.isHost) return; this.tidyCrew(); this.cast({ k: 'room', r: this.room, g: this.gen }); this.onRoom(); },
   cast(m, not) { this.links.forEach(L => L !== not && L.send(m)); },
   // send something that must arrive
   send(k, o) { const m = { k: 'e', n: this.raceNo, e: k, o }; if (this.isHost) this.cast(m); else if (this.host) this.host.send(m); },
@@ -1480,7 +1497,7 @@ const NET = {
     const k = m.k;
     if (k === 'ping') { L.send({ k: 'pong', a: m.a, h: this.now() }); return; }
     if (k === 'pong') { const n = performance.now(), rtt = n - m.a; this.rtts.push([rtt, m.h + rtt / 2 - n]); if (this.rtts.length > 12) this.rtts.shift(); const b = this.rtts.reduce((a, q) => q[0] < a[0] ? q : a); this.rtt = b[0]; this.off = Math.abs(b[1] - this.off) > 250 || !race.on ? b[1] : lerp(this.off, b[1], .25); return; }
-    if (k === 'S') { if (m.n !== this.raceNo) return; for (const a of m.a) { if (this.isHost && L) { const r = bySlot(a[0]), p = this.player(L.pid); if (r && r.covered && p && p.here && p.slot === a[0]) this.giveBack(a[0], L); } this.apply(a); } return; }
+    if (k === 'S') { if (m.n !== this.raceNo) return; for (const a of m.a) { if (this.isHost && L) { const r = bySlot(a[0]), p = this.player(L.pid); if (r && r.covered && p && p.here && p.slot === a[0]) this.giveBack(a[0], L); } this.apply(a); } if (m.p) for (const a of m.p) { const r = bySlot(a[0]); if (r && r.crew && !mineP(r) && !(r.netP && a[1] <= r.netP[1])) r.netP = a; } return; }
     if (k === 'e') { if (m.n !== this.raceNo) return; if (this.isHost && L) this.cast(m, L); this.event(m.e, m.o); return; }
     if (this.isHost) {
       if (k === 'hello') { const q = m.p; let p = this.player(q.pid); const old = this.links.get(q.pid); L.pid = q.pid; this.links.set(q.pid, L); if (old && old !== L) try { old.c.close(); } catch (e) { }
@@ -1488,21 +1505,31 @@ const NET = {
         L.send({ k: 'room', r: this.room, g: this.gen, you: p.slot }); this.shareRoom(); return; }      // mid-race, the autopilot keeps the wheel until the phone is sending again
       const p = L ? this.player(L.pid) : this.me(); if (!p) return;
       if (k === 'set') { Object.assign(p, m.o); this.shareRoom(); return; } if (k === 'away') { p.here = false; this.cover(p.slot, true); this.shareRoom(); return; } if (k === 'back') { p.here = true; if (this.room.phase === 'race' && !p.late) this.giveBack(p.slot, L); this.shareRoom(); return; } if (k === 'leave') { this.links.delete(L.pid); this.room.players = this.room.players.filter(z => z !== p); this.cover(p.slot, true); this.shareRoom(); return; }
-      if (k === 'claim') { this.judge(m.i, m.g, m.by, m.t); return; }
+      if (k === 'split') { const h = this.rider(p.pid); if (h) h.ride = null; this.shareRoom(); return; } if (k === 'swap') { const c = p.ride ? this.player(p.ride) : p, h = this.rider(c.pid); if (h && this.room.phase === 'lobby') { h.ride = null; c.ride = h.pid; c.ready = h.ready = false; } this.shareRoom(); return; } if (k === 'claim') { this.judge(m.i, m.g, m.by, m.t); return; }
     }
     if (k === 'room') { this.greeted = true; this.room = m.r; this.gen = m.g; const q = this.me(); if (m.you !== undefined) this.slot = m.you; else if (q) this.slot = q.slot; this.onRoom(); return; }
     if (k === 'full') { this.say('That room already has six racers'); this.leave(); UI.go('join'); return; } if (k === 'handoff') { this.lost(true); return; } if (k === 'yours') { this.resume(m.s); return; } if (k === 'npcwin') this.npcWin(m);
-    if (k === 'wheel') FLOW.wheel(m); if (k === 'go') FLOW.go(m); if (k === 'end') FLOW.endRace();
+    if (k === 'wheel') FLOW.wheel(m); if (k === 'go') FLOW.go(m); if (k === 'end') FLOW.endRace(m.d);
   },
-  onRoom() { this.phase = this.room.phase; if (typeof UI !== 'undefined') UI.room(); if (race.on || race.count > 0) { for (const p of this.room.players) { const r = bySlot(p.slot); if (r && r !== me) r.asleep = !p.here; } } if (this.isHost) FLOW.hostCheck(); },
+  onRoom() { this.phase = this.room.phase; if (typeof UI !== 'undefined') UI.room(); if (race.on || race.count > 0) { for (const p of this.room.players) { const r = bySlot(p.slot); if (r && r !== me) r.asleep = !p.here; } this.crewCheck(); } if (this.isHost) FLOW.hostCheck(); },
+  // a partner went away or came back
+  crewCheck() {
+    for (const r of field) if (r.crew) {
+      const h = this.player(r.crew.hop.pid), gone = !(h && h.here) && !(r === me && me.role === 'hop'); if (gone !== !!r.crew.gone) {
+        r.crew.gone = false; if (gone) { r.crew.gone = true; if (r.fixBy === 2) r.fixBy = 0; if (mine(r)) pilotReset(r); r.netP = null; if (r === me) banner(r.crew.hop.name + ' dropped out', 'You can leap as well until they are back'); }
+        else { if (r === me && me.ps.st !== 'seat') { closePanel(); } pilotReset(r); r.dps = newPs(); r.netP = null; if (r === me) banner(r.crew.hop.name + ' is back on board'); }
+      }
+      if (r === me && me.role === 'hop') { const d = this.player(r.crew.drv.pid), off = !(d && d.here); if (off !== !!r.crew.auto) { r.crew.auto = off; banner(off ? 'Autopilot has the wheel' : r.crew.drv.name + ' is driving again'); } }
+    }
+  },
   // --- first to hit a local gets the cargo; the host decides ties
   claim(q, r) { const m = { k: 'claim', i: q.i, g: q.gen, by: r.slot, t: +race.clock.toFixed(2) }; this.tellHost(m); },
   judge(i, g, by, t) { const id = i + '_' + g; if (this.won[id] !== undefined) return; this.won[id] = by; const m = { k: 'npcwin', i, g, by, t }; this.cast(m); this.npcWin(m); },
   npcWin(m) { const q = traffic[m.i], r = bySlot(m.by); if (!q) return; if (race.clock - q.hitT > NPC_BACK) { q.hitT = m.t; q.gen = m.g; q.push = q.push || 1; } if (r && mine(r)) prize(r, npcLoot(q, m.g), q); },
   // --- keeping the race going when someone vanishes
-  cover(slot, on) { if (!this.isHost) return; const r = bySlot(slot); if (!r || r === me || !(race.on || race.count > 0)) return; if (on && r.ctl === 'net') { r.ctl = 'bot'; r.covered = true; r.fork = r.br ? 1 : 0; r.lane = r.d; r.laneT = 1; r.g = ground(r.s, r.d, r.br); if (r.ps.st !== 'seat') { if (r.ps.host) { if (r.ps.host.boarder === r) r.ps.host.boarder = null; r.ps.host = null; } r.ps.st = 'seat'; r.ps.carry = null; r.man.carry(null); } r.trouble = null; r.troubleT = 20; } },
-  giveBack(slot, L) { const r = bySlot(slot); if (!r || r === me) return; if (r.covered) { r.covered = false; r.ctl = 'net'; r.net = null; r.netAt = performance.now(); r.expect = { s: r.s, t: r.netAt + 2500 }; } L.send({ k: 'yours', s: { a: this.enc(r), parts: SLOTS.map(q => [r.parts[q].tier, r.parts[q].col]), done: r.done } }); },
-  resume(s) { if (!race.on && !race.over) return; const a = s.a; if (me.ps.st !== 'seat') { closePanel(); if (me.ps.host) { me.ps.host.boarder = null; me.ps.host = null; } me.ps.st = 'seat'; me.ps.carry = null; me.man.carry(null); } if (Math.abs(a[2] - me.s) > 6 || race.t - (this.sleptAt || 0) > 1) { me.s = a[2]; me.d = a[3]; me.y = 0; me.v = a[5]; me.vd = 0; me.br = this.findBr(me.s, me.d); me.g = ground(me.s, me.d, me.br); me.trouble = null; me.safe = 1.5; SLOTS.forEach((q, i) => { me.parts[q] = { tier: s.parts[i][0], col: s.parts[i][1] }; me.jal.setPart(q, me.parts[q]); }); } if (s.done && !me.done) crossLine(me, s.done); banner('Back in!', 'Your machine kept racing'); },
+  cover(slot, on) { if (!this.isHost) return; const r = bySlot(slot); if (!r || r === me && me.role !== 'hop' || !(race.on || race.count > 0)) return; if (on && r.ctl === 'net') { r.ctl = 'bot'; if (r.fixBy === 1) r.fixBy = 0; r.covered = true; r.fork = r.br ? 1 : 0; r.lane = r.d; r.laneT = 1; r.g = ground(r.s, r.d, r.br); if (crewOn(r)) { r.troubleT = 0; return; } if (r.ps.st !== 'seat') { if (r.ps.host) { if (r.ps.host.boarder === r) r.ps.host.boarder = null; r.ps.host = null; } r.ps.st = 'seat'; r.ps.carry = null; r.man.carry(null); } r.trouble = null; r.troubleT = 20; } },
+  giveBack(slot, L) { const r = bySlot(slot); if (!r || r === me && me.role !== 'hop') return; if (r.covered) { r.covered = false; r.ctl = 'net'; r.net = null; r.netAt = performance.now(); r.expect = { s: r.s, t: r.netAt + 2500 }; } L.send({ k: 'yours', s: { a: this.enc(r), parts: SLOTS.map(q => [r.parts[q].tier, r.parts[q].col]), done: r.done } }); },
+  resume(s) { if (!race.on && !race.over) return; const a = s.a; if (driving()) { if (panel.on) closePanel(); me.dps = newPs(); me.fixBy = 0; } else if (me.ps.st !== 'seat') { closePanel(); if (me.ps.host) { me.ps.host.boarder = null; me.ps.host = null; } me.ps.st = 'seat'; me.ps.carry = null; me.man.carry(null); } if (Math.abs(a[2] - me.s) > 6 || race.t - (this.sleptAt || 0) > 1) { me.s = a[2]; me.d = a[3]; me.y = 0; me.v = a[5]; me.vd = 0; me.br = this.findBr(me.s, me.d); me.g = ground(me.s, me.d, me.br); me.trouble = null; me.safe = 1.5; SLOTS.forEach((q, i) => { me.parts[q] = { tier: s.parts[i][0], col: s.parts[i][1] }; me.jal.setPart(q, me.parts[q]); }); } if (s.done && !me.done) crossLine(me, s.done); banner('Back in!', 'Your machine kept racing'); },
   // the host went quiet. Try it once more, then the next phone in line opens the room again and carries on.
   // a host counts as alive only once it has actually answered
   async knock(g, wait) { this.greeted = false; await this.dial(g, wait); this.moving = true; for (let i = 0; i < 25 && !this.greeted; i++) await new Promise(r => setTimeout(r, 100)); if (!this.greeted) { const h = this.host; this.host = null; if (h) try { h.c.close(); } catch (e) { } throw new Error('silent'); } this.moving = false; },
@@ -1511,14 +1538,15 @@ const NET = {
     if (!now) for (let i = 0; i < 2; i++) { try { await this.knock(g, 2500); return; } catch (e) { } if (!this.on) return; await nap(300); }
     const line = this.room.players.filter(p => p.pid !== hostPid && p.here).map(p => p.pid), rank = Math.max(0, line.indexOf(mineId));
     for (let i = 0; i < 24 && this.on; i++) { if (i >= rank) { try { this.isHost = true; await this.listen(g + 1); this.takeOver(hostPid); return; } catch (e) { this.isHost = false; } } try { await this.knock(g + 1, 2600); return; } catch (e) { } try { if (i % 3 === 2) { await this.knock(g, 2000); return; } } catch (e) { } await nap(350); }
-    if (this.on) { this.moving = false; this.say('Lost the room. You can finish this race alone.'); race.net = false; field.forEach(r => { if (r.ctl === 'net') r.ctl = 'bot'; }); this.leave(); }
+    if (this.on) { this.moving = false; this.say('Lost the room. You can finish this race alone.'); race.net = false; if (me.crew) { me.crew.gone = true; me.role = 'drive'; if (panel.on) closePanel(); pilotReset(me); me.fixBy = 0; } field.forEach(r => { if (r.ctl === 'net') r.ctl = r === me ? 'me' : 'bot'; if (r.crew) r.crew.gone = true; }); this.leave(); }
   },
-  takeOver(oldHost) { this.isHost = true; this.moving = false; this.host = null; this.links.clear(); this.room.hostPid = this.pid; for (const p of this.room.players) if (p.pid !== this.pid) { p.here = false; } this.on = true; for (const r of field) if (r !== me && r.ctl === 'net') { const p = this.room.players.find(z => z.slot === r.slot); if (!p) r.ctl = 'bot'; else this.cover(r.slot, true); } this.say(''); if (race.on) banner('', 'You are keeping the room open now'); this.onRoom(); },
+  takeOver(oldHost) { this.isHost = true; this.moving = false; this.host = null; this.links.clear(); this.room.hostPid = this.pid; for (const p of this.room.players) if (p.pid !== this.pid) { p.here = false; } this.on = true; for (const r of field) if (r.ctl === 'net') { const p = this.room.players.find(z => z.slot === r.slot); if (!p) r.ctl = 'bot'; else this.cover(r.slot, true); } this.say(''); if (race.on) banner('', 'You are keeping the room open now'); this.onRoom(); },
   leave() { if (this.on || this.peer) { if (this.isHost) { if (this.links.size) this.cast({ k: 'handoff' }); } else if (this.host) this.host.send({ k: 'leave' }); } const p = this.peer; this.peer = null; setTimeout(() => { try { p && p.destroy(); } catch (e) { } }, 300); this.reset(); },
   reset() { this.on = false; this.isHost = false; this.host = null; this.links.clear(); this.room = null; this.phase = 'off'; this.off = 0; this.rtts = []; this.won = {}; this.moving = false; this.gen = 0; },
   sync(n) { if (n <= 0 || !this.host) return; this.host.toss({ k: 'ping', a: performance.now() }); setTimeout(() => this.sync(n - 1), 160); },
   // --- positions, about 15 times a second
-  enc(r) { const p = r.ps, q = (v, n = 100) => Math.round(v * n) / n; return [r.slot, q(race.clock, 1000), q(r.s), q(r.d), q(r.y), q(r.v, 10), q(r.vd, 10), q(r.vy, 10), q(r.m), r.modeT, q(r.steer), r.hull | 0, (r.boost > 0 ? 1 : 0) | (r.safe > 0 ? 2 : 0) | (p.duck > 0 ? 4 : 0) | (p.bonk > 0 ? 8 : 0) | (r.br ? 16 : 0), TROUB.indexOf(r.trouble || null), q(r.wreckT, 10), q(r.dizzy, 10), q(Math.max(0, r.swat), 10), PSTS.indexOf(p.st), p.host ? p.host.slot : PNONE, p.slot ? SLOTS.indexOf(p.slot) : PNONE, p.side]; },
+  enc(r) { const p = r.ps, q = (v, n = 100) => Math.round(v * n) / n; return [r.slot, q(race.clock, 1000), q(r.s), q(r.d), q(r.y), q(r.v, 10), q(r.vd, 10), q(r.vy, 10), q(r.m), r.modeT, q(r.steer), r.hull | 0, (r.boost > 0 ? 1 : 0) | (r.safe > 0 ? 2 : 0) | (p.duck > 0 ? 4 : 0) | (p.bonk > 0 ? 8 : 0) | (r.br ? 16 : 0), TROUB.indexOf(r.trouble || null), q(r.wreckT, 10), q(r.dizzy, 10), q(Math.max(0, r.swat), 10), PSTS.indexOf(p.st), p.host ? p.host.slot : PNONE, p.slot ? SLOTS.indexOf(p.slot) : PNONE, p.side, r.fixBy]; },
+  encP(r) { const p = r.ps; return [r.slot, Math.round(race.clock * 1000) / 1000, PSTS.indexOf(p.st), p.host ? p.host.slot : PNONE, p.slot ? SLOTS.indexOf(p.slot) : PNONE, p.side, (p.duck > 0 ? 1 : 0) | (p.bonk > 0 ? 2 : 0)]; },
   findBr(s, d) { return S.branches.find(b => { const q = brAt(b, s); return q && d * b.side > HALF - .5 && Math.abs(d * b.side - q.c) < b.w + 1; }) || null; },
   apply(a) { const r = bySlot(a[0]); if (!r || r.ctl !== 'net') return; if (r.net && a[1] <= r.net[1]) return; if (r.expect) { if (Math.abs(a[2] - r.expect.s) > 90 && performance.now() < r.expect.t) return; r.expect = null; } r.net = a; r.netAt = performance.now(); },
   stepRemote(r, dt) {
@@ -1526,32 +1554,44 @@ const NET = {
     const late = Math.max(0, race.clock - a[1]), age = Math.min(late, .7), ts = a[2] + a[5] * Math.min(late, 9); let td = a[3] + a[6] * Math.min(age, .25) * .8; r.br = a[12] & 16 ? this.findBr(ts, td) || r.br : null; const B = lane(ts, td, r.br); td = clamp(td, B.lo + 1.3, B.hi - 1.3);
     r.v = damp(r.v, a[5], 10, dt); r.vd = damp(r.vd, a[6], 14, dt); r.s += r.v * dt; const e = ts - r.s; r.err = e; r.s += Math.abs(e) > 20 ? e : e * (1 - Math.exp(-6 * dt)); r.d += Math.abs(td - r.d) > 14 ? td - r.d : (td - r.d) * (1 - Math.exp(-11 * dt));
     const H = r.g + r.y, g1 = ground(r.s, r.d, r.br), fly = a[4] > 0 || a[7] > 0, ty = fly ? Math.max(0, a[4] + a[7] * age - 11.5 * age * age) : 0, was = r.y; r.pit = damp(r.pit, clamp((g1 - r.g) / Math.max(r.v * dt, .1), -.4, .5), 10, dt); r.g = g1; r.y = Math.max(0, damp(H, g1 + ty, fly ? 20 : 26, dt) - g1); if (r.y < .06) r.y = 0; r.vy = fly ? a[7] - 23 * age : 0; if (was > .5 && r.y < .25 && !r.landed) { r.squash = 1; r.landed = 1; } if (r.y > .6) r.landed = 0;
-    r.modeT = a[9]; r.m += clamp(a[8] - r.m, -dt * 5, dt * 5); r.steer = damp(r.steer, a[10], 10, dt); r.hull = a[11]; if (a[12] & 1) r.boost = Math.max(r.boost, .15); r.trouble = TROUB[a[13]]; if (a[14] > 0 && r.wreckT <= 0) { SFX.crash(); burst(headPos(r), ['#ff7a22', '#ffe25a', WHITE, CHAR], 22, 8, .34); word('WRECKED!', headPos(r), '#ff7a22', 1.3); } r.wreckT = a[14]; r.dizzy = Math.max(r.dizzy, a[15] > 0 ? .1 : 0); r.swat = a[16]; const p = r.ps; if (a[12] & 4) p.duck = .2; if (a[12] & 8 && !(p.bonk > 0)) p.bonk = .4;
+    r.modeT = a[9]; r.m += clamp(a[8] - r.m, -dt * 5, dt * 5); r.steer = damp(r.steer, a[10], 10, dt); if (r === me && a[11] < r.hull - 4) { race.shake = Math.max(race.shake, .45); buzz(30); } r.hull = a[11]; if (a[12] & 1) r.boost = Math.max(r.boost, .15); { const tr = r === me && r.hush > performance.now() ? null : TROUB[a[13]]; if (r === me && tr && !r.trouble) { SFX.alarm(); word({ heat: 'OVERHEATING!', wheel: 'LOOSE WHEEL!', wires: 'BZZZT!', leak: 'OIL LEAK!' }[tr], headPos(r), '#ff7a22', 1.1); } r.trouble = tr;
+      if (!(r === me && panel.on && panel.fix)) r.fixBy = tr ? a[21] || 0 : 0; else if (performance.now() - r.fixAsk > 1200 && (!tr || a[21] === 1)) { r.fixBy = a[21] || 0; fixLost(r.fixBy); } }
+    if (a[14] > 0 && r.wreckT <= 0) { if (r === me) { race.shake = .8; buzz([60, 40, 60]); if (panel.on && me.ps.st === 'wrench') leaveJob(); } SFX.crash(); burst(headPos(r), ['#ff7a22', '#ffe25a', WHITE, CHAR], 22, 8, .34); word('WRECKED!', headPos(r), '#ff7a22', 1.3); } r.wreckT = a[14]; r.dizzy = Math.max(r.dizzy, a[15] > 0 ? .1 : 0); r.swat = a[16]; 
     r.acc = damp(r.acc, (r.v - v0) / Math.max(dt, .001), 6, dt); r.psi = damp(r.psi, Math.atan2(r.vd, Math.max(r.v, 9)) * .9 + r.steer * .12, 12, dt); r.lean = damp(r.lean, clamp(r.vd * .03 + track(r.s).k * r.v * r.v * .012, -.45, .45), 7, dt);
-    // the pilot: messages move him, this only tidies up if one went missing
-    const st = PSTS[a[17]], hs = a[18] === PNONE ? null : bySlot(a[18]); p.slot = a[19] === PNONE ? null : SLOTS[a[19]]; if (st === 'wrench' && p.st === 'seat') { p.st = 'wrench'; p.t = 0; p.side = a[20]; } if (st === 'seat' && p.st === 'wrench') p.st = 'seat'; const odd = (st === 'seat' && p.st === 'aboard') || (st === 'aboard' && p.st === 'seat'); p.odd = odd ? (p.odd || 0) + dt : 0; if (p.odd > .8) { p.odd = 0; if (st === 'seat') { if (p.host && p.host.boarder === r) p.host.boarder = null; p.host = null; p.st = 'seat'; r.man.carry(null); } else if (hs && hs !== r && !hs.boarder) { p.host = hs; hs.boarder = r; p.st = 'aboard'; p.side = a[20]; p.t = 0; } }
+    if (!mineP(r)) this.tidy(r, dt);
+  },
+  // the leaper: messages move him, this only tidies up if one went missing
+  tidy(r, dt) {
+    const a = r.net, p = r.ps, b = crewOn(r) ? r.netP : a && [0, 0, a[17], a[18], a[19], a[20], (a[12] & 4 ? 1 : 0) | (a[12] & 8 ? 2 : 0)]; if (!b) return; if (b[6] & 1) p.duck = .2; if (b[6] & 2 && !(p.bonk > 0)) p.bonk = .4;
+    const st = PSTS[b[2]], hs = b[3] === PNONE ? null : bySlot(b[3]); p.slot = b[4] === PNONE ? null : SLOTS[b[4]]; if (st === 'wrench' && p.st === 'seat') { p.st = 'wrench'; p.t = 0; p.side = b[5]; } if (st === 'seat' && p.st === 'wrench') p.st = 'seat'; const odd = (st === 'seat' && p.st === 'aboard') || (st === 'aboard' && p.st === 'seat'); p.odd = odd ? (p.odd || 0) + dt : 0; if (p.odd > .8) { p.odd = 0; if (st === 'seat') { if (p.host && p.host.boarder === r) p.host.boarder = null; p.host = null; p.st = 'seat'; r.man.carry(null); } else if (hs && hs !== r && !hs.boarder) { p.host = hs; hs.boarder = r; p.st = 'aboard'; p.side = b[5]; p.t = 0; } }
   },
   event(k, o) {
     const r = o.by === undefined ? null : bySlot(o.by), to = o.to === undefined ? null : bySlot(o.to); if (!(race.on || race.over)) return; if (TAPE.rec) TAPE.mark(k, o);
+    // between the two of you
+    if (k === 'ord' && to && mine(to)) { if (!to.done && to.wreckT <= 0) attack(to); return; } if (k === 'heal' && to && mine(to)) { to.hull = Math.min(100, to.hull + o.n); return; }
+    if (k === 'fixq' && to && mine(to)) { if (to.trouble && !to.fixBy) to.fixBy = 2; this.send('fixr', { to: to.slot, w: to.trouble ? to.fixBy : 0 }); return; }
+    if (k === 'fixno' && to && mine(to)) { if (to.fixBy === 2) to.fixBy = 0; return; }
+    if (k === 'fixr') { if (to === me && hopping()) { me.fixAsk = 0; me.fixBy = o.w; if (o.w !== 2) fixLost(o.w); } else if (to && !mine(to)) to.fixBy = o.w; if (to && TAPE.rec) TAPE.mark('dfix', { by: to.slot, w: o.w === 1 ? 1 : 0 }); return; }
+    if (k === 'fixed' && to) { if (to === me) { SFX.fix(); word('FIXED!', headPos(me), '#6fb33a', 1.2); me.hush = performance.now() + 400; } fixDone(to); return; }
     if (k === 'hit' && to && mine(to)) { hurt(to, o.a); to.vd += o.d; to.v *= o.k; if (to === me) { SFX.punch(); word(pick(['POW!', 'BAM!', 'OOF!']), headPos(me), '#ee3f2e', 1.15); } } else if (k === 'hit' && to) to.flinch = 1;
     if (k === 'punch' && r) { r.punch = .3; r.punchSide = o.s; } if (k === 'ram' && r) r.ram = .4;
     if (k === 'ob') { const b = obstacles[o.i]; if (b && !down(b, race.clock)) { b.hitT = o.t; b.vel.set(...o.v); } } if (k === 'npc') { const q = traffic[o.i]; if (q && race.clock - q.hitT > NPC_BACK) { q.hitT = o.t; q.push = o.p; } } if (k === 'oil' && r) dripOil(o.s, o.d, r);
-    if (k === 'board' && r && to && !mine(r)) { if (mine(to) && (to.boarder || to.wreckT > 0 || to.done)) this.send('shk', { to: r.slot, n: 9 }); else if (!to.boarder) board(r, to); }
-    if (k === 'home' && r && !mine(r)) home(r, o.st); if (k === 'take' && r) { const h = bySlot(o.from); if (h && h.parts[o.slot].tier) { const was = r.ps.carry; r.ps.carry = take(h, o.slot); r.man.carry(o.slot, r.ps.carry); if (h === me) { SFX.bad(); word('YOINKED!', headPos(me), '#ee3f2e', 1.4); banner(SLOTNAME[o.slot] + ' stolen!', 'Go and take it back'); } } }
-    if (k === 'fit' && r && !mine(r)) { fit(r, o); r.man.carry(null); r.ps.carry = null; }
-    if (k === 'shk' && to && mine(to)) { if (to === me) { const P = me.ps; if (P.st !== 'aboard' && P.st !== 'leap') return; if (o.w && P.duck > 0) { word('WHIFF!', headPos(P.host || me), '#6fb33a'); return; } P.grip = Math.max(0, P.grip - o.n); if (o.w) { SFX.punch(); word('BONK!', me.man.root.position, '#ee3f2e', 1.2); race.shake = .5; pryBack(); } if (P.grip <= .01) { if (P.st === 'leap') home(me, 'tumble'); else shakeOff(me); } } else shake(to, o.n); }
-    if (k === 'swat' && to === me && r) takeSwat(r); if (k === 'dizzy' && to && mine(to)) { to.dizzy = o.t; to.swat = 0; if (to === me) word('DIZZY!', headPos(me), '#ffb01f', 1.3); }
+    if (k === 'board' && r && to && !mineP(r)) { if (mine(to) && (to.boarder || to.wreckT > 0 || to.done)) this.send('shk', { to: r.slot, n: 9 }); else if (!to.boarder) board(r, to); }
+    if (k === 'home' && r && !mineP(r)) home(r, o.st); if (k === 'take' && r) { const h = bySlot(o.from); if (h && h.parts[o.slot].tier) { const was = r.ps.carry; r.ps.carry = take(h, o.slot); r.man.carry(o.slot, r.ps.carry); if (h === me) { SFX.bad(); word('YOINKED!', headPos(me), '#ee3f2e', 1.4); banner(SLOTNAME[o.slot] + ' stolen!', 'Go and take it back'); } } }
+    if (k === 'fit' && r) { fit(r, o, true); if (!mineP(r)) { r.man.carry(null); r.ps.carry = null; } if (r === me && r.crew) { SFX.yoink(); banner(SLOTNAME[o.slot] + ' ' + '★'.repeat(o.tier), hopping() ? 'Straight off the roof' : me.crew.hop.name + ' brought it home'); } }
+    if (k === 'shk' && to && mineP(to)) { if (to === me) { const P = me.ps; if (P.st !== 'aboard' && P.st !== 'leap') return; if (o.w && P.duck > 0) { word('WHIFF!', headPos(P.host || me), '#6fb33a'); return; } P.grip = Math.max(0, P.grip - o.n); if (o.w) { SFX.punch(); word('BONK!', me.man.root.position, '#ee3f2e', 1.2); race.shake = .5; pryBack(); } if (P.grip <= .01) { if (P.st === 'leap') home(me, 'tumble'); else shakeOff(me); } } else shake(to, o.n); }
+    if (k === 'swat' && to === me && mineP(me) && r) takeSwat(r); if (k === 'dizzy' && to && mine(to)) { to.dizzy = o.t; to.swat = 0; if (to === me) word('DIZZY!', headPos(me), '#ffb01f', 1.3); }
     if (k === 'done' && r && !r.done) crossLine(r, o.t);
   },
   // called every frame
   tick() {
     if (!this.on || !this.room) return; const n = performance.now();
-    if (n - this.tSnap > 66 && race.net && (race.on || race.count > 0)) { this.tSnap = n; if (this.isHost) { const all = field.filter(r => r.ctl !== 'net').map(r => this.enc(r)), nets = field.filter(r => r.ctl === 'net' && r.net); this.links.forEach(L => { const p = this.player(L.pid); L.toss({ k: 'S', n: this.raceNo, a: [...all, ...nets.filter(r => !p || r.slot !== p.slot).map(r => r.net)] }); }); } else if (this.host && !me.asleep) this.host.toss({ k: 'S', n: this.raceNo, a: [this.enc(me)] }); }
+    if (n - this.tSnap > 66 && race.net && (race.on || race.count > 0)) { this.tSnap = n; if (this.isHost) { const all = field.filter(r => r.ctl !== 'net').map(r => this.enc(r)), nets = field.filter(r => r.ctl === 'net' && r.net); const ps = field.filter(crewOn).map(r => [r, mineP(r) ? this.encP(r) : r.netP]).filter(q => q[1]); this.links.forEach(L => { const p = this.player(L.pid); L.toss({ k: 'S', n: this.raceNo, p: ps.length ? ps.filter(q => !p || q[0].crew.hop.pid !== p.pid).map(q => q[1]) : undefined, a: [...all, ...nets.filter(r => !p || r.slot !== p.slot).map(r => r.net)] }); }); } else if (this.host && !me.asleep) this.host.toss(hopping() ? { k: 'S', n: this.raceNo, a: [], p: [this.encP(me)] } : { k: 'S', n: this.raceNo, a: [this.enc(me)] }); }
     if (n - this.tPing > 1000) { this.tPing = n; if (this.isHost) { this.room.hostPid = this.pid; this.links.forEach(L => { L.send({ k: 'beat' }); if (n - L.heard > 4500) { try { L.c.close(); } catch (e) { } this.dropLink(L); } }); const gone = this.room.players.filter(p => !p.here && p.gone && n - p.gone > 25000 && this.room.phase === 'lobby'); if (gone.length) { this.room.players = this.room.players.filter(p => !gone.includes(p)); this.shareRoom(); } if (race.on) field.forEach(r => { if (r.ctl === 'net' && r.human && !r.done && n - (r.netAt || 0) > 2200 && race.t > 3) this.cover(r.slot, true); }); FLOW.hostCheck(); } else if (this.host) { this.host.toss({ k: 'ping', a: n }); this.host.send({ k: 'beat' }); if (n - this.lastHeard > 4200) this.lost(); } }
   },
   // a phone that locks or switches apps stops running. Say so first, so nobody is left staring at a parked car.
   sleep() { if (!this.on) return; this.sleptAt = race.t; if (this.isHost) { if (this.links.size) { this.cast({ k: 'handoff' }); const c = [...this.links.values()]; this.wasHost = true; setTimeout(() => { }, 0); this.isHost = false; this.links.clear(); this.moving = true; } } else if (this.host) this.host.send({ k: 'away' }); me.asleep = true; },
-  async wake() { if (!this.on) return; me.asleep = false; if (this.wasHost) { this.wasHost = false; this.moving = false; const p = this.peer; this.peer = null; try { p && p.destroy(); } catch (e) { } this.say('Rejoining…'); for (let i = 0; i < 12 && this.on; i++) for (const g of [this.gen + 1, this.gen + 2]) { try { await this.dial(g, 2500); return; } catch (e) { } } this.say('Lost the room'); return; } if (this.host && this.host.c.open && performance.now() - this.lastHeard < 6000) { this.host.send({ k: 'back' }); this.sync(4); } else this.lost(); },
+  async wake() { if (!this.on) return; me.asleep = false; if (hopping() && race.net) { closePanel(); pilotReset(me); } if (this.wasHost) { this.wasHost = false; this.moving = false; const p = this.peer; this.peer = null; try { p && p.destroy(); } catch (e) { } this.say('Rejoining…'); for (let i = 0; i < 12 && this.on; i++) for (const g of [this.gen + 1, this.gen + 2]) { try { await this.dial(g, 2500); return; } catch (e) { } } this.say('Lost the room'); return; } if (this.host && this.host.c.open && performance.now() - this.lastHeard < 6000) { this.host.send({ k: 'back' }); this.sync(4); } else this.lost(); },
 };
 const LAG = { on: false, ms: 0, jit: 0, loss: 0 };
 { const m = /[?&]lag=(\d+),(\d+),([\d.]+)/.exec(location.search); if (m) Object.assign(LAG, { on: true, ms: +m[1], jit: +m[2], loss: +m[3] }); }
@@ -1562,7 +1602,7 @@ function myPid() { let p; try { p = sessionStorage.getItem('jj-pid'); if (!p) { 
 const TF = ['s', 'd', 'g', 'y', 'v', 'vd', 'vy', 'psi', 'm', 'steer', 'lean', 'acc', 'flinch', 'squash', 'punch', 'punchSide', 'boost', 'wreckT', 'dizzy', 'lookSide', 'pit'], TN = TF.length + 13, FW = 1 + 6 * TN, POSES = ['sit', 'leap', 'hang', 'work', 'duck', 'swing', 'tumble', 'dizzy', 'cheer'];
 const TAPE = {
   rec: null, last: null, play: null,
-  start() { if (race.lesson) { this.rec = null; return; } this.rec = { v: 1, stage: S.id, when: Date.now(), cast: racers.map(r => ({ name: r.name, look: r.look, t: r.t, out: r.out, me: r === me })), buf: new Float32Array(FW * 20 * 60), n: 0, marks: [], next: 0 }; },
+  start() { if (race.lesson) { this.rec = null; return; } this.rec = { v: 1, stage: S.id, when: Date.now(), slots: racers.map(r => r.slot), cast: racers.map(r => ({ hop: r.crew ? r.crew.hop : null, name: r.name, look: r.look, t: r.t, out: r.out, me: r === me })), buf: new Float32Array(FW * 20 * 60), n: 0, marks: [], next: 0 }; },
   mark(k, o) { const R = this.rec; if (R && R.marks.length < 4000 && k !== 'hit' && k !== 'shk') R.marks.push([Math.round(race.clock * 100) / 100, k, o]); },
   step() {
     const R = this.rec; if (!R || !(race.on) || race.clock < R.next) return; R.next = race.clock + .05; if ((R.n + 1) * FW > R.buf.length) { const b = new Float32Array(R.buf.length * 1.6 | 0); b.set(R.buf); R.buf = b; }
@@ -1571,9 +1611,9 @@ const TAPE = {
   stop() { const R = this.rec; if (!R) return null; this.rec = null; if (R.n < 60) return null; R.buf = R.buf.slice(0, R.n * FW); R.dur = R.buf[(R.n - 1) * FW]; R.order = race.order.map(r => [r.id, r.done || 0]); delete R.next; this.last = R; SHELF.add(R); return R; },
   // --- watching
   open(R) {
-    this.play = { R, t: 0, speed: 1, paused: false, mi: 0, i: 0 }; race.net = false; race.lesson = null; this.rec = null; loadStage(R.stage); R.cast.forEach((c, i) => { const r = racers[i]; r.out = !!c.out; r.t = c.t; r.name = c.name; r.ctl = i ? 'bot' : 'me'; dress(r, c.look); }); resetRace(); race.over = false; race.on = false; this.rewind();
+    this.play = { R, t: 0, speed: 1, paused: false, mi: 0, i: 0 }; race.net = false; race.lesson = null; this.rec = null; loadStage(R.stage); R.cast.forEach((c, i) => { const r = racers[i]; r.out = !!c.out; r.t = c.t; r.name = c.name; r.ctl = i ? 'bot' : 'me'; dress(r, c.look, false, c.hop ? { drv: { name: c.name, look: c.look }, hop: c.hop, gone: false } : null); r.dfix = 0; }); resetRace(); race.over = false; race.on = false; this.rewind();
   },
-  rewind() { const P = this.play; P.mi = 0; racers.forEach((r, i) => { SLOTS.forEach((q, k) => { const w = { tier: r.t[k], col: r.col }; if (r.parts[q].tier !== w.tier || r.parts[q].col !== w.col) r.jal.setPart(q, w); r.parts[q] = w; }); r.man.carry(null); r.tc = 0; r.loot = null; }); obstacles.forEach(o => { o.hitT = -99; }); traffic.forEach(q => { q.hitT = -99; q.gen = 0; q.fresh = 1; loadNpc(q); }); oils.forEach(o => world.remove(o.mesh)); oils.length = 0; puffs.length = 0; },
+  rewind() { const P = this.play; P.mi = 0; racers.forEach((r, i) => { SLOTS.forEach((q, k) => { const w = { tier: r.t[k], col: r.col }; if (r.parts[q].tier !== w.tier || r.parts[q].col !== w.col) r.jal.setPart(q, w); r.parts[q] = w; }); r.man.carry(null); r.dfix = 0; r.tc = 0; r.loot = null; }); obstacles.forEach(o => { o.hitT = -99; }); traffic.forEach(q => { q.hitT = -99; q.gen = 0; q.fresh = 1; loadNpc(q); }); oils.forEach(o => world.remove(o.mesh)); oils.length = 0; puffs.length = 0; },
   seek(t) { const P = this.play; t = clamp(t, 0, P.R.dur); if (t < P.t) this.rewind(); P.t = t; P.quiet = true; this.show(0); P.quiet = false; },
   show(dt) {
     const P = this.play, R = P.R, b = R.buf; race.clock = race.t = P.t; while (P.mi < R.marks.length && R.marks[P.mi][0] <= P.t) this.redo(R.marks[P.mi++], P.quiet || P.t - R.marks[P.mi - 1][0] > .4);
@@ -1581,12 +1621,12 @@ const TAPE = {
     poseObstacles(P.t); poseTraffic(P.t);
     racers.forEach((r, n) => {
       if (r.out) return; let i = 1 + n * TN; for (const f of TF) { const x = b[A + i], y = b[B + i]; r[f] = Math.abs(y - x) > 40 ? x : lerp(x, y, u); i++; } r.time = P.t + n; r.punchSide = b[A + 1 + n * TN + TF.indexOf('punchSide')]; r.trouble = TROUB[b[A + i++]]; r.boarder = b[A + i++] ? r : null; r.jal.pose(r, dt); const M = r.man.root, x = A + i, y = B + i;
-      M.position.set(lerp(b[x], b[y], u), lerp(b[x + 1], b[y + 1], u), lerp(b[x + 2], b[y + 2], u)); M.quaternion.set(b[x + 3], b[x + 4], b[x + 5], b[x + 6]).slerp(_q.set(b[y + 3], b[y + 4], b[y + 5], b[y + 6]), u); if (b[x + 10]) { r.jal.at(0, .62, -.2, M.position); M.scale.copy(r.jal.size); } else M.scale.set(1, 1, 1); r.man.pose(POSES[b[x + 7]], r.time, dt, b[x + 8]);
+      M.position.set(lerp(b[x], b[y], u), lerp(b[x + 1], b[y + 1], u), lerp(b[x + 2], b[y + 2], u)); M.quaternion.set(b[x + 3], b[x + 4], b[x + 5], b[x + 6]).slerp(_q.set(b[y + 3], b[y + 4], b[y + 5], b[y + 6]), u); if (b[x + 10] && !r.crew) { r.jal.at(0, .62, -.2, M.position); M.scale.copy(r.jal.size); } else M.scale.set(1, 1, 1); r.man.pose(POSES[b[x + 7]], r.time, dt, b[x + 8]); if (r.drv) { const D = r.drv.root, w = r.dfix && r.trouble; r.jal.body.getWorldQuaternion(D.quaternion); if (w) { const sl = TSLOT[r.trouble], sd = r.d > 0 ? -1 : 1; anchor(r, sl, sd, D.position); D.rotateY(anchorYaw(sl, sd)); D.scale.set(1, 1, 1); } else { r.jal.at(0, .62, -.2, D.position); D.scale.copy(r.jal.size); } r.drv.pose(w ? 'work' : r.done ? 'cheer' : 'sit', r.time, dt); }
       const c = b[x + 9]; if (c !== r.tc) { r.tc = c; if (c && r.loot) r.man.carry(SLOTS[c - 1], r.loot); else if (!c) r.man.carry(null); }
     });
   },
   redo([t, k, o], quiet) {
-    const r = o.by === undefined ? null : racers[this.slotIx(o.by)]; if (k === 'ob') { const q = obstacles[o.i]; if (q) { q.hitT = o.t; q.vel.set(...o.v); } } if (k === 'npc') { const q = traffic[o.i]; if (q) { q.gen = o.g; loadNpc(q); q.hitT = o.t; q.push = o.p; q.fresh = 0; } } if (k === 'oil' && r) dripOil(o.s, o.d, r);
+    const r = o.by === undefined ? null : racers[this.slotIx(o.by)]; if (k === 'ob') { const q = obstacles[o.i]; if (q) { q.hitT = o.t; q.vel.set(...o.v); } } if (k === 'dfix' && r) r.dfix = o.w; if (k === 'npc') { const q = traffic[o.i]; if (q) { q.gen = o.g; loadNpc(q); q.hitT = o.t; q.push = o.p; q.fresh = 0; } } if (k === 'oil' && r) dripOil(o.s, o.d, r);
     if (k === 'take') { const h = racers[this.slotIx(o.from)]; if (h) { if (r) r.loot = { ...h.parts[o.slot] }; h.parts[o.slot] = { tier: 0, col: CHAR }; h.jal.setPart(o.slot, h.parts[o.slot]); } } if (k === 'fit' && r) { r.parts[o.slot] = { tier: o.tier, col: o.col }; r.jal.setPart(o.slot, r.parts[o.slot]); }
     if (quiet) return; if (k === 'fx') { const n = _v2.set(...o.p); burst(n, o.c, o.n, o.s, o.z); } if (k === 'w') word(o.t, _v2.set(...o.p), o.c, o.b);
   },
@@ -1602,6 +1642,8 @@ const SHELF = {
 
 // --- the finish: everyone climbs onto the tire stacks as they come home, like one big team photo
 const PO = new V3(0, 3000, 0), SPOTS = [[0, 0, .1, 2], [1.75, -2.1, 1.35, 4], [-1.75, -2.1, 1.35, 4], [0, -4.1, 2.75, 7], [3.1, -4.3, 2.75, 7], [-3.1, -4.3, 2.75, 7]];
+// a crew poses shoulder to shoulder on one stack
+function beside(r, w, pose, dt) { const M = r.man.root, D = r.drv.root; D.quaternion.copy(M.quaternion); D.scale.copy(M.scale); D.position.copy(M.position); D.position.x -= w; M.position.x += w; D.visible = true; r.drv.pose(pose, r.time + .5, dt); }
 const PODIUM = {
   on: false, t: 0, live: false, list: [], group: null,
   build() { if (this.group) return; const b = new Builder(), k = { o: 221 }; for (const [x, z, h] of SPOTS) { const n = Math.max(1, Math.round(h / .5) + 1), r = .92; for (let i = 0; i < n; i++) { const y = h - .27 - i * .5; b.add(G.ring(r - .24, .25, 22, 9).rotateX(Math.PI / 2), i % 2 ? 'gray' : 'dark', M4(x, y, z), k); } b.add(G.cyl(r - .3, .1, 18), 'red', M4(x, h - .06, z), k); b.add(G.cyl(.3, .12, 14), 'amber', M4(x, h - .05, z), k); } this.group = b.mesh(); this.group.position.copy(PO); this.group.visible = false; scene.add(this.group); },
@@ -1611,15 +1653,16 @@ const PODIUM = {
   // runs after the race step: the race itself keeps going underneath until the last one is home
   apply(dt) {
     if (!this.on) return; this.t += dt; const U = inker.ink.uniforms; U.wipe.value = this.t < .75 ? 0 : Math.pow(clamp((this.t - .75) / .8, 0, 1), 1.4) * 1.35;
-    if (this.t < 1.6) { if (this.t > .35) { const k = clamp((this.t - .35) / 1.2, 0, 1), M = me.man.root; M.position.y += Math.sin(k * Math.PI * .6) * 5; M.scale.set(1, 1, 1); M.rotateX(-k * TAU); me.man.pose('leap', me.time, dt); } return; }
+    if (this.t < 1.6) { if (this.t > .35) { const k = clamp((this.t - .35) / 1.2, 0, 1), M = me.man.root; M.position.y += Math.sin(k * Math.PI * .6) * 5; M.scale.set(1, 1, 1); M.rotateX(-k * TAU); me.man.pose('leap', me.time, dt); if (me.drv) beside(me, .5, 'leap', dt); } return; }
     if (!this.live) { this.live = true; world.visible = false; this.group.visible = true; puffs.length = 0; field.forEach(r => { r.rig.mesh.visible = false; }); hard = true; UI.go('end'); }
     const rank = this.list.slice().sort((a, b) => a.r.done - b.r.done);
     for (const q of this.list) {
       q.t += dt; const r = q.r; if (q.t < 0) continue; r.rig.mesh.visible = true; const pl = rank.indexOf(q), [x, z, h] = SPOTS[pl]; q.x = q.x === undefined ? x : damp(q.x, x, 7, dt); q.z = q.z === undefined ? z : damp(q.z, z, 7, dt); q.h = q.h === undefined ? h : damp(q.h, h, 7, dt); const dir = this.list.indexOf(q) % 2 ? 1 : -1, u = q.t / 1.5, J = r.jal, M = r.man.root;
       J.root.position.copy(PO); J.root.position.x += dir * lerp(-17, 19, u); J.root.position.y += .1; J.root.position.z += -7.5; J.root.quaternion.setFromAxisAngle(UP, dir * Math.PI / 2 * .92); J.root.updateMatrixWorld(true); if (u > 1.05) J.root.position.set(0, -900, 0), J.root.updateMatrixWorld(true);
       const T0 = .55, k = clamp((q.t - T0) / .75, 0, 1); M.scale.set(1, 1, 1); if (k <= 0) { J.at(0, .62, -.2, M.position); M.quaternion.copy(J.root.quaternion); r.man.pose('sit', r.time, dt); q.from = M.position.clone(); q.fq = M.quaternion.clone(); }
-      else { const s = 1.62; if (!q.from) { q.from = PO.clone().add(V(dir * -3, 4, -7)); q.fq = new THREE.Quaternion(); } M.position.lerpVectors(q.from, _v.set(PO.x + q.x, PO.y + q.h + .62 * s, PO.z + q.z), k); M.position.y += Math.sin(k * Math.PI) * 3.2; const e = k < 1 ? 0 : Math.exp(-(q.t - T0 - .75) * 5) * Math.cos((q.t - T0 - .75) * 17) * .32; M.scale.set(s * lerp(1, 1 + e * .6, k), s * (1 - e), s * lerp(1, 1 + e * .6, k)); if (k >= 1) M.position.y -= e * .62 * s; _q.setFromAxisAngle(UP, -q.x * .1); M.quaternion.copy(q.fq).slerp(_q, smooth(k)); if (k < 1) M.rotateX(-k * TAU); r.man.pose(k < .8 ? 'leap' : 'win' + r.look.pose, r.time, dt); if (k >= 1 && r.look.pose === 4) M.position.y += Math.abs(Math.sin(q.t * 5)) * .5;
+      else { const s = 1.62; if (!q.from) { q.from = PO.clone().add(V(dir * -3, 4, -7)); q.fq = new THREE.Quaternion(); } M.position.lerpVectors(q.from, _v.set(PO.x + q.x, PO.y + q.h + .62 * s, PO.z + q.z), k); M.position.y += Math.sin(k * Math.PI) * 3.2; const e = k < 1 ? 0 : Math.exp(-(q.t - T0 - .75) * 5) * Math.cos((q.t - T0 - .75) * 17) * .32; M.scale.set(s * lerp(1, 1 + e * .6, k), s * (1 - e), s * lerp(1, 1 + e * .6, k)); if (k >= 1) M.position.y -= e * .62 * s; _q.setFromAxisAngle(UP, -q.x * .1); M.quaternion.copy(q.fq).slerp(_q, smooth(k)); if (k < 1) M.rotateX(-k * TAU); r.man.pose(k < .8 ? 'leap' : 'win' + r.mlook.pose, r.time, dt); if (k >= 1 && r.mlook.pose === 4) M.position.y += Math.abs(Math.sin(q.t * 5)) * .5;
         if (k >= 1 && !q.hit) { q.hit = 1; SFX.land(); if (r === me) SFX.fan(); else SFX.punch(); burst(M.position.clone().add(V(0, -.6, .3)), [hex(r.col), WHITE, '#ffe25a'], 12, 4, .16); const e = document.createElement('div'); e.className = 'nametag'; e.innerHTML = '<b></b><span></span>'; $('tagsEnd').append(e); q.el = e; } }
+      if (r.drv) { if (k <= 0) { J.at(0, 1.86, -1.02, M.position); r.man.pose('hang', r.time, dt); J.at(0, .62, -.2, r.drv.root.position); r.drv.root.quaternion.copy(J.root.quaternion); r.drv.root.scale.set(1, 1, 1); r.drv.pose('sit', r.time, dt); } else beside(r, k * .52, k < .8 ? 'leap' : 'win' + r.look.pose, dt); }
       if (q.el) { const p = toScreen(_v.set(PO.x + q.x, PO.y + q.h - .15, PO.z + q.z + .9)); if (p) q.el.style.transform = `translate(${p[0]}px,${p[1]}px)`; q.el.style.setProperty('--k', hex(r.col)); const a = ORD[pl], n = r === me && !race.net ? 'You' : r.name; if (q.el.firstChild.textContent !== a) q.el.firstChild.textContent = a; if (q.el.lastChild.textContent !== n) q.el.lastChild.textContent = n; }
     }
   },
@@ -1730,7 +1773,7 @@ const JOBS = {
     down() { this.key(); }, move() { }, up() { }, key() { if (Math.abs(this.u(this.now || 0) - this.z) < .125) { this.n++; this.z = rnd(.2, .8); SFX.click(); tone(400 + this.n * 150, 500 + this.n * 150, .12, .15); panel.prog = this.n / 3; } else { this.flash = .2; SFX.bad(); } }
   }),
 };
-function openPanel(title, tip, g, done) { panel.on = true; panel.g = g; panel.done = done; panel.prog = 0; panel.t = 0; $('jobT').textContent = title; $('jobS').textContent = tip; $('panel').className = 'on'; }
+function openPanel(title, tip, g, done) { panel.on = true; panel.fix = false; panel.g = g; panel.done = done; panel.prog = 0; panel.t = 0; $('jobT').textContent = title; $('jobS').textContent = tip; $('panel').className = 'on'; }
 function closePanel() { panel.on = false; panel.g = null; $('panel').className = ''; }
 function stepPanel(dt) {
   if (!panel.on) return; panel.t += dt; px.clearRect(0, 0, PS, PS); panel.g.draw(panel.t, dt);
@@ -1743,10 +1786,18 @@ for (const n of ['pointerup', 'pointercancel']) pc.addEventListener(n, () => { i
 
 // --- jobs tied to the race
 const FIX = { heat: ['Engine too hot', 'Pump the handle up and down', () => JOBS.pump()], wheel: ['Wheel coming off', 'Turn the wrench round', () => JOBS.nut(3, 1)], wires: ['Wires popped out', 'Drag each plug to its colour', () => JOBS.wires()], leak: ['Oil leak', 'Tap the holes to patch them', () => JOBS.leak()] };
+const goSeat = () => leap(me, me, .35, 'leap', myP(), myMan());
+// With a crew either of you can take a repair. The first tap wins, and the driver's phone keeps the score.
 function openFix() {
-  if (!me.trouble || me.ps.st !== 'seat' || me.boarder || me.wreckT > 0 || panel.on) return; const k = me.trouble, f = FIX[k], p = me.ps; p.st = 'wrench'; p.t = 0; p.slot = TSLOT[k]; p.side = me.d > 0 ? -1 : 1;
-  openPanel(f[0], f[1], f[2](), () => { me.trouble = null; if (race.lesson) race.lesson.got.fix = 1; me.hull = Math.min(100, me.hull + 12); SFX.fix(); word('FIXED!', me.man.root.position, '#6fb33a', 1.2); race.nextTrouble = rnd(14, 22); leap(me, me, .35); });
+  const p = myP(), two = crewOn(me); if (!me.trouble || p.st !== 'seat' || me.boarder && !two || me.wreckT > 0 || panel.on) return; if (two && me.fixBy) return;
+  const k = me.trouble, f = FIX[k]; if (two) { me.fixBy = hopping() ? 2 : 1; if (hopping()) { me.fixAsk = performance.now(); NET.send('fixq', { to: me.slot }); } else fixSay(); }
+  p.st = 'wrench'; p.t = 0; p.slot = TSLOT[k]; p.side = me.d > 0 ? -1 : 1;
+  openPanel(f[0], f[1], f[2](), () => { if (race.lesson) race.lesson.got.fix = 1; SFX.fix(); word('FIXED!', myMan().root.position, '#6fb33a', 1.2); if (two) NET.send('fixed', { to: me.slot, w: me.fixBy }); fixDone(me); me.hush = performance.now() + 1500; goSeat(); }); panel.fix = true;
 }
+function fixDone(r) { r.trouble = null; r.fixBy = 0; if (mine(r)) { r.hull = Math.min(100, r.hull + 12); if (r === me) race.nextTrouble = rnd(14, 22); } }
+function fixSay() { NET.send('fixr', { to: me.slot, w: me.fixBy }); if (TAPE.rec) TAPE.mark('dfix', { by: me.slot, w: me.fixBy === 1 ? 1 : 0 }); }
+// your partner got there first, or it is already fixed
+function fixLost(w) { if (!panel.on || !panel.fix) return; closePanel(); goSeat(); SFX.bad(); word(w ? 'TOO SLOW!' : 'DONE!', myMan().root.position, '#1f6fc0', 1.1); }
 function openPry() { me.ps.slot = null; hint('board', 'Tap a part to pry it off. Duck when the driver swings!'); }
 function pry(slot) {
   const p = me.ps, h = p.host; if (p.st !== 'aboard' || p.carry || !h || !h.parts[slot].tier) return; p.slot = slot; const t = h.parts[slot].tier;
@@ -1755,12 +1806,12 @@ function pry(slot) {
 function pryBack() { if (panel.on && panel.g.back) panel.g.back(.25); }
 function openInstall() {
   const c = me.ps.carry, now = me.parts[c.slot].tier; me.ps.carry = null;
-  if (c.tier <= now) { me.man.carry(null); me.hull = Math.min(100, me.hull + 25); SFX.fix(); word('SCRAP! +25', headPos(me), '#6fb33a', 1.1); return; }
+  if (c.tier <= now) { me.man.carry(null); heal(25); SFX.fix(); word('SCRAP! +25', headPos(me), '#6fb33a', 1.1); return; }
   me.ps.st = 'wrench'; me.ps.t = 0; me.ps.slot = c.slot; me.ps.side = me.d > 0 ? -1 : 1;
   const fin = () => { if (race.lesson) race.lesson.got.bolt = 1; fit(me, c); me.man.carry(null); SFX.fix(); word('UPGRADE!', me.man.root.position, '#ee3f2e', 1.4); banner(SLOTNAME[c.slot] + ' ' + '★'.repeat(c.tier), { engine: 'Higher top speed', wheels: 'More grip', arms: 'Harder punches', plate: 'Takes less damage' }[c.slot]); leap(me, me, .35); };
   panel.lost = c; openPanel('Bolt on: ' + SLOTNAME[c.slot].toLowerCase(), 'Tap when the needle is in the green', JOBS.bolts(), fin);
 }
-function leaveJob() { if (!panel.on) return; const p = me.ps; closePanel(); if (p.st === 'aboard') { p.slot = null; return; } me.man.carry(null); leap(me, me, .35); }
+function leaveJob() { if (!panel.on) return; const p = myP(), fx = panel.fix; closePanel(); if (fx && crewOn(me)) { me.fixBy = 0; if (hopping()) NET.send('fixno', { to: me.slot }); else fixSay(); } if (p.st === 'aboard') { p.slot = null; return; } if (!driving()) me.man.carry(null); goSeat(); }
 
 // ---------- 7. MAIN: controls, cameras, screens, loop ----------
 const TOUCH = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
@@ -1777,14 +1828,14 @@ let stick = null; const pad = $('pad'), nub = $('nub');
 pad.addEventListener('pointerdown', e => { e.preventDefault(); stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { pad.setPointerCapture(e.pointerId); } catch (x) { } $('ring').style.left = e.clientX + 'px'; $('ring').style.top = e.clientY + 'px'; $('ring').className = 'on'; nub.style.transform = ''; });
 pad.addEventListener('pointermove', e => { if (!stick || e.pointerId !== stick.id) return; const x = clamp(e.clientX - stick.x, -52, 52), y = clamp(e.clientY - stick.y, -52, 52); stick.sx = x / 52; stick.sy = y / 52; nub.style.transform = `translate(${x}px,${y}px)`; });
 for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { if (stick && e.pointerId === stick.id) { stick = null; $('ring').className = ''; } });
-const target = () => me.ps.st === 'seat' && !me.boarder && me.wreckT <= 0 && !panel.on && me.safe <= 0 ? near(me, 12, 10, o => !o.boarder && o.wreckT <= 0 && o.ps.st !== 'leap') : null;
+const target = () => !driving() && me.ps.st === 'seat' && !me.boarder && me.wreckT <= 0 && !panel.on && me.safe <= 0 ? near(me, 12, 10, o => !o.boarder && o.wreckT <= 0 && o.ps.st !== 'leap') : null;
 const ACT = {
-  mode() { if (me.wreckT <= 0 && !out()) setMode(me, me.modeT ? 0 : 1); }, jump() { if (!out()) jump(me); }, hit() { if (!out()) attack(me); },
-  leap() { const p = me.ps; if (me.done) return; if (p.st === 'aboard') { closePanel(); home(me); return; } const t = target(); if (t && board(me, t)) hint('leap', 'Your machine drives itself and stays alongside'); },
+  mode() { if (!hopping() && me.wreckT <= 0 && !out()) setMode(me, me.modeT ? 0 : 1); }, jump() { if (!hopping() && !out()) jump(me); }, hit() { if (hopping()) { if (me.ps.st !== 'seat' || panel.on || me.cool > 0) return; me.cool = .55; SFX.swing(); if (mine(me)) attack(me); else NET.send('ord', { to: me.slot }); return; } if (!out()) attack(me); },
+  leap() { const p = me.ps; if (me.done || driving()) return; if (p.st === 'aboard') { closePanel(); home(me); return; } const t = target(); if (t && board(me, t)) hint('leap', hopping() ? mate() + ' keeps driving. Ask them to stay close!' : 'Your machine drives itself and stays alongside'); },
   fix() { openFix(); }, duck() { if (me.ps.st === 'aboard' && !(me.ps.duck > 0)) { me.ps.duck = .8; SFX.swing(); } },
   bonk() { const p = me.ps; if (p.st !== 'aboard' || p.bonk > 0) return; p.bonk = .45; const h = p.host; SFX.swing(); setTimeout(() => { if (p.st !== 'aboard' || p.host !== h) return; if (h.swat > 0) { word('BLOCKED!', headPos(h), '#565d64'); return; } p.hits = (p.hits || 0) + 1; SFX.punch(); burst(h.man.root.position, ['#ffe25a', WHITE], 7, 4, .12); if (p.hits % 2 === 0) { if (mine(h)) { h.dizzy = 4; h.swatT = 1.5; } else { h.dizzy = 1; NET.send('dizzy', { to: h.slot, t: 3 }); } word('DIZZY!', headPos(h), '#ffb01f', 1.3); } else word('BONK!', headPos(h), '#ee3f2e'); }, 240); },
 };
-const out = () => me.ps.st !== 'seat' || !race.on || !!me.done;
+const out = () => myP().st !== 'seat' || !race.on || !!me.done;
 document.querySelectorAll('[data-a]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioStart(); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); if (race.on && !paused && !me.done) ACT[b.dataset.a](); }));
 document.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); pry(b.dataset.slot); }));
 $('jobX').addEventListener('click', leaveJob);
@@ -1803,16 +1854,18 @@ document.addEventListener('touchmove', e => { if (!e.target.closest('.scroll')) 
 function readInput() { const k = input.keys, d = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0); const s = stick ? stick.sx || 0 : 0; input.steer = d || Math.sign(s) * Math.pow(Math.abs(s), 1.35); input.brake = !!(k.ArrowDown || k.KeyS) || !!(stick && stick.sy > .75 && Math.abs(stick.sx) < .5); }
 
 // --- cameras
-const cp = new V3(0, 30, 0), cl = new V3(), fr2 = { p: new V3(), t: new V3(), r: new V3(), k: 0 }; let camG = 0, other = null, wasRear = false, shot = 'title', shotT = 0, cutSide = 1, fov = 60, camKick = 0;
+const cp = new V3(0, 30, 0), cl = new V3(), fr2 = { p: new V3(), t: new V3(), r: new V3(), k: 0 }; let lookYaw = 0, camG = 0, other = null, wasRear = false, shot = 'title', shotT = 0, cutSide = 1, fov = 60, camKick = 0;
 function camera(dt, real) {
-  const p = me.ps, tall = cam.aspect < 1, far = tall ? 1.32 : 1, A = me.man.root.position; let want = 'chase', P = new V3(), L = new V3(), k = 9, f = tall ? 74 : 58, cutNow = hard; hard = false; shotT += real;
+  const p = myP(), tall = cam.aspect < 1, far = tall ? 1.32 : 1, A = myMan().root.position; let want = 'chase', P = new V3(), L = new V3(), k = 9, f = tall ? 74 : 58, cutNow = hard; hard = false; shotT += real;
   if (!race.on && !race.over && race.count <= 0) want = 'title'; else if (me.done) want = PODIUM.live ? 'podium' : 'finish'; else if (p.st === 'leap' || p.st === 'tumble') want = p.dest === me && p.T < .5 ? shot : 'leap'; else if (p.st === 'aboard') want = 'aboard'; else if (p.st === 'wrench') want = 'wrench'; else if (me.boarder) want = 'raid';
-  if (want !== shot) { cutNow = want === 'leap' || want === 'aboard' && shot !== 'leap' || want === 'title' || want === 'podium' || shot === 'leap' && want === 'chase'; shot = want; shotT = 0; cutSide = me.ps.side || 1; }
+  if (want !== shot) { cutNow = want === 'leap' || want === 'aboard' && shot !== 'leap' || want === 'title' || want === 'podium' || shot === 'leap' && want === 'chase'; shot = want; shotT = 0; cutSide = p.side || 1; }
   const fr = track(me.s, 0, 0, fr2), T = fr.t, R = fr.r;
   if (shot === 'title') { const a = real0 * .22 + .5, c = me.jal.root.position; P.set(Math.sin(a) * 8.6 * far, 2.6, Math.cos(a) * 8.6 * far).add(c); L.copy(c); L.y += tall ? 1.1 : 2.1; f = tall ? 62 : 44; if (!tall) L.addScaledVector(_v.set(Math.cos(a), 0, -Math.sin(a)), -2.6); }
   if (shot === 'chase' || shot === 'raid') {
     camG = damp(camG, me.g, 7, real); const h = lerp(3.9, 6.1, me.m), b = lerp(8.0, 9.8, me.m) * (shot === 'raid' ? .82 : 1), base = track(me.s, me.d * (me.br ? .97 : .86), camG).p;
     P.copy(base).addScaledVector(T, -b).addScaledVector(UP, h + me.y * .4); if (inTunnel(me.s - b)) P.y = Math.min(P.y, base.y + 7.4); if (shot === 'raid') P.addScaledVector(R, me.boarder ? me.boarder.ps.side * 3.2 : 0); L.copy(track(me.s + 7, me.d * (me.br ? .97 : .8)).p); L.y += lerp(1.5, 2.9, me.m) + me.y * .5 + camG; f += clamp((me.v - 32) * .7, 0, 14) + (me.boost > 0 ? 8 : 0); k = 14;
+    // the rider's left thumb turns the head, to spot who is coming
+    lookYaw = damp(lookYaw, hopping() ? input.steer * 2.6 : 0, 7, real); if (Math.abs(lookYaw) > .02) { const c = me.jal.root.position; P.sub(c).applyAxisAngle(UP, -lookYaw).add(c); L.sub(c).applyAxisAngle(UP, -lookYaw).add(c); }
   }
   if (shot === 'leap') {      // slow and low, beside the jump, looking back at the pack
     if (p.dest !== me) other = p.dest; const o = (other || racers[1]).jal.root.position, mine = me.jal.root.position, mid = o.clone().add(mine).multiplyScalar(.5), gapW = Math.min(14, o.distanceTo(mine)); f = tall ? 70 : 52;
@@ -1841,10 +1894,10 @@ let hintT = 0; function hint(k, t, len = 4.5) { if (seen[k]) return; seen[k] = 1
 const mm = $('map'), mx = mm.getContext('2d'); mm.width = 200; mm.height = 130; const mp = p => { const b = S.box, k = Math.min(172 / (b[2] - b[0]), 104 / (b[3] - b[1])); return [100 + (p.x - S.mid.x) * k, 65 + (p.z - S.mid.z) * k]; };
 function hud(real) {
   if ((hintT -= real) < 0) $('hint').className = ''; const live = race.on && !me.done && !TAPE.play; document.body.className = live ? 'live' + (panel.on ? ' job' : '') + (race.lesson ? ' school' : '') : ''; if (!live) { SLOTS.forEach(s => show('tag-' + s, false)); return; }
-  const p = me.ps, seat = p.st === 'seat', ab = p.st === 'aboard', t = target();
+  const p = myP(), hop = hopping(), two = crewOn(me), seat = p.st === 'seat', ab = p.st === 'aboard', t = target(); show('bMode', !hop); show('bJump', !hop); $('drive').classList.toggle('hop', hop);
   put('place', ORD[me.place - 1]); put('lap', 'Lap ' + clamp((me.s / LEN | 0) + 1, 1, LAPS) + '/' + LAPS); $('hullF').style.width = me.hull + '%'; $('hullF').style.background = me.hull > 55 ? '#6fb33a' : me.hull > 25 ? '#ffb01f' : '#ee3f2e'; put('kmh', Math.round(me.v * 5.2) + '');
-  show('drive', seat && !panel.on); show('rob', ab && !panel.on || ab); $('rob').classList.toggle('up', panel.on); show('bLeap', !!t && seat); show('bFix', !!me.trouble && seat && !me.boarder && !panel.on); if (me.trouble) put('fixT', { heat: 'Fix engine', wheel: 'Fix wheel', wires: 'Fix wires', leak: 'Fix leak' }[me.trouble]);
-  put('bHit', me.boarder ? 'Swat' : me.modeT ? 'Punch' : 'Ram'); put('bMode', me.modeT ? 'Fold' : 'Stand'); $('bHome').classList.toggle('go', !!p.carry); put('grip', ab ? 'Grip ' + '●'.repeat(Math.max(0, p.grip)) + '○'.repeat(3 - Math.max(0, p.grip)) : '');
+  show('drive', seat && !panel.on); show('rob', ab && !panel.on || ab); $('rob').classList.toggle('up', panel.on); show('bLeap', !!t && seat); show('bFix', !!me.trouble && seat && (two || !me.boarder) && !panel.on); const taken = two && me.fixBy && seat; $('bFix').classList.toggle('taken', !!taken); if (me.trouble) put('fixT', taken ? mate() + ' is on it' : { heat: 'Fix engine', wheel: 'Fix wheel', wires: 'Fix wires', leak: 'Fix leak' }[me.trouble]);
+  put('bHit', me.boarder ? 'Swat' : me.modeT ? 'Punch' : 'Ram'); put('bMode', me.modeT ? 'Fold' : 'Stand'); $('bHome').classList.toggle('go', !!p.carry); put('grip', ab && !driving() ? 'Grip ' + '●'.repeat(Math.max(0, p.grip)) + '○'.repeat(3 - Math.max(0, p.grip)) : '');
   const m = $('mark'); if (t && seat) { const s = toScreen(headPos(t)); if (s && s[1] > 0) { m.style.display = ''; m.style.transform = `translate(${s[0]}px,${s[1] - 34 - Math.abs(Math.sin(real0 * 6)) * 10}px)`; } else m.style.display = 'none'; } else m.style.display = 'none';
   const w = $('warn'); if (ab && p.host && p.host.swat > .16) { const s = toScreen(headPos(p.host)); w.style.display = ''; w.style.transform = `translate(${s ? clamp(s[0], 50, innerWidth - 50) : innerWidth / 2}px,${s ? clamp(s[1], 110, innerHeight * .5) : 140}px)`; $('bDuck').classList.add('go'); } else { w.style.display = 'none'; $('bDuck').classList.remove('go'); }
   for (const s of SLOTS) { const el = $('tag-' + s), n = p.host ? p.host.parts[s].tier : 0; if (!(ab && !panel.on && !p.carry && n)) { el.style.display = 'none'; continue; } el.style.display = ''; const c = 'tag' + (n > me.parts[s].tier ? ' up' : ''); if (el.className !== c) el.className = c; const st = '★'.repeat(n) + '☆'.repeat(3 - n); if (el.lastChild.textContent !== st) el.lastChild.textContent = st; }
@@ -1853,13 +1906,14 @@ function hud(real) {
   hudNames();
   $('lines').style.opacity = REDUCED ? 0 : me.boost > 0 ? .7 : shot === 'leap' ? .55 : 0;
   if (race.lesson) return;
-  if (race.t > 1) hint('go', matchMedia('(pointer:coarse)').matches ? 'Drag on the left to steer. It drives itself forward.' : 'A and D steer. Shift folds or stands. Space jumps.'); if (race.t > 6.5) hint('mode', 'Yellow arrows: stand and jump. Blue bars: fold and duck under.', 5); if (me.trouble && seat) hint('fix', 'Something broke! Climb out and fix it while it drives.'); if (t && race.t > 12) hint('near', 'Close enough to leap onto that machine!');
+  if (two) { if (race.t > 1) hint('go' + me.role, hop ? 'You ride. Leap onto rivals, hit, and bring parts home. Drag on the left to look around.' : TOUCH ? 'You drive. Drag on the left to steer and stay close when ' + mate() + ' is out.' : 'You drive. A and D steer. Stay close when ' + mate() + ' is out.', 6); if (me.trouble && seat && !taken) hint('fix2', 'Something broke! Whoever taps first fixes it.'); }
+  if (race.t > 1 && !two) hint('go', matchMedia('(pointer:coarse)').matches ? 'Drag on the left to steer. It drives itself forward.' : 'A and D steer. Shift folds or stands. Space jumps.'); if (race.t > 6.5 && !hop) hint('mode', 'Yellow arrows: stand and jump. Blue bars: fold and duck under.', 5); if (me.trouble && seat && !two) hint('fix', 'Something broke! Climb out and fix it while it drives.'); if (t && race.t > 12) hint('near', 'Close enough to leap onto that machine!');
 }
 
 // names float over the other phones' machines
 const nameEls = []; function hudNames() { racers.forEach((r, i) => { let e = nameEls[i]; const show2 = race.net && r !== me && !r.out && r.human; if (!show2) { if (e) e.style.display = 'none'; return; } if (!e) { e = nameEls[i] = document.createElement('div'); e.className = 'who'; $('names').append(e); } const p = r.jal.root.position, far = p.distanceTo(cam.position), q = far < 60 && toScreen(headPos(r)); if (!q) { e.style.display = 'none'; return; } e.style.display = ''; const t = r.name + (r.asleep || r.covered ? ' (autopilot)' : ''); if (e.textContent !== t) e.textContent = t; e.style.setProperty('--k', hex(r.col)); e.style.transform = `translate(${q[0]}px,${q[1] - 16}px)`; }); }
 
-let paused = false; function pause(p) { paused = p; show('pause', p); put('pauseT', race.net ? 'Menu' : 'Paused'); put('pauseS', race.net ? 'The race carries on. Your autopilot is driving while this is open.' : 'Stand to jump and punch. Fold to go fast and slide under things. Leap when a green arrow shows over a rival.'); show('bRestart', !race.net); if (AU.ctx && !race.net) p ? AU.ctx.suspend() : AU.ctx.resume(); }
+let paused = false; function pause(p) { paused = p; show('pause', p); put('pauseT', race.net ? 'Menu' : 'Paused'); put('pauseS', race.net ? hopping() ? 'The race carries on. ' + mate() + ' is still driving.' : 'The race carries on. Your autopilot is driving while this is open.' : 'Stand to jump and punch. Fold to go fast and slide under things. Leap when a green arrow shows over a rival.'); show('bRestart', !race.net); if (AU.ctx && !race.net) p ? AU.ctx.suspend() : AU.ctx.resume(); }
 function mute() { AU.on = !AU.on; if (AU.out) AU.out.gain.value = AU.on ? .5 : 0; for (const b of ['bMute', 'bMute2']) put(b, AU.on ? 'Sound on' : 'Sound off'); }
 
 // ---------- FLOW: what happens in what order ----------
@@ -1876,22 +1930,23 @@ const FLOW = {
   // --- together. The host looks at the room and decides when it is time for the next thing.
   hostCheck() {
     if (!NET.isHost || !NET.room) return; const R = NET.room, here = R.players.filter(p => p.here), n = performance.now();
-    if (R.phase === 'lobby') { R.players.forEach(p => { p.late = false; }); if (here.length && here.every(p => p.ready) && (here.length > 1 || R.bots)) { R.phase = 'vote'; R.players.forEach(p => { p.vote = null; }); this.phaseT = n + 20000; R.left = 20; NET.shareRoom(); } }
+    if (R.phase === 'lobby') { R.players.forEach(p => { p.late = false; }); if (here.length && here.every(p => p.ready) && (here.filter(p => !p.ride).length > 1 || R.bots)) { R.phase = 'vote'; R.players.forEach(p => { p.vote = null; }); this.phaseT = n + 20000; R.left = 20; NET.shareRoom(); } }
     else if (R.phase === 'vote') { if (here.every(p => p.vote) || n > this.phaseT) { const c = {}; here.forEach(p => { if (p.vote) c[p.vote] = (c[p.vote] || 0) + 1; }); if (!Object.keys(c).length) STAGE_IDS.forEach(s => c[s] = 1); const m = { k: 'wheel', c, spin: 6 + Math.random() }; R.stage = WHEEL.result(c, m.spin); R.phase = 'wheel'; R.players.forEach(p => { p.loaded = false; }); this.phaseT = n + 24000; NET.shareRoom(); NET.cast(m); this.wheel(m); } }
-    else if (R.phase === 'wheel') { if (here.every(p => p.loaded) || n > this.phaseT) { R.phase = 'race'; R.no++; NET.won = {}; const used = new Set(), list = here.map(p => { used.add(p.slot); return { slot: p.slot, name: p.name, look: p.look, t: [1, 1, 1, 1], human: 1 }; }); if (R.bots) { let b = 1; for (let s = 0; s < 6; s++) if (!used.has(s)) { list.push({ slot: s, name: CAST[b].name, look: CAST[b].look, t: CAST[b].t }); b++; } } const m = { k: 'go', T0: NET.now() + 4600, list, stage: R.stage, no: R.no }; R.go = m; this.endT = 0; NET.shareRoom(); NET.cast(m); this.go(m); } }
-    else if (R.phase === 'race' && race.on) { const hs = field.filter(r => r.human), run = hs.filter(r => !r.done && !r.covered); if (hs.some(r => r.done) && !this.endT) this.endT = n + 60000; if (!run.length) this.endT = Math.min(this.endT || 1e12, n + 3500); if (this.endT && n > this.endT) { this.endT = 0; NET.cast({ k: 'end' }); this.endRace(); R.phase = 'lobby'; R.players.forEach(p => { p.ready = false; p.vote = null; p.late = false; }); NET.shareRoom(); } }
+    else if (R.phase === 'wheel') { if (here.every(p => p.loaded) || n > this.phaseT) { R.phase = 'race'; R.no++; NET.won = {}; const list = here.filter(p => !(p.ride && here.some(c => c.pid === p.ride))).map(p => { const h = here.find(q => q.ride === p.pid); return { slot: p.slot, pid: p.pid, name: h ? p.name + ' & ' + h.name : p.name, drv: p.name, look: p.look, t: [1, 1, 1, 1], human: 1, hop: h ? { pid: h.pid, name: h.name, look: h.look } : undefined }; }); if (R.bots) for (let b = 1; list.length < 6; b++) list.push({ slot: 5 + b, name: CAST[b].name, look: CAST[b].look, t: CAST[b].t }); const m = { k: 'go', T0: NET.now() + 4600, list, stage: R.stage, no: R.no }; R.go = m; this.endT = 0; NET.shareRoom(); NET.cast(m); this.go(m); } }
+    else if (R.phase === 'race' && race.on) { const hs = field.filter(r => r.human), run = hs.filter(r => !r.done && (!r.covered || crewOn(r))); if (hs.some(r => r.done) && !this.endT) this.endT = n + 60000; if (!run.length) this.endT = Math.min(this.endT || 1e12, n + 3500); if (this.endT && n > this.endT) { this.endT = 0; const d = {}; field.filter(r => !r.done).sort((a, b) => b.s - a.s).forEach((r, i) => { d[r.slot] = +(race.t + 60 + i).toFixed(2); }); NET.cast({ k: 'end', d }); this.endRace(d); R.phase = 'lobby'; R.players.forEach(p => { p.ready = false; p.vote = null; p.late = false; }); NET.shareRoom(); } }
   },
   async wheel(m) { UI.go('wheel'); const id = await WHEEL.spin(m.c, m.spin); await WAITS(900); if (!NET.on) return; await this.load(id); NET.set({ loaded: true }); $('loadS').textContent = 'Waiting for the others'; },
   async go(m, mid) {
-    if (!NET.on) return; if (!m.list.some(q => q.slot === NET.slot)) { UI.go('garage'); return; } if (S.id !== m.stage) await this.load(m.stage); this.clean(); race.net = true; NET.T0 = m.T0; NET.raceNo = m.no; const mineQ = m.list.find(q => q.slot === NET.slot), rest = m.list.filter(q => q !== mineQ).sort((a, b) => a.slot - b.slot); racers.forEach((r, i) => { const q = i ? rest[i - 1] : mineQ; r.out = !q; r.net = r.expect = null; r.netAt = performance.now(); r.err = 0; r.covered = r.asleep = false; if (!q) return; r.slot = q.slot; r.name = q.name; r.t = q.t; r.human = !!q.human; r.ctl = !i ? 'me' : !q.human && NET.isHost ? 'bot' : 'net'; dress(r, q.look); });
-    this.off((m.T0 - NET.now()) / 1000); if (mid) { race.on = true; race.count = 0; race.t = NET.raceTime(); } this.next = m.stage;
+    if (!NET.on) return; const mineQ = NET.inList(m.list); if (!mineQ) { UI.go('garage'); return; } if (S.id !== m.stage) await this.load(m.stage); this.clean(); race.net = true; NET.T0 = m.T0; NET.raceNo = m.no; const rest = m.list.filter(q => q !== mineQ).sort((a, b) => a.slot - b.slot); racers.forEach((r, i) => { const q = i ? rest[i - 1] : mineQ; r.out = !q; r.net = r.expect = null; r.netAt = performance.now(); r.err = 0; r.covered = r.asleep = false; if (!q) return; r.slot = q.slot; r.name = q.name; r.t = q.t; r.human = !!q.human; const hop = !i && q.hop && q.hop.pid === NET.pid; r.ctl = !i ? hop ? 'net' : 'me' : !q.human && NET.isHost ? 'bot' : 'net'; dress(r, q.look, false, q.hop ? { drv: { pid: q.pid, name: q.drv, look: q.look }, hop: q.hop, gone: false } : null); if (!i && q.hop) r.role = hop ? 'hop' : 'drive'; });
+    this.off((m.T0 - NET.now()) / 1000); NET.crewCheck(); if (me.crew && !mid) setTimeout(() => banner(me.role === 'hop' ? 'You ride' : 'You drive', me.role === 'hop' ? mate() + ' has the wheel. You do the leaping.' : mate() + ' does the leaping. You keep it on the road.'), 300); if (mid) { race.on = true; race.count = 0; race.t = NET.raceTime(); } this.next = m.stage;
   },
-  endRace() { if (race.on && !me.done) { me.dnf = 1; crossLine(me, race.t + 60); } field.forEach(r => { if (!r.done) crossLine(r, race.t + 61 + r.slot); }); },
+  // time is up: the host ranks whoever is still out there, so every phone shows the same order
+  endRace(d = {}) { const at = r => d[r.slot] || race.t + 61 + r.slot; if (race.on && !me.done) { me.dnf = 1; crossLine(me, at(me)); } field.forEach(r => { if (!r.done) crossLine(r, at(r)); }); },
   onTop() { return UI.at === 'garage' || UI.at === 'join'; },
 };
 let bestWas;
 function finish() {
-  race.over = true; me.ps.carry = null; me.man.carry(null); if (me.ps.st !== 'seat') home(me); closePanel(); paused = false; show('pause', false); $('lesson').className = ''; SFX.yoink(); const L = race.lesson; if (L) { store.school = 1; save(); } else { const b = store.times || (store.times = {}); bestWas = b[S.id]; if (!b[S.id] || me.done < b[S.id]) { b[S.id] = +me.done.toFixed(3); save(); } }
+  race.over = true; me.ps.carry = null; me.man.carry(null); if (mineP(me) && me.ps.st !== 'seat') home(me); closePanel(); paused = false; show('pause', false); $('lesson').className = ''; SFX.yoink(); const L = race.lesson; if (L) { store.school = 1; save(); } else { const b = store.times || (store.times = {}); bestWas = b[S.id]; if (!b[S.id] || me.done < b[S.id]) { b[S.id] = +me.done.toFixed(3); save(); } }
   setTimeout(() => { if (me.done && race.over) PODIUM.start(); }, 0);
 }
 
@@ -1934,10 +1989,13 @@ const UI = {
   },
   wear(L) { store.look = L; save(); dress(me, L); STUDIO.bounce(); if (NET.on) NET.set({ look: L }); },
   room() {
-    const R = NET.room, on = NET.on && R; show('gRoom', !!on); show('gBack', !on); show('gLeave', !!on); show('gReady', !!on); if (!on) return; const mineP = NET.me(); put('gCode', NET.code); const box = $('gList'); box.innerHTML = ''; R.players.forEach(p => { const e = el('div', 'pl' + (p.ready ? ' ok' : '') + (p.here ? '' : ' off')); e.style.setProperty('--k', LOOKS.body[p.look.body]); e.append(el('b', '', p.name + (p.pid === NET.pid ? ' (you)' : '')), el('span', '', !p.here ? 'Away' : R.phase !== 'lobby' && !p.late && R.phase !== 'vote' ? 'Racing' : p.ready ? 'Ready' : 'Choosing')); box.append(e); });
-    const racing = R.phase === 'race' || R.phase === 'wheel'; put('gReady', racing ? 'Race in progress' : mineP && mineP.ready ? 'Wait, not ready' : 'Ready!'); $('gReady').disabled = racing; $('gReady').classList.toggle('on', !!(mineP && mineP.ready)); show('gBots', NET.isHost && R.phase === 'lobby'); put('gBots', R.bots ? 'Bots fill the gaps' : 'No bots'); $('gHint').textContent = racing ? 'You are in for the next one' : R.players.length < 2 && !R.bots ? 'Share the code. You need one more racer.' : R.players.every(p => p.ready || !p.here) ? 'Here we go' : 'The vote starts when everybody is ready';
+    const R = NET.room, on = NET.on && R; show('gRoom', !!on); show('gBack', !on); show('gLeave', !!on); show('gReady', !!on); if (!on) return; const mineP = NET.me(); put('gCode', NET.code); const box = $('gList'); box.innerHTML = ''; R.players.forEach(p => { const e = el('div', 'pl' + (p.ready ? ' ok' : '') + (p.here ? '' : ' off')); e.style.setProperty('--k', LOOKS.body[p.look.body]); const cap = p.ride && NET.player(p.ride), rid = NET.rider(p.pid); e.append(el('b', '', p.name + (p.pid === NET.pid ? ' (you)' : '')), el('i', '', cap ? 'Rides with ' + cap.name : rid ? 'Drives ' + rid.name : ''), el('span', '', !p.here ? 'Away' : R.phase !== 'lobby' && !p.late && R.phase !== 'vote' ? 'Racing' : p.ready ? 'Ready' : 'Choosing')); box.append(e); });
+    // share a machine
+    const cr = $('gCrew'), cb = (t, f, c) => { const b = el('button', c || '', t); b.onclick = () => { SFX.click(); f(); }; cr.append(b); }; cr.innerHTML = ''; const cap = mineP && mineP.ride && NET.player(mineP.ride), rid = mineP && NET.rider(mineP.pid), lob = R.phase === 'lobby' && mineP; show('gCrew', !!lob && R.players.length > 1);
+    if (lob) { if (cap || rid) { cr.append(el('span', '', cap ? cap.name + ' drives, you leap' : 'You drive, ' + rid.name + ' leaps')); cb('Swap seats', () => NET.tellHost({ k: 'swap' }), 'on'); cb(cap ? 'Drive my own' : 'Split up', () => cap ? NET.set({ ride: null }) : NET.tellHost({ k: 'split' })); } else { const free = R.players.filter(p => p !== mineP && p.here && !p.ride && !NET.rider(p.pid)); if (free.length) cr.append(el('span', '', 'Share a machine?')); free.forEach(p => cb('Ride with ' + p.name, () => NET.set({ ride: p.pid }))); } }
+    const cars = R.players.filter(p => !p.ride).length, racing = R.phase === 'race' || R.phase === 'wheel'; put('gReady', racing ? 'Race in progress' : mineP && mineP.ready ? 'Wait, not ready' : 'Ready!'); $('gReady').disabled = racing; $('gReady').classList.toggle('on', !!(mineP && mineP.ready)); show('gBots', NET.isHost && R.phase === 'lobby'); put('gBots', R.bots ? 'Bots fill the gaps' : 'No bots'); $('gHint').textContent = racing ? 'You are in for the next one' : cars < 2 && !R.bots ? R.players.length < 2 ? 'Share the code. You need one more racer.' : 'One machine is not a race. Turn the bots on.' : R.players.every(p => p.ready || !p.here) ? 'Here we go' : 'The vote starts when everybody is ready';
     if (R.phase === 'vote' && mineP && !mineP.late) { if (this.at !== 'pick') { this.pick(true); } else this.cards(); } else if (this.at === 'pick' && R.phase === 'lobby') this.go('garage');
-    if (R.phase === 'race' && R.go && !race.on && race.count <= 0 && mineP && !mineP.late && this.at !== 'end' && !PODIUM.on && !this.joining && R.go.list.some(q => q.slot === NET.slot)) { this.joining = true; FLOW.go(R.go, true).finally(() => { this.joining = false; }); }
+    if (R.phase === 'race' && R.go && !race.on && race.count <= 0 && mineP && !mineP.late && this.at !== 'end' && !PODIUM.on && !this.joining && NET.inList(R.go.list)) { this.joining = true; FLOW.go(R.go, true).finally(() => { this.joining = false; }); }
   },
   net() { const t = NET.status; $('netS').textContent = t; $('netS').className = t ? 'on' : ''; if ($('joinS')) $('joinS').textContent = t; },
   lesson(q, i) { const e = $('lesson'); put('lsN', (i + 1) + ' of ' + LESSON.steps.length); put('lsT', q.t); put('lsS', q.s()); $('lsBar').style.width = 0; e.className = 'on'; void e.offsetWidth; e.classList.add('pop'); },
@@ -2028,7 +2086,7 @@ function lightsUp() {      // hand the shader every headlight and the nearest st
 function draw() {
   scene.updateMatrixWorld(); for (const r of racers) if (!r.out) r.rig.sync(PODIUM.live || r === me && STUDIO.on ? r.man.root.position : r.jal.root.position); if (PODIUM.live || STUDIO.on) racers.forEach(r => { const q = r.rig.mesh.geometry.boundingSphere; if (q) q.radius = 60; }); else racers.forEach(r => { const q = r.rig.mesh.geometry.boundingSphere; if (q) q.radius = 7.5; });
   for (const n of nearby) { n.m.visible = Math.hypot(n.c.x - cam.position.x, n.c.z - cam.position.z) < n.r; if (n.b) n.b.visible = !n.m.visible; }
-  cam.getWorldDirection(focus); focus.y = 0; focus.normalize().multiplyScalar(SHR * .62).add(cam.position); const sub = TAPE.play ? racers[RC.who] : me; focus.y = sub.jal.root.position.y; const bare = PODIUM.live || STUDIO.on; if (bare) focus.copy(PO); inker.skip = me.rig.mesh; const nt = SHARED.night.value; if (bare) SHARED.night.value = 0; else lightsUp(); if (bare) SHARED.HP.value.forEach(h => h.set(0, -999, 0, 0)); inker.render(scene, cam, focus); SHARED.night.value = nt;
+  cam.getWorldDirection(focus); focus.y = 0; focus.normalize().multiplyScalar(SHR * .62).add(cam.position); const sub = TAPE.play ? racers[RC.who] : me; focus.y = sub.jal.root.position.y; const bare = PODIUM.live || STUDIO.on; if (bare) focus.copy(PO); inker.skip = me.rig.mesh; for (const r of racers) if (r.rig2) { const q = r.rig2.mesh; q.visible = r.rig.mesh.visible && !r.out; if (q.visible) { r.rig2.sync(r.drv.root.position); q.geometry.boundingSphere.radius = bare ? 60 : 4; } } const nt = SHARED.night.value; if (bare) SHARED.night.value = 0; else lightsUp(); if (bare) SHARED.HP.value.forEach(h => h.set(0, -999, 0, 0)); inker.render(scene, cam, focus); SHARED.night.value = nt;
 }
 // trade sharpness for speed, one notch at a time; if a notch does not help (a phone in low-power mode), put it back and stop
 const adapt = { n: 0, sum: 0, was: 0, pr: 0, done: false };
