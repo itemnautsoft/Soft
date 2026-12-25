@@ -1,0 +1,28 @@
+const H = require('./h.cjs'), fs = require('fs'), V = require('gltf-validator'); 
+const closed = `(()=>{const d=new Map();let dup=0;for(const f of F)f.forEach((v,i)=>{const k=v+'>'+f[(i+1)%f.length];if(d.has(k))dup++;d.set(k,1)});let o=0;for(const k of d.keys()){const[a,b]=k.split('>');if(!d.has(b+'>'+a))o++}let vol=0;for(const f of F)for(const[a,b,c]of CORE.triangulate(V,f).map(t=>t.map(i=>V[i])))vol+=(a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;return{V:V.length,F:F.length,open:o,dup,vol:+vol.toFixed(3)}})()`;
+const check = async (n, file) => { const u = new Uint8Array(fs.readFileSync(file)); const r = await V.validateBytes(u); console.log(' GLB', n, u.length + 'B', 'errors', r.issues.numErrors, 'warnings', r.issues.numWarnings, [...new Set(r.issues.messages.map(m => m.code))].join(), '| tris', r.info.totalTriangleCount, 'skins', r.info.hasSkins); };
+(async () => { const r = await H(), { p, ev, errs } = r; const J = async s => JSON.stringify(await ev(s));
+ const exp = async file => { await p.tap('#bMenu'); const [d] = await Promise.all([p.waitForEvent('download'), p.tap('#mExport')]); await d.saveAs(file); return d.suggestedFilename(); };
+ // draw a square then extrude: becomes a solid
+ await ev('fitView(true)'); for (const [x, y] of [[120, 330], [230, 330], [230, 440], [120, 440], [120, 330]]) await r.tap(x, y);
+ console.log('drawn', await J(closed)); await p.tap('[data-mode=select]'); await r.tap(175, 385); await p.tap('#cExt'); await p.waitForTimeout(200); console.log('extruded', await J(closed)); 
+ await ev("cam.position.set(2.5,2,3);controls.update()"); await p.waitForTimeout(600);
+ const c = await ev('scr(CORE.centre(V,F[[...sel.f][0]]))'); let z = await ev('CORE.centre(V,F[[...sel.f][0]])'); await r.drag([[c[0], c[1]], [c[0] - 50, c[1] + 25]]); const z2 = await ev('CORE.centre(V,F[[...sel.f][0]])'); console.log('pull along normal', z2.map((v, k) => +(v - z[k]).toFixed(3)).join()); await r.shot('ext');
+ // cube with mirror: extrude one side, both sides move
+ await ev("V=[];F=[];VP=[];PARTS=[];VB=[];clearSel()"); await ev('setSdfMode(false,true); mirOn=true; mirrorUI()'); await p.tap('#bShape'); await p.waitForTimeout(700); await r.tap(60, 200);
+ await ev("setMode('select'); sel.f.add(F.findIndex(f=>CORE.centre(V,f)[0]>.4)); rebuild()"); await p.tap('#cExt'); console.log('mirror extrude', await J(closed), 'symmetric', await ev('CORE.twins(V,1e-5).every(i=>i>=0)'), 'same as twin()', await ev('CORE.twins(V,1e-5).every((t,i)=>t===CORE.twin(V,i,1e-5))'));
+ await ev('fitView()'); await p.waitForTimeout(900); await r.shot('mext'); await p.tap('#bMenu'); await p.waitForTimeout(200); await ev("document.getElementById('mExport').scrollIntoView({block:'center'})"); await p.waitForTimeout(200); await r.shot('menu'); await p.fill('#mExpName', 'Test Cube!'); await p.tap('#mClose');
+ console.log(await exp('/tmp/cube.glb')); await check('cube', '/tmp/cube.glb'); await ev('mirOn=false;mirrorUI()');
+ // Boid + SDF figure
+ await ev("V=[];F=[];VP=[];PARTS=[];VB=[];clearSel()"); await ev('setBoid(true)'); await p.waitForTimeout(700); await r.shot('boid');
+ await ev(`setSdfMode(true,true); (()=>{const S=(type,o)=>SDF.push({name:type+SDF.length,type,op:0,k:0.12,...SDF_DEF[type],q:[0,0,0,1],...o}); 
+ S('sphere',{w:.42,h:.42,d:.42,pos:[0,1.75,0]}); S('cube',{w:.42,h:.62,d:.28,round:.1,pos:[0,1.25,0]}); for(const s of [1,-1]){ S('cylinder',{w:.15,h:.6,round:.07,pos:[s*.45,1.55,0],q:qaxis([0,0,1],Math.PI/2)}); S('cylinder',{w:.17,h:.9,round:.07,k:.03,pos:[s*.13,.5,0]}); S('cube',{w:.14,h:.1,d:.3,round:.04,pos:[s*.13,.05,.08]});}})(); sdfSync()`); await p.waitForTimeout(700);
+ console.log(await exp('/tmp/sdf.glb')); await check('sdf rigged', '/tmp/sdf.glb');
+ for (const d of [0, 1, 2]) { const t = await ev(`(()=>{sdfDetail=${d};const t=performance.now();sdfConvert();return Math.round(performance.now()-t)})()`); await p.waitForTimeout(700); console.log('detail', d, t + 'ms', await J(closed), 'symmetric', await ev('CORE.twins(V,1e-5).every(i=>i>=0)')); await r.shot('conv' + d); if (d < 2) { await ev('undo(); setSdfMode(true,true)'); } }
+ await ev('undo(); sdfDetail=0; sdfConvert()'); await ev("setBoidTab('pose'); setPose(boneIx('foreArm.L'), qaxis([0,0,1],1.3)); setPose(boneIx('upperArm.R'), qaxis([0,0,1],1.1)); setPose(boneIx('thigh.L'), qaxis([1,0,0],-.8)); setPose(boneIx('shin.L'), qaxis([1,0,0],1.1)); refreshRig()"); await p.waitForTimeout(3000); await r.shot('posed');
+ await exp('/tmp/rig.glb'); await check('rigged mesh', '/tmp/rig.glb'); await ev('expRig=false'); await exp('/tmp/posed.glb'); await check('posed', '/tmp/posed.glb');
+ await ev("setBoidTab('boid')"); await r.ev("setBoneLen(boneIx('shin.L'),.8);refreshRig()"); await p.tap('#rB'); await p.waitForTimeout(200); await r.shot('ask'); await p.tap('#askOk'); await p.waitForTimeout(200); console.log('reset rig', await J("RIG.len['shin.L']"));
+ // idle stops drawing
+ await p.waitForTimeout(3500); const f0 = await ev('renderer.info.render.frame'); await p.waitForTimeout(1000); console.log('frames drawn in 1s idle', await ev('renderer.info.render.frame') - f0);
+ const t = await ev("(()=>{setBoid(false,true);const m=surfaceNets(p=>Math.hypot(...p)-1,[-1.1,-1.1,-1.1],[1.1,1.1,1.1],40);V=m.P;F=m.F;VP=[];PARTS=[];VB=[];rebuild();const a=performance.now();rebuild();const b=performance.now();mirOn=true;beginDrag(new Set(V.map((_,i)=>i).filter(i=>V[i][0]>.3)),150,400,false);const c=performance.now();endMove();mirOn=false;return[F.length,b-a,c-b].map(Math.round)})()"); console.log('faces, rebuild, mirror-drag-start', t.join());
+ console.log(errs.filter(e => !/ReadPixels/.test(e))); await r.b.close(); })();

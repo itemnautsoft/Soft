@@ -1,0 +1,165 @@
+{
+ "set": {
+  "name": "Itemnaut Snacks",
+  "link": "",
+  "cur": "$"
+ },
+ "items": {
+  "A1": {
+   "name": "Googly Sticker",
+   "price": 3,
+   "stock": 20,
+   "shape": "sticker",
+   "color": "#e2412f",
+   "desc": "Die-cut vinyl sticker. Waterproof, laptop-ready.",
+   "slot": "A1",
+   "sample": true
+  },
+  "A2": {
+   "name": "Holo Sticker",
+   "price": 4,
+   "stock": 12,
+   "shape": "holo",
+   "color": "#7b61ff",
+   "desc": "Holographic die-cut sticker that shifts colour in the light.",
+   "slot": "A2",
+   "sample": true
+  },
+  "A3": {
+   "name": "Crunch Chips",
+   "price": 1.75,
+   "stock": 6,
+   "shape": "bag",
+   "color": "#f2a93b",
+   "desc": "Sea salt, extra crunchy.",
+   "slot": "A3",
+   "sample": true
+  },
+  "A4": {
+   "name": "Fizz Cola",
+   "price": 1.5,
+   "stock": 8,
+   "shape": "can",
+   "color": "#c81d25",
+   "desc": "Ice cold, classic cola.",
+   "slot": "A4",
+   "sample": true
+  },
+  "B1": {
+   "name": "Blind Box Buddy",
+   "price": 12,
+   "stock": 6,
+   "shape": "figure",
+   "color": "#e8384f",
+   "desc": "Vinyl mini figure, about 3 inches tall. Which one will you get?",
+   "slot": "B1",
+   "sample": true
+  },
+  "B2": {
+   "name": "Desk Pal",
+   "price": 15,
+   "stock": 4,
+   "shape": "figure",
+   "color": "#2f8fe0",
+   "desc": "Vinyl desk figure that keeps an eye on your work.",
+   "slot": "B2",
+   "sample": true
+  },
+  "B3": {
+   "name": "Cold Brew",
+   "price": 3.25,
+   "stock": 3,
+   "shape": "bottle",
+   "color": "#6b4226",
+   "desc": "Smooth, low-acid coffee.",
+   "slot": "B3",
+   "sample": true
+  },
+  "B4": {
+   "name": "Gummy Bears",
+   "price": 2,
+   "stock": 5,
+   "shape": "bag",
+   "color": "#e8446f",
+   "slot": "B4",
+   "sample": true
+  },
+  "C1": {
+   "name": "Night Shift Zine",
+   "price": 6,
+   "stock": 10,
+   "shape": "zine",
+   "color": "#ff5a36",
+   "desc": "Photocopied comics and notes from the late shift. 16 pages.",
+   "slot": "C1",
+   "sample": true
+  },
+  "C2": {
+   "name": "Field Notes Vol. 1",
+   "price": 18,
+   "stock": 5,
+   "shape": "book",
+   "color": "#1f7a72",
+   "desc": "Sketches, plans and prototypes from the workshop.",
+   "slot": "C2",
+   "sample": true
+  },
+  "C3": {
+   "name": "Lo-Fi Tapes",
+   "price": 10,
+   "stock": 8,
+   "shape": "cd",
+   "color": "#3d348b",
+   "desc": "Twelve tracks for late-night building.",
+   "slot": "C3",
+   "sample": true
+  },
+  "C4": {
+   "name": "Sample Pack USB",
+   "price": 14,
+   "stock": 7,
+   "shape": "usb",
+   "color": "#ffcf3a",
+   "desc": "Drum kits, loops and textures on a 16 GB drive.",
+   "slot": "C4",
+   "sample": true
+  },
+  "D1": {
+   "name": "Machine Tee",
+   "price": 28,
+   "stock": 6,
+   "shape": "shirt",
+   "color": "#2b2b2b",
+   "desc": "Heavyweight cotton tee with the machine's face on the front.",
+   "slot": "D1",
+   "sample": true
+  },
+  "D2": {
+   "name": "Choco Bar",
+   "price": 1.25,
+   "stock": 10,
+   "shape": "bar",
+   "color": "#5a2e1c",
+   "slot": "D2",
+   "sample": true
+  },
+  "D3": {
+   "name": "Mint Tin",
+   "price": 2.5,
+   "stock": 0,
+   "shape": "box",
+   "color": "#1fa79a",
+   "slot": "D3",
+   "sample": true
+  },
+  "D4": {
+   "name": "Spring Water",
+   "price": 1,
+   "stock": 9,
+   "shape": "bottle",
+   "color": "#4aa3df",
+   "slot": "D4",
+   "sample": true
+  }
+ }
+}

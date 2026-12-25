@@ -1,0 +1,9 @@
+{
+  "title": "Projectonaut",
+  "blurb": "Throw it on a wall with a projector, point a webcam at it, and run up to high-five the moles. Some need two hands, some need a friend.",
+  "date": "2026-12-17",
+  "updated": "2026-12-17",
+  "tags": ["projector", "webcam", "party", "arcade"],
+  "controls": "Press S for setup: start the camera, pick Body tracking, Auto-calibrate. Then high-five the moles on the wall. Mouse/touch works for trying it on a screen.",
+  "artifact": "https://claude.ai/artifact/9cd1u1tS13hcJkeRC2NXLW"
+}

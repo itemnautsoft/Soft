@@ -1,0 +1,15 @@
+{
+  "title": "TERRÆ — Jungle Test Room",
+  "blurb": "The Wanderer, sculpted from the model sheets: wrecking-ball strength, butterfly float. 10× jumps, all-fours gallops, wall runs, vine swings, one-swing sword cuts — and a 変身 into a red demon whose punches send the UFO crew flying until they explode. A cameraman catches the best moments.",
+  "date": "2026-12-05",
+  "updated": "2026-12-23",
+  "tags": [
+    "3d",
+    "action",
+    "mobile",
+    "prototype",
+    "music"
+  ],
+  "controls": "Left thumb move, JUMP (hold = higher), SLASH, 変身 transform; drag right side for camera. Desktop: WASD, Space, click/J, R, drag. Xbox controller: sticks, A jump, X slash, Y transform, RT sprint, Menu pause.",
+  "trailer": "trailer.mp4"
+}

@@ -1,0 +1,17 @@
+const H = require('./h.cjs'), fs = require('fs');
+(async () => { const r = await H(), { p, ev, errs } = r; const J = async s => JSON.stringify(await ev(s));
+ await ev('setBoid(true); mirOn=true; mirrorUI()'); await ev(`setSdfMode(true,true); (()=>{const S=(type,o)=>SDF.push({name:type+SDF.length,type,op:0,k:0.1,...SDF_DEF[type],q:[0,0,0,1],...o}); 
+ S('sphere',{w:.42,h:.42,d:.42,pos:[0,1.75,0]}); S('cube',{w:.42,h:.62,d:.28,round:.1,pos:[0,1.25,0]}); S('cylinder',{w:.15,h:.6,round:.07,pos:[.45,1.55,0],q:qaxis([0,0,1],Math.PI/2)}); S('cylinder',{w:.17,h:.9,round:.07,k:.03,pos:[.13,.5,0]}); S('cube',{w:.14,h:.1,d:.3,round:.04,pos:[.13,.05,.08]});})(); sdfDetail=0; sdfConvert()`);
+ console.log('mirrored convert', await J('[V.length,F.length]'), 'symmetric', await ev('CORE.twins(V,1e-5).every(i=>i>=0)'));
+ // load our GLB with three.js, bend its bones, compare with Polygo's own posing
+ console.log('three.js vs Polygo, worst gap', await ev(`(async()=>{ setShade(true); const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'); const g = exportGLB('x'); const o = await new Promise((a,b)=>new GLTFLoader().parse(g.bytes.buffer,'',a,b));
+  RIG.pose['upperArm.L']=qaxis([0,0,1],-1); RIG.pose['foreArm.L']=qaxis([0,1,0],-.9); RIG.pose['shin.R']=qaxis([1,0,0],1.2); RIG.pose['spine']=qaxis([1,1,0],.4);
+  let sk; o.scene.traverse(n=>{if(n.isSkinnedMesh)sk=n}); for(const [k,q] of Object.entries(RIG.pose)) o.scene.getObjectByName(k.replace('.','_')).quaternion.set(...q); o.scene.updateMatrixWorld(true); sk.skeleton.update();
+  const JJ=rigJ(RIG,true), mine=V.map((v,i)=>skinP(v,VB[i],JJ)); let worst=0; const q=new THREE.Vector3(); for(let i=0;i<sk.geometry.attributes.position.count;i+=7){ sk.getVertexPosition(i,q); let b=9; for(const m of mine) b=Math.min(b,Math.hypot(m[0]-q.x,m[1]-q.y,m[2]-q.z)); worst=Math.max(worst,b);} return worst.toExponential(1)+' units, bones '+sk.skeleton.bones.length+', e.g. '+sk.skeleton.bones[6].name; })()`));
+ await ev("setBoidTab('pose'); SHOW.wire=false; rebuild()"); await p.waitForTimeout(3500); await r.shot('smooth');
+ await ev("setBoid(false,true); SHOW.wire=true"); await p.tap('#bMenu'); await p.tap('#mNew'); await p.tap('#askOk'); await p.waitForTimeout(300); console.log('new: ghost wires?', await ev('wires.visible')); await p.waitForTimeout(400); 
+ await ev('undo()'); console.log('undo new', await J('[V.length,F.length]')); await p.waitForTimeout(1200); await p.reload(); await p.waitForTimeout(1200); console.log('reload keeps', await J('[V.length,F.length]')); await r.shot('re');
+ console.log(errs.filter(e => !/ReadPixels/.test(e))); await r.b.close();
+ // mouse: release over a button, then keep working; dark theme look
+ const m = await H({ mobile: false, w: 1100, h: 750, dark: true }); await m.p.click('[data-mode=select]'); await m.p.mouse.move(400, 300); await m.p.mouse.down(); await m.p.mouse.move(700, 400); await m.p.mouse.move(1055, 375, { steps: 4 }); await m.p.mouse.up(); console.log('stuck touches', await m.ev('touches'));
+ await m.p.click('#bShape'); await m.p.waitForTimeout(700); await m.p.mouse.click(200, 300); await m.p.keyboard.down('Space'); await m.p.mouse.move(500, 400); await m.p.mouse.down(); await m.p.mouse.move(600, 420, { steps: 5 }); await m.p.mouse.up(); await m.p.keyboard.up('Space'); console.log('space orbit moved', await m.ev('Math.round(camAz())')); await m.p.waitForTimeout(500); await m.shot('desk'); console.log(m.errs.filter(e => !/ReadPixels/.test(e))); await m.b.close(); })();

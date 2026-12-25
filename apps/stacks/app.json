@@ -1,0 +1,14 @@
+{
+  "title": "Stacks",
+  "blurb": "A digital library for the folders on your device: PDF, EPUB, CBZ, CBR, CB7, DOCX, DOC, MOBI, FB2, text and image folders become 3D books as thick as their page count. Stack them by hand or let Tidy group each series, then read in 3D with page turns or flat, one page or two at a time, with bookmarks and contents.",
+  "date": "2026-11-27",
+  "updated": "2026-12-23",
+  "tags": [
+    "mobile",
+    "reader",
+    "library",
+    "comics"
+  ],
+  "controls": "Add a folder, then Refresh to pick up new books. Drag a book onto another to stack (long-press first on touch), or use Select or Tidy to stack many at once; Undo is one tap. Tap a stack to swipe through it. Reader: drag or tap pages, 3D/Flat and 1/2 pages up top, ribbon to bookmark (B), grid for contents and pages, Aa for text size and manga direction. Works offline once opened. On iPad, tap any waiting book to pick its folder again and it opens where you stopped.",
+  "artifact": "https://claude.ai/artifact/MmvQ25upcXAfRciLRaQPnz"
+}
