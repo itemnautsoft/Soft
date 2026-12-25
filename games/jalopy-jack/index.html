@@ -1072,14 +1072,16 @@ class Jalopy {
     for (const l of this.legs) {
       const x = l.s * lerp(.62, .47, m), hy = by - .15, hz = bz - .09;
       const lift = r.y > .1 ? Math.min(r.y * .28, .45) * m : 0, stride = m * Math.sin(t * 7 + l.s) * .03;
-      const fy = WR * tr + lift + stride, fz = lerp(hz + .36, .1 + l.s * .17 + r.steer * l.s * .12, m) + lift * .5;
+      // folded, both wheels stand on the road: drop the knee until its wheel touches, then set the foot one shin ahead of it
+      const kr = WR * .76 * tr, flat = Math.acos(clamp((hy - kr) / T1, -.95, .95)), foldZ = hz - Math.sin(flat) * T1 + Math.sqrt(Math.max(.1, T2 * T2 - (WR * tr - kr) ** 2));
+      const fy = WR * tr + lift + stride, fz = lerp(foldZ, .1 + l.s * .17 + r.steer * l.s * .12, m) + lift * .5;
       const dy = fy - hy, dz = fz - hz, D = clamp(Math.hypot(dy, dz), T2 - T1 + .02, T1 + T2 - .02);
-      const a = Math.acos(clamp((T1 * T1 + D * D - T2 * T2) / (2 * T1 * D), -1, 1)), base = Math.atan2(-dz, -dy), th = lerp(base - a + TAU, base + a, smooth(clamp(m / .4, 0, 1)));      // folded, the knee swings back so the whole leg lies flat
+      const a = Math.acos(clamp((T1 * T1 + D * D - T2 * T2) / (2 * T1 * D), -1, 1)), base = Math.atan2(-dz, -dy), th = lerp(flat, base + a, smooth(clamp(m / .4, 0, 1)));      // folded, the knee swings back so the whole leg lies flat
       const ky = hy - Math.cos(th) * T1, kz = hz - Math.sin(th) * T1; l.thigh.scale.set(thin, stretch, thin); l.shin.scale.set(thin, stretch, thin);
       l.thigh.position.set(x, hy, hz); l.thigh.rotation.x = th;
       l.shin.position.set(x + l.s * .06, ky, kz); l.shin.rotation.x = Math.atan2(-(fz - kz), -(fy - ky));
       rollWheel(l.w1, l.s * .81, fy, fz, -r.steer * .35, this.spin, tq, (wob && l.s > 0 ? Math.sin(t * 24) * .3 : 0) - j.side * .5);
-      rollWheel(l.w2, l.s * .965, Math.max(ky, WR * .76 * tr), kz, 0, this.spin * (1 - m * .8), tq * (1 - m * .6), 0, .76);
+      rollWheel(l.w2, l.s * .965, Math.max(ky, kr), kz, 0, this.spin * (1 - m * .8), tq * (1 - m * .6), 0, .76);
     }
     this.arms.forEach((a, i) => {
       const p = this.pun[i] = damp(this.pun[i], r.punch > 0 && r.punchSide === a.s ? 1 : 0, r.punch > 0 ? 30 : 9, dt);
